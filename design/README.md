@@ -1,6 +1,6 @@
 # design/
 
-업그레이드 계획서 [Phase 2](../docs/4.upgrade-plan.md#phase-2-디자인-시안-3종--디자인-시스템-확정-v05)의 디자인 시안 프로토타입입니다. 무드보드 문서는 [`docs/design/P2-01-moodboard.md`](../docs/design/P2-01-moodboard.md).
+업그레이드 계획서 [Phase 2](../docs/4.upgrade-plan-archive.md#phase-2-디자인-시안-3종--디자인-시스템-확정-v05)의 디자인 시안 프로토타입입니다. 무드보드 문서는 [`docs/design/P2-01-moodboard.md`](../docs/design/P2-01-moodboard.md).
 
 - **앱 코드가 아닙니다.** `tsconfig.json`, `eslint.config.mjs`, `vitest.config.ts`, `.prettierignore`에서 제외되어 빌드·lint·테스트에 영향을 주지 않습니다 (`spikes/`와 같은 방식).
 - 의존성은 루트 `package.json`에 넣지 않고 `design/prototypes/package.json`에만 둡니다 (정확한 버전 고정). Playwright는 루트에 설치된 것을 재사용합니다.

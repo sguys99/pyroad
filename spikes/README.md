@@ -1,6 +1,6 @@
 # spikes/
 
-업그레이드 계획서 [Phase 0](../docs/4.upgrade-plan.md#phase-0-결정-확정--기술-스파이크)의 기술 스파이크 코드입니다.
+업그레이드 계획서 [Phase 0](../docs/4.upgrade-plan-archive.md#phase-0-결정-확정--기술-스파이크)의 기술 스파이크 코드입니다.
 
 - 디렉토리: `spikes/p0-XX-<주제>/` (스파이크 1개당 1개)
 - 결과 보고서: [`docs/spikes/P0-XX-<주제>.md`](../docs/spikes/)
