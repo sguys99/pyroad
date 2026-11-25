@@ -57,6 +57,33 @@ describe('사이트 주소 (NEXT_PUBLIC_SITE_URL)', () => {
     expect(resolveSiteUrl()).toBe('https://preview.example.com');
   });
 
+  it('env 하나로 canonical·sitemap·robots·구조화 데이터·약관·처리방침 주소가 함께 바뀐다 (P14-01)', async () => {
+    const site = 'https://pyroad.example';
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', site);
+    // 정적 페이지처럼 모듈을 읽을 때 정해지는 값이 있어 빌드처럼 새로 읽는다
+    vi.resetModules();
+    const [{ LEGAL_OPERATOR: operator }, { TERMS }, { PRIVACY }] =
+      await Promise.all([
+        import('@/lib/legal/meta'),
+        import('@/lib/legal/terms'),
+        import('@/lib/legal/privacy'),
+      ]);
+    expect(operator.serviceUrl).toBe(site);
+    expect(rootMetadata().metadataBase?.origin).toBe(site);
+    expect(sitemap().every((e) => e.url.startsWith(site))).toBe(true);
+    expect(robots().sitemap).toBe(`${site}/sitemap.xml`);
+    const all = JSON.stringify([
+      TERMS,
+      PRIVACY,
+      rootMetadata(),
+      sitemap(),
+      robots(),
+      renderToStaticMarkup(<StructuredData />),
+    ]);
+    expect(all).toContain(`pyRoad(${site}, `);
+    expect(all).not.toContain(new URL(DEFAULT_SITE_URL).host);
+  });
+
   it('절대 주소: 홈은 출처만, 나머지는 경로를 붙인다', () => {
     expect(absoluteUrl('/', 'https://a.com')).toBe('https://a.com');
     expect(absoluteUrl('/terms', 'https://a.com')).toBe('https://a.com/terms');

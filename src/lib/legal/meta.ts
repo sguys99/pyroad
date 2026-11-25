@@ -5,11 +5,13 @@
  * 기록하므로(`agreements.ts`), 버전이 바뀌면 다시 동의를 받을지 그 화면에서 판단할 수 있다.
  * 개정할 때는 같은 커밋에서 `terms.ts`·`privacy.ts`의 `history`에 한 줄을 더한다.
  */
+import { resolveSiteUrl } from '@/lib/seo/site';
 
 /** 운영자 = 개인정보 보호책임자 (개인 개발자, §12-Q37) */
 export const LEGAL_OPERATOR = {
   serviceName: 'pyRoad',
-  serviceUrl: 'https://pyroad.vercel.app',
+  /** canonical·sitemap과 같은 값 (`NEXT_PUBLIC_SITE_URL`, P14-01) */
+  serviceUrl: resolveSiteUrl(),
   name: '유기홍',
   kind: '개인 개발자',
   email: 'sguys99@gmail.com',

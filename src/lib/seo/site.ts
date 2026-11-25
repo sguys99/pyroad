@@ -6,7 +6,7 @@
  * - 주소는 `NEXT_PUBLIC_SITE_URL`(선택). 없거나 잘못되면 운영 주소. 정적 페이지는 빌드 때 값이 들어간다
  */
 
-/** 운영 주소 (env가 없을 때). `src/lib/legal/meta.ts`의 serviceUrl과 같다 */
+/** 운영 주소 (env가 없을 때). 새 도메인 연결을 확인한 뒤 바꾼다 (§12-Q101, docs/release/v1.3-runbook.md 1-9) */
 export const DEFAULT_SITE_URL = 'https://pyroad.vercel.app';
 
 export const SITE_NAME = 'pyRoad';
