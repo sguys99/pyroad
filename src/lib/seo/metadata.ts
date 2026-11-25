@@ -19,8 +19,21 @@ import {
   resolveSiteUrl,
 } from './site';
 
-export function rootMetadata(siteUrl: string = resolveSiteUrl()): Metadata {
+/** 검색엔진 소유 확인 태그 (P14-02). env가 비었거나 공백뿐이면 태그를 아예 내지 않음 */
+function verificationMetadata(): Metadata['verification'] {
+  const google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+  const naver = process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION?.trim();
+  if (!google && !naver) return undefined;
   return {
+    ...(google ? { google } : {}),
+    ...(naver ? { other: { 'naver-site-verification': naver } } : {}),
+  };
+}
+
+export function rootMetadata(siteUrl: string = resolveSiteUrl()): Metadata {
+  const verification = verificationMetadata();
+  return {
+    ...(verification ? { verification } : {}),
     metadataBase: new URL(siteUrl),
     title: { default: SITE_TITLE, template: SITE_TITLE_TEMPLATE },
     description: SITE_DESCRIPTION,

@@ -154,6 +154,39 @@ describe('루트 메타데이터 (P4-10)', () => {
   });
 });
 
+describe('검색엔진 소유 확인 태그 (P14-02)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const G = 'NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION';
+  const N = 'NEXT_PUBLIC_NAVER_SITE_VERIFICATION';
+
+  it('env가 없으면 verification 키가 없다', () => {
+    vi.stubEnv(G, '');
+    vi.stubEnv(N, '');
+    expect('verification' in rootMetadata()).toBe(false);
+  });
+
+  it('구글만 있으면 google만 나온다', () => {
+    vi.stubEnv(G, ' g-token ');
+    vi.stubEnv(N, '');
+    expect(rootMetadata().verification).toEqual({ google: 'g-token' });
+  });
+
+  it('둘 다 있으면 구글·네이버 태그가 나온다', () => {
+    vi.stubEnv(G, 'g-token');
+    vi.stubEnv(N, 'n-token');
+    expect(rootMetadata().verification).toEqual({
+      google: 'g-token',
+      other: { 'naver-site-verification': 'n-token' },
+    });
+  });
+
+  it('공백뿐인 값은 없는 것으로 본다', () => {
+    vi.stubEnv(G, '   ');
+    vi.stubEnv(N, '  ');
+    expect('verification' in rootMetadata()).toBe(false);
+  });
+});
+
 describe('robots.txt · sitemap.xml', () => {
   it('robots: 공개는 허용, 로그인 화면·API·개발 전용·인증·관리 화면은 막음', () => {
     const r = robots();
