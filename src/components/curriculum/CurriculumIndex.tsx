@@ -4,7 +4,7 @@ import { WorldCoverArt } from '@/components/landing/sections/worlds/WorldCoverAr
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { PASS_ENABLED } from '@/lib/access/flags';
-import { INDEX_COPY } from '@/lib/curriculum/copy';
+import { GRADE_LEVEL, INDEX_COPY } from '@/lib/curriculum/copy';
 import {
   CURRICULUM,
   countQuests,
@@ -60,7 +60,7 @@ function BookSpread({ world }: { world: CurriculumWorld }) {
           </div>
         </div>
       </div>
-      <ol className="cu-toc" aria-label={`${world.title} 차례`}>
+      <ol className="cu-toc" role="list" aria-label={`${world.title} 차례`}>
         {world.stages.map((s) => (
           <li key={s.order}>
             <Link
@@ -96,7 +96,7 @@ export function CurriculumIndex() {
             {INDEX_COPY.heading}
           </h1>
           <p className="text-body">
-            초등학교 4~6학년 눈높이에 맞춘 파이썬 차례예요. 변수, 조건문,
+            {GRADE_LEVEL} 눈높이에 맞춘 파이썬 차례예요. 변수, 조건문,
             반복문에서 출발해 게임과 작품 만들기까지, 그림책 {worlds.length}권에
             스테이지 {countStages(worlds)}곳과 퀘스트 {countQuests(worlds)}개가
             들어 있어요.
@@ -117,7 +117,7 @@ export function CurriculumIndex() {
         </div>
       </div>
 
-      <ol className="cu-trail">
+      <ol className="cu-trail" role="list">
         {worlds.map((w, i) => (
           <li key={w.slug}>
             {i > 0 && (
@@ -159,9 +159,11 @@ export function Goodbye() {
         <h2 id="cu-bye-t" className="font-display text-h2 text-foreground">
           첫 퀘스트는 “{CURRICULUM[0].stages[0].quests[0].title}”예요
         </h2>
+        {/* 근거: 랜딩 FAQ device와 같음 — 반응형 웹이라 휴대폰·태블릿도 됨, 코드 입력은 키보드가 편함. 퀴즈는 키보드 없이 누르기만 */}
         <p>
-          설치할 것 없이 웹 브라우저에서 바로 파이썬을 돌려요. 휴대폰에서는
-          퀴즈로, 컴퓨터와 태블릿에서는 코드를 쓰며 배워요.
+          설치할 것 없이 웹 브라우저에서 바로 파이썬을 돌려요. 휴대폰과
+          태블릿에서도 되고, 코드를 칠 때는 키보드가 있으면 더 편해요. 퀴즈는
+          손가락으로 눌러서 풀 수 있어요.
         </p>
         <StartButton size="lg" />
       </div>

@@ -1,8 +1,9 @@
 // `/curriculum` 예시 화면 (P14-05). 실행: `npm run shots:curriculum` (로컬 Supabase 필요, 운영 DB 금지 — e2e/support/env.ts)
 //
 // 로컬 스택에 데모 학생을 만들어 풀기 전 화면의 한 부분만 오려 찍는다: 공책(처음 코드)·퀴즈 카드(고르지 않은 상태).
-// 해 볼 일·힌트·출력 예시·닉네임은 오린 자리 밖. 거북이 그림은 정답이 아닌 자유 코드(통과하지 않는 퀘스트에서 실행).
-// 찍은 뒤 눈으로 확인 → raster.config.mjs version 을 올리고 `npm run assets:raster`.
+// 해 볼 일·힌트·출력 예시·닉네임은 오린 자리 밖. 무엇을 찍는지는 shots.ts — 보이는 코드가 **어느 퀘스트의** 정답도 아닌지
+// `npm run test:content`(curriculumShots)가 확인한다(거북이 자유 코드는 모든 퀘스트의 진짜 채점에서 불합격).
+// 찍은 뒤 눈으로 확인 → src/lib/curriculum/shots.json 의 version·height 를 고치고 `npm run assets:raster`.
 
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,21 +27,12 @@ import {
   createSocialUser,
   deleteSocialUsers,
 } from '../../e2e/support/socialUsers';
+import { CODE_SHOTS, QUIZ_SHOTS } from './shots';
 import { PHONE_QUIZ_NOTE_KEY, waitStreamSettled } from '../../e2e/support/test';
 
 const OUT = join(REPO_ROOT, 'assets-src/raster');
 const MOTION = { tier: 'full', reduced: 'on' } as const;
 const WORLDS = ['python-island', 'code-sea', 'maker-city'];
-
-const FLOWER = `import turtle
-
-t = turtle.Turtle()
-t.speed(0)
-colors = ["tomato", "orange", "green", "royalblue"]
-for i in range(36):
-    t.color(colors[i % 4])
-    t.circle(70)
-    t.right(10)`;
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(300_000);
@@ -65,29 +57,12 @@ async function open(
     .from('users')
     .update({ settings: { motion: MOTION } })
     .eq('id', u.id);
+  // allQuestIds 는 스테이지·파일 순: 이 스테이지 첫 퀘스트 앞까지 자른다
+  const here = allQuestIds(world);
   const done = [
     ...WORLDS.slice(0, WORLDS.indexOf(world)).flatMap((w) => allQuestIds(w)),
+    ...here.slice(0, here.indexOf(stage.quests[0].id)),
   ].map((id) => ({ id, solution: '' }));
-  const here = stages(world).filter((s) => s.order < stage.order);
-  for (const s of here) {
-    done.push(...s.quests);
-    if (s.boss) done.push({ id: s.boss.id, solution: '' });
-  }
-  // 3월드 프로젝트는 quests 에 없음 — 앞 스테이지의 나머지 id
-  if (world === 'maker-city' && here.length) {
-    const known = new Set(
-      stages(world).flatMap((s) => [
-        ...s.quests.map((q) => q.id),
-        ...(s.boss ? [s.boss.id] : []),
-      ]),
-    );
-    done.push(
-      ...allQuestIds(world)
-        .filter((id) => !known.has(id))
-        .slice(0, here.length)
-        .map((id) => ({ id, solution: '' })),
-    );
-  }
   done.push(...stage.quests.filter((q) => q.order < before));
   await completeQuests(u.id, done, { withBoss: false });
   const ctx = await browser.newContext({
@@ -152,16 +127,16 @@ async function shoot(
   });
 }
 
-/** 코드 퀘스트 (1280). `code` 를 주면 실행한 화면 */
-const CODE: [string, string, number, number, string?][] = [
-  ['curriculum-island-code', 'python-island', 3, 3],
-  ['curriculum-sea-code', 'code-sea', 2, 0],
-  ['curriculum-city-code', 'maker-city', 1, 0, FLOWER],
-];
-for (const [name, world, stageNo, at, code] of CODE)
+const byTitle = <T extends { title: string }>(list: T[], title: string): T => {
+  const found = list.find((q) => q.title === title);
+  if (!found) throw new Error(`퀘스트가 없어요: ${title}`);
+  return found;
+};
+
+for (const { name, world, stage: order, title, code } of CODE_SHOTS)
   test(name, async ({ browser, baseURL }) => {
-    const stage = stages(world)[stageNo - 1];
-    const quest = stage.quests[at];
+    const stage = stages(world)[order - 1];
+    const quest = byTitle(stage.quests, title);
     const page = await open(
       browser,
       baseURL!,
@@ -195,16 +170,10 @@ for (const [name, world, stageNo, at, code] of CODE)
     await page.context().close();
   });
 
-/** 폰 퀴즈 (390) */
-const QUIZ: [string, string, number, string][] = [
-  ['curriculum-island-quiz', 'python-island', 4, 'parsons'],
-  ['curriculum-sea-quiz', 'code-sea', 5, 'bug_hunt'],
-  ['curriculum-city-quiz', 'maker-city', 1, 'multiple_choice'],
-];
-for (const [name, world, stageNo, kind] of QUIZ)
+for (const { name, world, stage: order, title } of QUIZ_SHOTS)
   test(name, async ({ browser, baseURL }) => {
-    const stage = stages(world)[stageNo - 1];
-    const quiz = stage.quizzes.find((q) => q.kind === kind)!;
+    const stage = stages(world)[order - 1];
+    const quiz = byTitle(stage.quizzes, title);
     const page = await open(browser, baseURL!, world, stage, quiz.order, true);
     await page.goto(`/quest/${quiz.id}`);
     const card = page.getByTestId('quiz-card').filter({ visible: true });

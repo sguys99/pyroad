@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { WorldCoverArt } from '@/components/landing/sections/worlds/WorldCoverArt';
 import { Landmark } from '@/components/world/map/MapArt';
 import { PASS_ENABLED } from '@/lib/access/flags';
-import { worldCopy, type Shot } from '@/lib/curriculum/copy';
+import { SHOT_FILES, worldCopy, type Shot } from '@/lib/curriculum/copy';
 import {
   CURRICULUM,
   countQuests,
@@ -25,20 +25,21 @@ import { Goodbye } from './CurriculumIndex';
 import { unlockSentence } from './unlockSentence';
 
 function ShotFigure({ shot }: { shot: Shot }) {
-  const [small, large] = shot.widths;
+  const { version, widths, height } = SHOT_FILES[shot.id];
+  const [small, large] = widths;
   const src = (format: string) =>
-    `/images/${shot.id}-${small}w.v1.${format} ${small}w, /images/${shot.id}-${large}w.v1.${format} ${large}w`;
+    `/images/${shot.id}-${small}w.v${version}.${format} ${small}w, /images/${shot.id}-${large}w.v${version}.${format} ${large}w`;
   const sizes = `(min-width: 1024px) ${Math.min(small, 420)}px, (min-width: 480px) ${Math.min(small, 400)}px, calc(100vw - 2rem)`;
   return (
     <figure className="cu-shot" data-phone={small < 400 || undefined}>
       <picture>
         <source type="image/avif" srcSet={src('avif')} sizes={sizes} />
         <img
-          src={`/images/${shot.id}-${large}w.v1.webp`}
+          src={`/images/${shot.id}-${large}w.v${version}.webp`}
           srcSet={src('webp')}
           sizes={sizes}
           width={large}
-          height={shot.height}
+          height={height}
           alt={shot.alt}
           loading="lazy"
           decoding="async"
@@ -103,7 +104,7 @@ function StageEntry({
         </ul>
       </div>
       {shots.length > 0 && (
-        <div className="cu-shots" data-pair={shots.length > 1 || undefined}>
+        <div className="cu-shots">
           {shots.map((s) => (
             <ShotFigure key={s.id} shot={s} />
           ))}
@@ -174,7 +175,7 @@ export function CurriculumWorldPage({ world }: { world: CurriculumWorld }) {
         <h2 id="cu-stages-t" className="font-display text-h2 text-foreground">
           {world.title} 차례
         </h2>
-        <ol className="cu-stages">
+        <ol className="cu-stages" role="list">
           {world.stages.map((s) => (
             <StageEntry
               key={s.order}

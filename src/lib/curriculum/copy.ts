@@ -3,6 +3,10 @@
  * 적힌 개념은 그 월드의 생성물에 실제로 있어야 한다(단위 테스트가 대조)
  */
 
+import SHOT_FILES from './shots.json';
+
+export { SHOT_FILES };
+
 export interface WorldCopy {
   /** 검색 제목 ("%s - pyRoad") */
   title: string;
@@ -18,13 +22,17 @@ export interface WorldCopy {
 /** 예시 화면: 진짜 앱 화면을 오려 찍은 그림 (`npm run shots:curriculum` → `npm run assets:raster`) */
 export interface Shot {
   stage: number;
-  id: string;
-  /** 파일 폭 (작은 것, 큰 것)과 큰 것의 높이 */
-  widths: readonly [number, number];
-  height: number;
+  /** shots.json 의 열쇠 (버전·폭·높이는 거기 한 곳, `assets:raster`도 같은 파일을 읽음) */
+  id: keyof typeof SHOT_FILES;
   alt: string;
   caption: string;
 }
+
+/**
+ * 눈높이 학년. 근거: PRD 대상·튜터 시스템 프롬프트·랜딩 FAQ age와 같은 "초등학교 4~6학년".
+ * 랜딩 구조화 데이터의 `typicalAgeRange: 7-12`는 가입할 수 있는 학년(1~6)이라 뜻이 다르다
+ */
+export const GRADE_LEVEL = '초등학교 4~6학년';
 
 export const INDEX_COPY = {
   title: '초등학생 파이썬 커리큘럼',
@@ -43,20 +51,16 @@ export const WORLD_COPY: Record<string, WorldCopy> = {
       {
         stage: 3,
         id: 'curriculum-island-code',
-        widths: [584, 876],
-        height: 650,
         alt: '나의 주문 공책 화면. 키가 120 이상인지 묻는 if문 첫 코드가 적혀 있고, 아래에 코드 돌려보기 버튼과 나온 글자 칸이 있어요.',
         caption:
           '“놀이공원 입장” 퀘스트의 공책. 코드를 이어 쓰고 바로 돌려 봐요.',
       },
       {
-        stage: 4,
+        stage: 5,
         id: 'curriculum-island-quiz',
-        widths: [354, 708],
-        height: 1016,
-        alt: '휴대폰 퀴즈 화면. 반복문 코드 네 줄이 섞여 있고, 줄 조각을 눌러 순서대로 쌓는 빈칸이 있어요.',
+        alt: '휴대폰 퀴즈 화면. 친구 리스트 코드 세 줄에 빈칸 두 개가 있고, 아래에 고를 낱말 조각이 놓여 있어요.',
         caption:
-          '휴대폰에서 푸는 “금화 합계 순서” 퀴즈. 줄 조각을 눌러 쌓아요.',
+          '휴대폰에서 푸는 “새 친구 빈칸” 퀴즈. 낱말 조각을 골라 빈칸을 채워요.',
       },
     ],
   },
@@ -66,13 +70,11 @@ export const WORLD_COPY: Record<string, WorldCopy> = {
       '파이썬 기초를 뗀 초등학생의 다음 단계예요. 문자열 슬라이싱, 딕셔너리, 중첩 반복, 랜덤, 에러 고치기, 검색과 정렬을 코드 바다에서 퀘스트로 배워요.',
     heading: '코드 바다에서 배우는 파이썬 응용',
     lead: '기초로 배운 주문을 엮어 더 큰 문제를 풀어요. 글자를 자르고, 딕셔너리로 정리하고, 반복 안에 반복을 넣고, 에러 메시지를 읽어 스스로 고쳐요.',
-    terms: ['슬라이싱', '딕셔너리', '중첩 반복', 'random', '에러', '정렬'],
+    terms: ['슬라이싱', '딕셔너리', '중첩 반복', '랜덤', '에러', '정렬'],
     shots: [
       {
         stage: 2,
         id: 'curriculum-sea-code',
-        widths: [584, 876],
-        height: 809,
         alt: '나의 주문 공책 화면. 책 제목과 쪽수를 담는 딕셔너리 코드에 채울 빈칸이 남아 있어요.',
         caption:
           '“책 이름표 붙이기” 퀘스트의 공책. 빈칸을 채워 딕셔너리를 만들어요.',
@@ -80,8 +82,6 @@ export const WORLD_COPY: Record<string, WorldCopy> = {
       {
         stage: 5,
         id: 'curriculum-sea-quiz',
-        widths: [354, 708],
-        height: 850,
         alt: '휴대폰 퀴즈 화면. 약 개수를 세는 코드 네 줄에서 버그가 숨은 줄을 찾는 문제가 보여요.',
         caption:
           '휴대폰에서 푸는 “하나 모자라요” 퀴즈. 버그가 숨은 줄을 찾아요.',
@@ -99,18 +99,14 @@ export const WORLD_COPY: Record<string, WorldCopy> = {
       {
         stage: 1,
         id: 'curriculum-city-code',
-        widths: [584, 876],
-        height: 1383,
-        alt: '나의 주문 공책과 그림판. 거북이가 원을 조금씩 돌려 그려 네 가지 색 꽃무늬가 나타났어요.',
+        alt: '나의 주문 공책과 그림판. 앞으로 가고 도는 코드를 돌리니 거북이가 세모 나선을 그렸어요.',
         caption: '자유롭게 써 본 거북이 코드. 돌리면 그림판에 바로 그려져요.',
       },
       {
-        stage: 1,
+        stage: 6,
         id: 'curriculum-city-quiz',
-        widths: [354, 708],
-        height: 996,
-        alt: '휴대폰 퀴즈 화면. 정오각형을 그릴 때 도는 각도를 묻는 객관식 문제와 보기 네 개가 보여요.',
-        caption: '휴대폰에서 푸는 “몇 도 돌까?” 퀴즈. 보기 하나를 골라요.',
+        alt: '휴대폰 퀴즈 화면. 미니 게임의 프레임 수를 계산하는 코드와 고르지 않은 보기 네 개가 보여요.',
+        caption: '휴대폰에서 푸는 “몇 번 돌까?” 퀴즈. 보기 하나를 골라요.',
       },
     ],
   },

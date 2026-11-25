@@ -263,7 +263,8 @@
   stroke-dasharray: 0.1 9;
 }
 
-/* ───────────── 지도 (가로 한 장). 늘 멈춰 있는 그림: 앰비언트·패럴랙스를 끈다 */
+/* ───────────── 지도 (가로 한 장). 늘 멈춰 있는 그림: 앰비언트·패럴랙스를 끈다.
+   worldMap.css 의 `:root[data-reduced][data-motion] .wm-a-*`보다 명시도가 높아야 한다(파일 순서에 기대지 않게) */
 .cu-mapbox {
   width: 100%;
 }
@@ -278,11 +279,11 @@
 :root .cu-map .wm-art[data-layout='wide'] {
   display: block;
 }
-:root[data-motion] .cu-map .wm-sprite,
-:root[data-motion] .cu-map .wm-sprite > svg {
+:root[data-reduced][data-motion] .cu-map .wm-sprite,
+:root[data-reduced][data-motion] .cu-map .wm-sprite > svg {
   animation: none;
 }
-:root[data-motion] .cu-map .wm-par {
+:root[data-reduced][data-motion] .cu-map .wm-par {
   transform: none;
   will-change: auto;
 }
@@ -309,8 +310,13 @@
   font-weight: 700;
   white-space: nowrap;
 }
+/* 이름표 자리가 없을 때도 낭독 이름에는 남긴다 (display: none 이면 번호만 읽힘) */
 .cu-node-t {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .cu-node:focus-visible {
   border-radius: var(--round-pill);
@@ -327,7 +333,11 @@
     height: 1.625rem;
   }
   .cu-node-t {
-    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
   .cu-node {
     position: relative;
@@ -493,13 +503,6 @@
     columns: auto;
     line-height: 1.8;
   }
-  /* 예시 화면이 둘이면 퀘스트 목록 아래까지 넓게 나란히 */
-  .cu-stage:has(.cu-shots[data-pair]) .cu-stage-side {
-    grid-row: 1;
-  }
-  .cu-shots[data-pair] {
-    grid-column: 2 / -1;
-  }
 }
 
 /* 예시 화면: 흰 종이 한 장 */
@@ -574,8 +577,6 @@
   margin-top: 4rem;
   border-top: 1px solid var(--line);
   padding-top: 2.5rem;
-}
-.cu-bye {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

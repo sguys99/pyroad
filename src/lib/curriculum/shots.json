@@ -1,0 +1,20 @@
+{
+  "curriculum-island-code": {
+    "version": 1,
+    "widths": [584, 876],
+    "height": 650
+  },
+  "curriculum-island-quiz": {
+    "version": 2,
+    "widths": [354, 708],
+    "height": 842
+  },
+  "curriculum-sea-code": { "version": 1, "widths": [584, 876], "height": 809 },
+  "curriculum-sea-quiz": { "version": 1, "widths": [354, 708], "height": 850 },
+  "curriculum-city-code": {
+    "version": 2,
+    "widths": [584, 876],
+    "height": 1383
+  },
+  "curriculum-city-quiz": { "version": 2, "widths": [354, 708], "height": 1004 }
+}

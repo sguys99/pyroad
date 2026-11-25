@@ -15,24 +15,27 @@
 //
 // 바꾼 뒤: npm run assets:raster → 생성물(public/images 등) + raster.lock.json을 같은 커밋에
 
+import { readFileSync } from 'node:fs';
+
+// 커리큘럼 예시 화면 (P14-05): 버전·폭은 앱과 같은 파일 하나. 다시 찍으면 거기 version·height만 고친다
+/** @type {Record<string, { version: number, widths: number[] }>} */
+const CURRICULUM_SHOTS = JSON.parse(
+  readFileSync(
+    new URL('../../src/lib/curriculum/shots.json', import.meta.url),
+    'utf8',
+  ),
+);
+
 /** @type {Array<Record<string, unknown>>} */
-export const RASTER_ASSETS = [
-  ...['island-code', 'sea-code', 'city-code'].map((name) => ({
-    id: `curriculum-${name}`,
-    version: 1,
+export const RASTER_ASSETS = Object.entries(CURRICULUM_SHOTS).map(
+  ([id, { version, widths }]) => ({
+    id,
+    version,
     kind: 'still',
-    source: `assets-src/raster/curriculum-${name}.png`,
-    widths: [584, 876],
+    source: `assets-src/raster/${id}.png`,
+    widths,
     formats: ['avif', 'webp'],
-    setBytes: 100_000,
     maxBytes: 60_000,
-  })),
-  ...['island-quiz', 'sea-quiz', 'city-quiz'].map((name) => ({
-    id: `curriculum-${name}`,
-    version: 1,
-    kind: 'still',
-    source: `assets-src/raster/curriculum-${name}.png`,
-    widths: [354, 708],
-    formats: ['avif', 'webp'],
-  })),
-];
+    setBytes: 100_000,
+  }),
+);

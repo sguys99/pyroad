@@ -1,61 +1,61 @@
 {
-  "curriculum-city-code.v1": {
-    "source": "c55502041c31bbb6c24b980741fe86eb1e3f8809ca273d370942c919e858b9cc",
+  "curriculum-city-code.v2": {
+    "source": "907cc1a385529667bddb489eb06df76efc31c008510a6057bf25af01c2b0d3fc",
     "settings": "{\"widths\":[584,876],\"formats\":[\"avif\",\"webp\"],\"quality\":[[\"avif\",52],[\"webp\",78]],\"png\":null}",
     "files": {
-      "curriculum-city-code-584w.v1.avif": {
-        "sha256": "a701392fd85a343bbc77208d330217634a7f0014903aa032d97d93361501c2b8",
-        "bytes": 27897,
+      "curriculum-city-code-584w.v2.avif": {
+        "sha256": "f6877bb4e32e6a7f94208f02a78d430ebdd6ac12be4553c836732ea70460d609",
+        "bytes": 8771,
         "width": 584,
         "height": 922
       },
-      "curriculum-city-code-876w.v1.avif": {
-        "sha256": "35d09c156c1d71fef8fdbf4c02769ed71682a2c67af7550936bfd3297033b2c4",
-        "bytes": 44984,
+      "curriculum-city-code-876w.v2.avif": {
+        "sha256": "775f899c2ab09b0b53ea3759fb1a8876cb16750b599dd8bf2dbf693008cfebe9",
+        "bytes": 14378,
         "width": 876,
         "height": 1383
       },
-      "curriculum-city-code-584w.v1.webp": {
-        "sha256": "66c03bf49ccb45298279f2642471071af60288085665951573e91c8b68755caa",
-        "bytes": 31558,
+      "curriculum-city-code-584w.v2.webp": {
+        "sha256": "672de6aad7e22154c79c8d6dad7d5c729c26d88f3ede6404b6bcc40be094e209",
+        "bytes": 14402,
         "width": 584,
         "height": 922
       },
-      "curriculum-city-code-876w.v1.webp": {
-        "sha256": "1affca7a84f1b2c31bb2df511f23effbe2377576821afd5a7aad23e9b4955dcf",
-        "bytes": 56364,
+      "curriculum-city-code-876w.v2.webp": {
+        "sha256": "375932e6aa84c66ee68334c11cd43fc5632df0182686624272316b967cd3de35",
+        "bytes": 23750,
         "width": 876,
         "height": 1383
       }
     }
   },
-  "curriculum-city-quiz.v1": {
-    "source": "051286165ac255eb6ee4cb66025676ff7cb7e0aee81e81ac6359ec5f8bfdc3b9",
+  "curriculum-city-quiz.v2": {
+    "source": "6ede3c81d56c96bb9f00200397c2638e4b446528472ea9ecf7c17c4cc46688af",
     "settings": "{\"widths\":[354,708],\"formats\":[\"avif\",\"webp\"],\"quality\":[[\"avif\",52],[\"webp\",78]],\"png\":null}",
     "files": {
-      "curriculum-city-quiz-354w.v1.avif": {
-        "sha256": "ef56d91c4f6af85c5d87ffef150ac38fa1fb81ee050078ff02875b17a24163ea",
-        "bytes": 6396,
+      "curriculum-city-quiz-354w.v2.avif": {
+        "sha256": "e2f8d110c0d6e2051b6610d6247ec4fcc220267243cd7971a35edd37f1dbd736",
+        "bytes": 6005,
         "width": 354,
-        "height": 498
+        "height": 502
       },
-      "curriculum-city-quiz-708w.v1.avif": {
-        "sha256": "54a26011e07545287ed085214acba69173749c1f2e1cd14d3c283db01db22b7a",
-        "bytes": 10956,
+      "curriculum-city-quiz-708w.v2.avif": {
+        "sha256": "fc39f7f9c263776500c3b4153e3491f02d1805e83486761f3bbc04a0ce3b1c2b",
+        "bytes": 10527,
         "width": 708,
-        "height": 996
+        "height": 1004
       },
-      "curriculum-city-quiz-354w.v1.webp": {
-        "sha256": "7bf42366a537935b2d297489be90cf954acb10f0655285da89ae3818353c21ca",
-        "bytes": 8558,
+      "curriculum-city-quiz-354w.v2.webp": {
+        "sha256": "08c07db90b57747c8eccd7a2c288fb9bdbe452d864b8ab84c134554e27e178b2",
+        "bytes": 8158,
         "width": 354,
-        "height": 498
+        "height": 502
       },
-      "curriculum-city-quiz-708w.v1.webp": {
-        "sha256": "31a2acbe1288717030ba5a100286c9ccf70ffef2647377fd182ce63dc19c8189",
-        "bytes": 19252,
+      "curriculum-city-quiz-708w.v2.webp": {
+        "sha256": "88e5f1496d9016e9f5efd7e095e3f84f3ec365e94154725bc6df0574534d19e7",
+        "bytes": 18856,
         "width": 708,
-        "height": 996
+        "height": 1004
       }
     }
   },
@@ -89,33 +89,33 @@
       }
     }
   },
-  "curriculum-island-quiz.v1": {
-    "source": "a211a99167a713c76bb3de0f2ff367a2011446e15f664fd9352772d34ea9d75d",
+  "curriculum-island-quiz.v2": {
+    "source": "adb80177bfd17722bac3e49db22052e699144cf74591a98d75a68b91c475af14",
     "settings": "{\"widths\":[354,708],\"formats\":[\"avif\",\"webp\"],\"quality\":[[\"avif\",52],[\"webp\",78]],\"png\":null}",
     "files": {
-      "curriculum-island-quiz-354w.v1.avif": {
-        "sha256": "5d88a94d5af1959b0301c07789c3915acc13e2e0cebc41d257924326034cc8dd",
-        "bytes": 8604,
+      "curriculum-island-quiz-354w.v2.avif": {
+        "sha256": "af45d3f64b299550a9219441173ec99306ae11fd893a720abe9fb2ee620a0cb7",
+        "bytes": 7698,
         "width": 354,
-        "height": 508
+        "height": 421
       },
-      "curriculum-island-quiz-708w.v1.avif": {
-        "sha256": "e4f7dc4bc2cce11ca8bc81d61241133e6d3afd63f9443354f6e50aecc41afbb5",
-        "bytes": 13825,
+      "curriculum-island-quiz-708w.v2.avif": {
+        "sha256": "b154013d775e49a01504a6271f5fbc7eea9414eb6532a50ef8b0bdc84c88bf47",
+        "bytes": 15278,
         "width": 708,
-        "height": 1016
+        "height": 842
       },
-      "curriculum-island-quiz-354w.v1.webp": {
-        "sha256": "6adba505e2dab57132e5528effe9fb3c854845aafb9686c46983b4906d2d8b19",
-        "bytes": 11702,
+      "curriculum-island-quiz-354w.v2.webp": {
+        "sha256": "50abb5a58d5fec17611152a978c6ce8a9ba7960a67868ef6d3ea8927b6fd52da",
+        "bytes": 10714,
         "width": 354,
-        "height": 508
+        "height": 421
       },
-      "curriculum-island-quiz-708w.v1.webp": {
-        "sha256": "3e4742e4b63c9d881c8064ae01f018b8a464c39ac589817f265383e386bbd53f",
-        "bytes": 24538,
+      "curriculum-island-quiz-708w.v2.webp": {
+        "sha256": "ab6c49da779eefeedbdd14213c9639ba6e0533df78dac92879344b3f4d0e99d0",
+        "bytes": 23064,
         "width": 708,
-        "height": 1016
+        "height": 842
       }
     }
   },

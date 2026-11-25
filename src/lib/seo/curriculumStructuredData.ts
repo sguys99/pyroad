@@ -4,7 +4,7 @@
  * - 무료(`isAccessibleForFree`·가격 0 Offer)는 이용권이 켜지면(B막) 뺀다. 그때 새 값으로
  */
 import { PASS_ENABLED } from '@/lib/access/flags';
-import { worldCopy } from '@/lib/curriculum/copy';
+import { GRADE_LEVEL, worldCopy } from '@/lib/curriculum/copy';
 import {
   countQuests,
   countStages,
@@ -12,7 +12,7 @@ import {
   type CurriculumWorld,
 } from '@/lib/curriculum/curriculum';
 import { SITE_NAME, absoluteUrl } from './site';
-import { buildStructuredData, type JsonLd } from './structuredData';
+import { organization, type JsonLd } from './structuredData';
 
 export interface Crumb {
   name: string;
@@ -40,11 +40,6 @@ function breadcrumbList(crumbs: Crumb[], siteUrl: string): JsonLd {
   };
 }
 
-function organization(siteUrl: string): JsonLd {
-  const graph = buildStructuredData(siteUrl)['@graph'] as JsonLd[];
-  return graph.find((n) => n['@type'] === 'Organization')!;
-}
-
 function course(world: CurriculumWorld, siteUrl: string): JsonLd {
   const url = absoluteUrl(curriculumPath(world.slug), siteUrl);
   return {
@@ -55,7 +50,7 @@ function course(world: CurriculumWorld, siteUrl: string): JsonLd {
     description: worldCopy(world.slug).description,
     provider: organization(siteUrl),
     inLanguage: 'ko-KR',
-    educationalLevel: '초등학교 4~6학년',
+    educationalLevel: GRADE_LEVEL,
     syllabusSections: world.stages.map((s) => ({
       '@type': 'Syllabus',
       name: s.title,

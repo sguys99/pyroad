@@ -14,6 +14,19 @@ import { OG_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from './site';
 
 export type JsonLd = Record<string, unknown>;
 
+/** 서비스 브랜드 (랜딩·커리큘럼 공용) */
+export function organization(siteUrl: string): JsonLd {
+  const home = absoluteUrl('/', siteUrl);
+  return {
+    '@type': 'Organization',
+    '@id': `${home}/#organization`,
+    name: SITE_NAME,
+    url: home,
+    // 정적 PNG(`src/app/pwa/[file]`). manifest를 import하면 랜딩 글꼴 검사가 그 문구까지 모으므로 글자로 적고 테스트가 대조
+    logo: absoluteUrl('/pwa/icon-512.v1.png', siteUrl),
+  };
+}
+
 export function buildStructuredData(siteUrl: string): JsonLd {
   const home = absoluteUrl('/', siteUrl);
   const websiteId = `${home}/#website`;
@@ -32,14 +45,7 @@ export function buildStructuredData(siteUrl: string): JsonLd {
         inLanguage: 'ko-KR',
         publisher: { '@id': organizationId },
       },
-      {
-        '@type': 'Organization',
-        '@id': organizationId,
-        name: SITE_NAME,
-        url: home,
-        // 정적 PNG(`src/app/pwa/[file]`). manifest를 import하면 랜딩 글꼴 검사가 그 문구까지 모으므로 글자로 적고 테스트가 대조
-        logo: absoluteUrl('/pwa/icon-512.v1.png', siteUrl),
-      },
+      organization(siteUrl),
       {
         '@type': 'WebApplication',
         '@id': appId,

@@ -1,11 +1,11 @@
-// 빌드한 공개 커리큘럼(HTML·RSC)에 정답·힌트·풀이·출력 예시가 섞이지 않았는지 (P14-05, postbuild)
+// 빌드한 공개 커리큘럼(HTML·RSC, 그 페이지가 받는 JS)에 정답·힌트·풀이·출력 예시가 섞이지 않았는지 (P14-05, postbuild)
 //
 //   npx tsx scripts/content/check-curriculum-leak.ts   # .next/ 가 있어야 함 (npm run build 뒤)
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { findLeaks, secretNeedles } from '@/lib/content/leakScan';
+import { BARE_NAME, findLeaks, secretNeedles } from '@/lib/content/leakScan';
 import { loadContent } from '@/lib/content/load';
 
 import { run } from './lib/args';
@@ -24,10 +24,28 @@ run(async () => {
     );
     return 1;
   }
+  // 그 HTML 이 부르는 JS 묶음도 (클라이언트 컴포넌트에 잘못 실린 정답)
+  const scripts = new Set(
+    html.flatMap((f) =>
+      [
+        ...readFileSync(f, 'utf8').matchAll(/\/_next\/(static\/[^"'\\]+\.js)/g),
+      ].map((m) => join(REPO_ROOT, '.next', m[1])),
+    ),
+  );
+  if (scripts.size === 0) {
+    console.error('[curriculum-leak] HTML 에서 JS 주소를 찾지 못했어요.');
+    return 1;
+  }
+  files.push(...scripts);
   const needles = secretNeedles(tree);
+  // JS 묶음에는 `.replace(`·`.append(` 같은 메서드 이름이 원래 있으므로 이름뿐인 조각은 뺀다
+  const codeNeedles = needles.filter((n) => !BARE_NAME.test(n));
   let bad = false;
   for (const file of files) {
-    const leaks = findLeaks(readFileSync(file, 'utf8'), needles);
+    const leaks = findLeaks(
+      readFileSync(file, 'utf8'),
+      file.endsWith('.js') ? codeNeedles : needles,
+    );
     if (!leaks.length) continue;
     bad = true;
     // 정답을 로그에 그대로 쓰지 않는다

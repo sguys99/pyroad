@@ -54,7 +54,7 @@ export function CurriculumShell({
       </header>
       <main className="cu-in pt-2 pb-16">
         <nav aria-label="지금 위치">
-          <ol className="cu-crumbs">
+          <ol className="cu-crumbs" role="list">
             {crumbs.map((c, i) => (
               <li key={c.path}>
                 {i < crumbs.length - 1 ? (

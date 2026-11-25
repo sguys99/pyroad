@@ -23,7 +23,16 @@ for (const path of PATHS) {
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 740 });
+    // 연출이 가장 많은 단계로 두고(full) 본다 — 낮은 단계면 아래 "늘 도는 움직임" 검사가 저절로 통과
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'pyroad.motion.prefs.v1',
+        JSON.stringify({ tier: 'full', reduced: 'off' }),
+      ),
+    );
     const res = await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+    await expect(page.locator('html')).toHaveAttribute('data-reduced', 'false');
     expect(res?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     expect(
@@ -63,6 +72,19 @@ test('랜딩 바닥 글 → 목록 → 월드 지도 이름표 → 스테이지'
   await expect(
     page.getByRole('heading', { level: 3, name: world.stages[2].title }),
   ).toBeInViewport();
+});
+
+test('768: 지도 이름표는 번호만 보여도 낭독 이름에 스테이지 이름이 있다', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const world = CURRICULUM[0];
+  await page.goto(`/curriculum/${world.slug}`);
+  for (const s of world.stages) {
+    const link = page.getByRole('link', { name: `${s.order} ${s.title}` });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAccessibleName(new RegExp(s.title));
+  }
 });
 
 test('예시 화면은 대체 글이 있고 받아진다', async ({ page }) => {

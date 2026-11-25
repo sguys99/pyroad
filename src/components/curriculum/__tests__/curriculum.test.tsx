@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PASS_ENABLED, isFreeStage } from '@/lib/access/flags';
 import { findLeaks, secretNeedles } from '@/lib/content/leakScan';
 import { loadContent, type ContentTree } from '@/lib/content/load';
-import { WORLD_COPY, worldCopy } from '@/lib/curriculum/copy';
+import { SHOT_FILES, WORLD_COPY, worldCopy } from '@/lib/curriculum/copy';
 import {
   CURRICULUM,
   countQuests,
@@ -51,6 +51,26 @@ function jsonLd(html: string): Record<string, unknown>[] {
 const nodeOf = (html: string, type: string) =>
   jsonLd(html).find((n) => n['@type'] === type)!;
 
+/** 이용권·가격·무료 범위 ("무료로 시작"은 괜찮음) */
+const PRICE = /이용권|무료(?!로 시작)|\d\s*원(?![가-힣])|₩|결제|가격/;
+
+/** 페이지마다의 검색 제목·설명 */
+async function metadataTexts() {
+  const index = await import('@/app/curriculum/page');
+  const world = await import('@/app/curriculum/[world]/page');
+  return Promise.all([
+    index.metadata,
+    ...CURRICULUM.map((w) =>
+      world.generateMetadata({ params: Promise.resolve({ world: w.slug }) }),
+    ),
+  ]).then((all) =>
+    all.map((m) => ({
+      title: String(m.title),
+      description: String(m.description),
+    })),
+  );
+}
+
 let tree: ContentTree;
 let pages: string[];
 beforeAll(async () => {
@@ -90,14 +110,20 @@ describe('공개 커리큘럼 페이지 (P14-05)', () => {
     });
   });
 
-  it('h1 하나, 제목·설명이 페이지마다 다르고 적은 개념이 실제로 있음', () => {
+  it('h1 하나, 제목·설명이 페이지마다 다르고 적은 개념이 문구와 생성물 양쪽에 있음', async () => {
     for (const html of pages) expect(html.match(/<h1\b/g)).toHaveLength(1);
     expect(Object.keys(WORLD_COPY)).toEqual(CURRICULUM.map((w) => w.slug));
-    const copies = CURRICULUM.map((w) => worldCopy(w.slug));
-    expect(new Set(copies.map((c) => c.title)).size).toBe(copies.length);
+    const metas = await metadataTexts();
+    expect(new Set(metas.map((m) => m.title)).size).toBe(PATHS.length);
+    expect(new Set(metas.map((m) => m.description)).size).toBe(PATHS.length);
     CURRICULUM.forEach((w) => {
-      const all = JSON.stringify(w);
-      for (const t of worldCopy(w.slug).terms) expect(all).toContain(t);
+      const { title, description, terms } = worldCopy(w.slug);
+      const content = JSON.stringify(w);
+      expect(terms.length).toBeGreaterThan(0);
+      for (const t of terms) {
+        expect(content, t).toContain(t);
+        expect(`${title} ${description}`, t).toContain(t);
+      }
     });
   });
 
@@ -107,17 +133,23 @@ describe('공개 커리큘럼 페이지 (P14-05)', () => {
     );
     CURRICULUM.forEach((w, i) => {
       for (const shot of worldCopy(w.slug).shots) {
-        const [small, large] = shot.widths;
+        const { version, widths, height } = SHOT_FILES[shot.id];
+        const [small, large] = widths;
         for (const width of [small, large])
           for (const format of ['avif', 'webp'])
             expect(
               existsSync(
-                join(ROOT, `public/images/${shot.id}-${width}w.v1.${format}`),
+                join(
+                  ROOT,
+                  `public/images/${shot.id}-${width}w.v${version}.${format}`,
+                ),
               ),
             ).toBe(true);
         expect(
-          lock[`${shot.id}.v1`].files[`${shot.id}-${large}w.v1.webp`],
-        ).toMatchObject({ width: large, height: shot.height });
+          lock[`${shot.id}.v${version}`].files[
+            `${shot.id}-${large}w.v${version}.webp`
+          ],
+        ).toMatchObject({ width: large, height });
         expect(w.stages.some((s) => s.order === shot.stage)).toBe(true);
         // 설명에 적은 퀘스트 제목이 그 스테이지에 있음
         const named = /“(.+?)” (?:퀘스트|퀴즈)/.exec(shot.caption);
@@ -173,13 +205,25 @@ describe('공개 커리큘럼 페이지 (P14-05)', () => {
 });
 
 describe('이용권 플래그 (B막)', () => {
-  it('지금은 꺼져 있고 이용권·가격·무료 범위를 말하지 않음 ("무료로 시작"만)', () => {
+  it('지금은 꺼져 있고 이용권·가격·무료 범위를 말하지 않음 ("무료로 시작"만)', async () => {
     expect(PASS_ENABLED).toBe(false);
     for (const html of pages) {
-      const text = textOf(html).replaceAll('무료로 시작하기', '');
-      expect(text).not.toMatch(/이용권|무료|원\b|결제|가격/);
+      expect(textOf(html)).not.toMatch(PRICE);
       expect(html).toContain('무료로 시작하기');
     }
+    for (const { title, description } of await metadataTexts())
+      expect(`${title} ${description}`).not.toMatch(PRICE);
+    // 검사 자체가 잡는지
+    for (const bad of [
+      '3개월 29,000원',
+      '9900 원',
+      '₩100',
+      '이용권',
+      '1권은 무료',
+      '결제',
+    ])
+      expect(bad).toMatch(PRICE);
+    expect('무료로 시작하기').not.toMatch(PRICE);
   });
 
   it('무료 범위는 1권 1~3단계 (§12-Q96)', () => {

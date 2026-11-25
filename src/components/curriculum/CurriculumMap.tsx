@@ -5,7 +5,7 @@ import { getWorld, mapRoute, nodePercent } from '@/lib/world/worlds';
 
 /**
  * 월드맵과 같은 지도의 정지 그림 (P14-05): 가로 지도 한 장, 앰비언트·패럴랙스 없음. 길은 아직 걷지 않은 연필 점선.
- * `linked`면 스테이지 이름표가 아래 차례로 가는 링크(640px부터, 그 아래는 그림만 — 같은 링크가 바로 아래 차례에 있음)
+ * `linked`면 스테이지 이름표가 아래 차례로 가는 링크(지도 폭 600px부터 번호, 900px부터 이름까지 보임 — 낭독 이름은 늘 이름까지. 그 아래는 그림만 — 같은 링크가 바로 아래 차례에 있음)
  */
 export function CurriculumMap({
   world,
@@ -40,7 +40,7 @@ export function CurriculumMap({
           />
         </div>
         {linked && (
-          <ol className="cu-nodes">
+          <ol className="cu-nodes" role="list">
             {world.stages.map((s, i) => (
               <li
                 key={s.order}
