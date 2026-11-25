@@ -61,7 +61,9 @@ test('랜딩 보호자 섹션·바닥 글 → 보호자 안내 → 차례·월�
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await expect(
-    page.getByRole('contentinfo').getByRole('link', { name: '보호자 안내' }),
+    page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: '보호자 안내 페이지' }),
   ).toHaveAttribute('href', '/parents');
   const more = page.getByRole('link', { name: '보호자 안내 자세히 보기' });
   await more.scrollIntoViewIfNeeded();

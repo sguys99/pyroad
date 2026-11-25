@@ -136,7 +136,7 @@ export function pickIdentityData(
   return match[0].identity_data ?? null;
 }
 
-const PROVIDER_LABELS: Record<SocialProvider, string> = {
+export const PROVIDER_LABELS: Record<SocialProvider, string> = {
   kakao: '카카오',
   naver: '네이버',
   google: 'Google',

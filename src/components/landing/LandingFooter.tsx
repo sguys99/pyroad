@@ -4,9 +4,9 @@ import { LogoMark } from './LogoMark';
 
 /** 바닥 글 링크. 개인정보처리방침은 법(개인정보 보호법 제30조)에 따라 눈에 띄게 굵게 */
 const LINKS: readonly { href: string; label: string; strong?: boolean }[] = [
-  // 공개 커리큘럼 (P14-05)·보호자 안내 (P14-06). 검색엔진·보호자가 여기서 따라간다
+  // 공개 커리큘럼 (P14-05)·보호자 안내 (P14-06, 헤더 "보호자 안내"=#parents 와 이름을 나눔). 검색엔진·보호자가 여기서 따라간다
   { href: '/curriculum', label: '배우는 내용' },
-  { href: '/parents', label: '보호자 안내' },
+  { href: '/parents', label: '보호자 안내 페이지' },
   ...LEGAL_LINKS.filter((l) => l.href !== '/licenses').map((l) => ({
     ...l,
     strong: l.href === '/privacy',

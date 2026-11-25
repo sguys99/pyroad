@@ -37,6 +37,15 @@ const CRUMBS: readonly Crumb[] = [
   { name: '보호자 안내', path: '/parents' },
 ];
 
+/** 문장 안 약관·방침 링크 (조사까지 문장으로 읽힘) */
+function LegalLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link href={href} prefetch={false} className="pg-inline focus-ring">
+      {children}
+    </Link>
+  );
+}
+
 /** 하루 길의 그림: 지도·공책은 진짜 화면, 나머지는 앱에 나오는 그림 그대로 */
 const DAY_ART: Record<(typeof DAY.stops)[number]['id'], React.ReactNode> = {
   map: <CurriculumMap world={CURRICULUM[0]} />,
@@ -224,11 +233,21 @@ export function ParentsGuide() {
             ))}
           </tbody>
         </table>
+        <p className="pg-lead">
+          {SAFE.processors}
+          <LegalLink href="/privacy#outsourcing">개인정보처리방침</LegalLink>에
+          적어 두었어요.
+        </p>
         <h3 className="pg-h3 font-display">{SAFE.rulesHeading}</h3>
         <ul className="pg-rules">
           {SAFE.rules.map((r) => (
             <li key={r}>{r}</li>
           ))}
+          <li>
+            {SAFE.rights}
+            <LegalLink href="/privacy#rights">개인정보처리방침</LegalLink>에
+            있어요.
+          </li>
         </ul>
       </section>
 
@@ -305,7 +324,11 @@ export function ParentsGuide() {
           <h2 id="pg-bye-t" className="font-display text-h2 text-foreground">
             {CLOSING.heading}
           </h2>
-          <p>{CLOSING.body}</p>
+          <p>
+            {CLOSING.body}
+            <LegalLink href="/terms">이용약관</LegalLink>과{' '}
+            <LegalLink href="/privacy">개인정보처리방침</LegalLink>에 있어요.
+          </p>
           {PASS_ENABLED && (
             <p>
               {CLOSING.pricing}{' '}
