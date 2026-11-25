@@ -59,6 +59,13 @@ describe('보호자 문구', () => {
     expect(all).not.toMatch(/스티커|20분|성장 카드|주간|코인/);
   });
 
+  it('AI 칸: 자유 질문 칸(P9-17)·답에 가까운 힌트·저장된 답변(§12-Q80)과 어긋나지 않는다', () => {
+    expect(all).not.toMatch(/자유롭게 대화|정답 코드를 바로|안전 지침/);
+    expect(all).toMatch(/답에 가까운 힌트도 있어요/);
+    expect(all).toMatch(/아이가 쓴 질문은 .*모두 찾지는 못할 수/);
+    expect(all).toMatch(/미리 준비한 힌트와 답.*본인 AI 키를 등록해야/);
+  });
+
   it('휴식 알림(P8-12)은 실제 기준(40분)과 같다', () => {
     expect(REST_AFTER_MS).toBe(40 * 60_000);
     expect(all).toMatch(/40분 넘게 이어서 하면 파이뱀이 잠깐 쉬어 가자고/);

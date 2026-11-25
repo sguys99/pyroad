@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { GRADE_LEVEL } from '@/lib/curriculum/copy';
 import { LEGAL_OPERATOR } from '@/lib/legal/meta';
 import { buildFaqStructuredData, FAQ } from '../sections/faq/faq';
 import { FaqSection } from '../sections/FaqSection';
@@ -8,9 +9,9 @@ import { LandingFooter } from '../LandingFooter';
 // 랜딩 FAQ·바닥 글 (P4-08): 짧은 답 · 접근성 있는 <details> · FAQPage JSON-LD = 화면 글 · 바닥 글 링크
 
 describe('FAQ 데이터', () => {
-  it('질문 6~7개, id가 겹치지 않는다', () => {
+  it('질문 6~8개, id가 겹치지 않는다', () => {
     expect(FAQ.length).toBeGreaterThanOrEqual(6);
-    expect(FAQ.length).toBeLessThanOrEqual(7);
+    expect(FAQ.length).toBeLessThanOrEqual(8);
     expect(new Set(FAQ.map((f) => f.id)).size).toBe(FAQ.length);
   });
 
@@ -21,6 +22,32 @@ describe('FAQ 데이터', () => {
       expect(f.a).toMatch(/요\.$/);
       expect([...f.a].length).toBeLessThanOrEqual(60);
     }
+  });
+
+  it('보호자가 실제로 검색하는 질문 다섯 개가 그대로 있다 (P14-08)', () => {
+    expect(FAQ.map((f) => f.q)).toEqual(
+      expect.arrayContaining([
+        '파이썬이 뭐예요?',
+        '몇 학년부터 할 수 있나요?',
+        '무료인가요?',
+        '프로그램을 설치해야 하나요?',
+        '휴대폰으로도 되나요?',
+      ]),
+    );
+    expect(FAQ.find((f) => f.id === 'age')!.a).toContain(GRADE_LEVEL);
+  });
+
+  it('무료는 지금의 사실만, 약속처럼 쓰지 않는다 (§12-Q91)', () => {
+    const free = FAQ.find((f) => f.id === 'free')!.a;
+    expect(free).toContain('지금은 무료');
+    expect(free).toContain('아이 화면에는 결제');
+    expect(FAQ.map((f) => f.a).join(' ')).not.toMatch(/모두 무료|평생|언제나/);
+  });
+
+  it('AI 답은 운영과 같다: 준비한 답, 본인 키를 등록한 때만 전송 (§12-Q80·P9-17)', () => {
+    const ai = FAQ.find((f) => f.id === 'ai')!.a;
+    expect(ai).toMatch(/미리 준비한 힌트와 답.*본인 AI 키를 등록해야/);
+    expect(ai).not.toMatch(/자유 대화|정답 대신/);
   });
 
   it('아직 없는 기능은 답에 쓰지 않는다', () => {

@@ -49,7 +49,7 @@ test.describe('랜딩 FAQ (P4-08)', () => {
     await summary.focus();
     await page.keyboard.press('Enter');
     await expect(item).toHaveAttribute('open', '');
-    await expect(item.getByText(/모두 무료예요/)).toBeVisible();
+    await expect(item.getByText(/지금은 무료예요/)).toBeVisible();
     await expect(
       item.getByRole('link', { name: '이용약관 보기' }),
     ).toHaveAttribute('href', '/terms');
@@ -94,7 +94,7 @@ test.describe('랜딩 FAQ (P4-08)', () => {
       expect(await contentTransition(page)).toMatch(/^0s(, 0s)*$/);
       const item = page.getByTestId('faq-ai');
       await item.locator('summary').click();
-      await expect(item.getByText(/정답 대신 힌트/)).toBeVisible();
+      await expect(item.getByText(/미리 준비한 힌트와 답/)).toBeVisible();
     });
   }
 });

@@ -8,7 +8,7 @@ import type { SfxId } from '@/lib/sound/manifest';
  * 랜딩 `#friends` 세 친구 (P4-06). 이름·역할·대사·반응 순서를 한 곳에 둔다 (DOM 없는 순수 데이터 → 단위 테스트).
  *
  * 역할·대사는 지금 앱에서 실제로 하는 일만 쓴다:
- * - 파이뱀: AI 튜터. 시스템 프롬프트가 "정답 코드를 직접 알려 주지 않고 힌트·유도 질문"(`src/lib/tutor/prompts.ts`), 힌트는 3단계
+ * - 파이뱀: AI 튜터. 힌트는 3단계(`QuestHints` MAX_HINTS). 답에 가까운 힌트와 황금키가 있어 "정답을 안 알려 준다"고 하지 않음
  * - 버그버그: 실행 에러·시간 초과 때 결과 패널에 나와 "여기를 살펴볼까요?"(`src/components/quest/OutputPanel.tsx`)
  * - 별똥이: 퀘스트를 깨고 XP를 받을 때 상태 막대로 날아온다(`QuestStatusBar.tsx`). 별·코인은 Phase 8이라 아직 쓰지 않는다
  *   (별·코인이 생기면 역할을 "별과 코인을 가져오는 요정"으로 바꾸고 `give` 상태를 써도 된다)
@@ -49,14 +49,14 @@ export interface FriendDef<K extends FriendId = FriendId> {
 const PYBAEM: FriendDef<'pybaem'> = {
   id: 'pybaem',
   name: '파이뱀',
-  role: '답 대신 힌트를 주는 선생님',
+  role: '막힐 때 힌트를 주는 선생님',
   tone: 'tutor',
   hello: '막히면 나를 불러! 힌트를 줄게.',
   greet: { state: 'wave', hold: 1600 },
   reactions: [
     {
       state: 'teach',
-      line: '정답은 비밀! 대신 생각할 힌트를 줄게.',
+      line: '답을 보기 전에 생각할 힌트를 줄게.',
       sfx: 'blip',
       hold: 2400,
     },
