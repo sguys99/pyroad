@@ -260,6 +260,15 @@ describe('robots.txt · sitemap.xml', () => {
 
   it('sitemap: 공개 페이지만 (커리큘럼은 월드마다), 절대 주소', () => {
     const urls = sitemap().map((e) => e.url);
+    // 월드 목록이 비어도 통과하지 않게 새 공개 페이지를 글자로도 적는다 (P14-10)
+    for (const p of [
+      '/curriculum',
+      '/curriculum/python-island',
+      '/curriculum/code-sea',
+      '/curriculum/maker-city',
+      '/parents',
+    ])
+      expect(urls).toContain(`${DEFAULT_SITE_URL}${p}`);
     expect(urls).toEqual([
       DEFAULT_SITE_URL,
       `${DEFAULT_SITE_URL}/curriculum`,

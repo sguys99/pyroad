@@ -281,7 +281,7 @@ jobs:
   e2e:
     # Playwright 1.58은 ubuntu-latest(26.04)를 지원하지 않아 24.04로 고정. Playwright를 올리면 함께 확인
     runs-on: ubuntu-24.04
-    # 45분(B90) + Lighthouse 5화면 × 3회 약 10분 (P12-03)
+    # 45분(B90) + Lighthouse 8화면 × 3회 약 13분 (P12-03, P14-10)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -344,7 +344,7 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
-      # Lighthouse 모바일 5화면 × 3회 중앙값 (P12-03, §2.10). 위 빌드·스택을 그대로 씀. 차단 = Accessibility 90·바이트 예산,
+      # Lighthouse 모바일 8화면 × 3회 중앙값 (P12-03, §2.10). 위 빌드·스택을 그대로 씀. 차단 = Accessibility 90·공개 화면 SEO 100·바이트 예산,
       # 경고 = Performance·LCP·TBT (job 요약에 표). e2e 스펙이 실패해도 돈다 (서로 다른 신호라서, 빌드가 없으면 스크립트가 그렇게 알리고 실패)
       - name: Lighthouse (차단 = Accessibility·바이트 예산)
         id: lighthouse

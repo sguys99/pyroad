@@ -1,7 +1,7 @@
 // Lighthouse CI (P12-03, §2.10). P0-13 하네스(로컬 Supabase·시드 사용자·`@supabase/ssr` 쿠키 주입·`next start`)를 정식으로 옮긴 것.
 // 같은 하네스: quest-bench.ts·world-map-bench.ts. 사용법: docs/perf/lighthouse.md
 //
-//   npm run perf:lighthouse                  # 이미 만든 빌드(.next, e2e env)로 서버를 띄워 5화면 × 3회 (로컬 Supabase 필요)
+//   npm run perf:lighthouse                  # 이미 만든 빌드(.next, e2e env)로 서버를 띄워 8화면 × 3회 (로컬 Supabase 필요)
 //   npm run perf:lighthouse -- --build       # e2e env로 빌드부터 (next build만: postbuild 검사는 건너뜀)
 //   npm run perf:lighthouse -- --runs 1 --routes landing,world --out build/perf/lh-try.json
 //
@@ -133,6 +133,7 @@ function digest(lhr: any) {
     performance: cat('performance'),
     accessibility: cat('accessibility'),
     bestPractices: cat('best-practices'),
+    seo: cat('seo'),
     lcp: lhr.audits['largest-contentful-paint']?.numericValue ?? null,
     tbt: lhr.audits['total-blocking-time']?.numericValue ?? null,
     cls: lhr.audits['cumulative-layout-shift']?.numericValue ?? null,
@@ -147,6 +148,7 @@ function digest(lhr: any) {
     failing: {
       accessibility: failing('accessibility'),
       'best-practices': failing('best-practices'),
+      seo: failing('seo'),
     },
   };
 }
@@ -184,6 +186,17 @@ async function main() {
       label: '프로젝트 7-3',
     },
     profile: { path: '/profile', who: 'progress', label: '프로필 /profile' },
+    curriculum: {
+      path: '/curriculum',
+      who: null,
+      label: '커리큘럼 /curriculum',
+    },
+    curriculumWorld: {
+      path: '/curriculum/python-island',
+      who: null,
+      label: '커리큘럼 1권 /curriculum/python-island',
+    },
+    parents: { path: '/parents', who: null, label: '보호자 안내 /parents' },
   };
   const keys = (arg('routes') ?? Object.keys(ROUTES).join(','))
     .split(',')
@@ -343,7 +356,8 @@ async function main() {
               `--port=${port}`,
               '--output=json',
               `--output-path=${report}`,
-              '--only-categories=performance,accessibility,best-practices',
+              // SEO는 색인하는 공개 화면만 (로그인 화면은 noindex라 만점이 나올 수 없음, P14-10)
+              `--only-categories=performance,accessibility,best-practices${route.who ? '' : ',seo'}`,
               '--locale=ko',
               '--max-wait-for-load=60000',
               '--no-enable-error-reporting',
@@ -362,7 +376,7 @@ async function main() {
           const d = digest(lhr);
           runs.push(d);
           console.log(
-            `[lh] ${key} #${i} perf=${d.performance} a11y=${d.accessibility} bp=${d.bestPractices} LCP=${Math.round(d.lcp)} TBT=${Math.round(d.tbt)} total=${Math.round(d.totalKB)}KB js=${Math.round(d.jsKB)}KB pyodide=${Math.round(d.pyodideKB)}KB`,
+            `[lh] ${key} #${i} perf=${d.performance} a11y=${d.accessibility} bp=${d.bestPractices} seo=${d.seo ?? '-'} LCP=${Math.round(d.lcp)} TBT=${Math.round(d.tbt)} total=${Math.round(d.totalKB)}KB js=${Math.round(d.jsKB)}KB pyodide=${Math.round(d.pyodideKB)}KB`,
           );
         } catch (e) {
           errors.push(`#${i} ${(e as Error).message}`);
@@ -398,6 +412,7 @@ async function main() {
               performance: perfMed,
               accessibility: med((r) => r.accessibility),
               bestPractices: med((r) => r.bestPractices),
+              seo: med((r) => r.seo),
               lcp: med((r) => r.lcp),
               tbt: med((r) => r.tbt),
               cls: med((r) => r.cls),

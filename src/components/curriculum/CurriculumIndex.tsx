@@ -53,9 +53,8 @@ function BookSpread({ world }: { world: CurriculumWorld }) {
               href={curriculumPath(world.slug)}
               prefetch={false}
               variant="secondary"
-              aria-label={`${world.title}에서 배우는 내용 자세히 보기`}
             >
-              자세히 보기
+              {world.title}에서 배우는 내용
             </Button>
           </div>
         </div>

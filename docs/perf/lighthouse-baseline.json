@@ -199,6 +199,132 @@
           941
         ]
       }
+    },
+    "curriculum": {
+      "label": "커리큘럼 /curriculum",
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": 1658.1,
+        "tbt": 11,
+        "cls": 0,
+        "routeJsKB": 151.4,
+        "hiddenText": [],
+        "jsKB": 158.9,
+        "totalKB": 847.7,
+        "pyodideKB": 0,
+        "requests": 53
+      },
+      "spread": {
+        "performance": [
+          99,
+          99
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "lcp": [
+          1658,
+          1660
+        ],
+        "tbt": [
+          8,
+          16
+        ],
+        "totalKB": [
+          848,
+          848
+        ]
+      },
+      "git": "8c740d4a",
+      "date": "2026-11-25T09:28:12.350Z"
+    },
+    "curriculumWorld": {
+      "label": "커리큘럼 1권 /curriculum/python-island",
+      "median": {
+        "performance": 94,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": 3020.2,
+        "tbt": 9,
+        "cls": 0,
+        "routeJsKB": 151.4,
+        "hiddenText": [],
+        "jsKB": 158.9,
+        "totalKB": 841.2,
+        "pyodideKB": 0,
+        "requests": 54
+      },
+      "spread": {
+        "performance": [
+          81,
+          98
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "lcp": [
+          2277,
+          5134
+        ],
+        "tbt": [
+          1,
+          21
+        ],
+        "totalKB": [
+          841,
+          841
+        ]
+      },
+      "git": "8c740d4a",
+      "date": "2026-11-25T09:28:12.350Z"
+    },
+    "parents": {
+      "label": "보호자 안내 /parents",
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100,
+        "lcp": 1509.4,
+        "tbt": 11,
+        "cls": 0.1,
+        "routeJsKB": 151.4,
+        "hiddenText": [],
+        "jsKB": 158.9,
+        "totalKB": 902.7,
+        "pyodideKB": 0,
+        "requests": 57
+      },
+      "spread": {
+        "performance": [
+          99,
+          99
+        ],
+        "accessibility": [
+          100,
+          100
+        ],
+        "lcp": [
+          1509,
+          1519
+        ],
+        "tbt": [
+          10,
+          24
+        ],
+        "totalKB": [
+          903,
+          903
+        ]
+      },
+      "git": "8c740d4a",
+      "date": "2026-11-25T09:28:12.350Z"
     }
   }
 }

@@ -4,7 +4,7 @@
 //   node scripts/perf/summarize.mjs build/perf/lighthouse.json [docs/perf/lighthouse-baseline.json]
 //   node scripts/perf/summarize.mjs build/perf/lighthouse.json --update-baseline   # 기준 파일을 이 결과로 (docs/perf/lighthouse.md)
 //
-// 차단(종료 코드 1): 모바일 Accessibility 중앙값 < 90, 라우트 JS·총 전송(Pyodide 뺌)·Pyodide 바이트가 예산 초과, 측정 실패,
+// 차단(종료 코드 1): 모바일 Accessibility 중앙값 < 90, 공개 화면 SEO < 100, 라우트 JS·총 전송(Pyodide 뺌)·Pyodide 바이트가 예산 초과, 측정 실패,
 //   서버 HTML에 opacity 0으로 그린 글자(§2.10 규칙 — LCP가 하이드레이션 뒤로 밀림, B102).
 // 경고(표시만): Performance < 80, LCP·TBT 기준 초과, 기준보다 Performance 10점 이상 하락.
 
@@ -28,7 +28,7 @@ export const BUDGETS = {
   project: { routeJsKB: 350, totalKB: 1500, pyodideKB: 6350 },
   profile: { routeJsKB: 350, totalKB: 1100 },
 };
-export const BLOCK = { accessibility: 90 };
+export const BLOCK = { accessibility: 90, seo: 100 };
 export const WARN = { performance: 80, lcpMs: 2500, tbtMs: 800, perfDrop: 10 };
 
 const fmt = (v, d = 0) =>
@@ -54,6 +54,9 @@ export function evaluate(result, baseline = null) {
       blocking.push(
         `${r.label}: Accessibility ${fmt(m.accessibility)} < ${BLOCK.accessibility}`,
       );
+    // 로그인 화면은 SEO를 재지 않아 null (P14-10)
+    if (m.seo != null && m.seo < BLOCK.seo)
+      blocking.push(`${r.label}: SEO ${fmt(m.seo)} < ${BLOCK.seo}`);
     if (m.hiddenText?.length)
       blocking.push(
         `${r.label}: 서버 HTML에 opacity 0인 글자 ${m.hiddenText.length}곳 (${m.hiddenText[0]})`,
@@ -113,15 +116,15 @@ export function summarize(result, baseline = null) {
   );
   p();
   p(
-    '| 화면 | Perf | A11y | BP | LCP ms | TBT ms | CLS | 라우트 JS KB / 예산 | 전송 KB (Pyodide 뺌) / 예산 | Pyodide KB / 예산 | Perf 범위 |',
+    '| 화면 | Perf | A11y | BP | SEO | LCP ms | TBT ms | CLS | 라우트 JS KB / 예산 | 전송 KB (Pyodide 뺌) / 예산 | Pyodide KB / 예산 | Perf 범위 |',
   );
-  p('|---|---|---|---|---|---|---|---|---|---|---|');
+  p('|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const [key, r] of Object.entries(result.routes)) {
     const m = r.median ?? {};
     const o = baseline?.routes?.[key]?.median;
     const b = BUDGETS[key] ?? {};
     p(
-      `| ${r.label} | ${cmp(m.performance, o?.performance)} | ${cmp(m.accessibility, o?.accessibility)} | ${fmt(m.bestPractices)} | ${cmp(m.lcp, o?.lcp)} | ${cmp(m.tbt, o?.tbt)} | ${fmt(m.cls, 3)} | ${withBudget(m.routeJsKB, o?.routeJsKB, b.routeJsKB, 1)} | ${withBudget(m.totalKB, o?.totalKB, b.totalKB)} | ${b.pyodideKB ? withBudget(m.pyodideKB, o?.pyodideKB, b.pyodideKB) : fmt(m.pyodideKB)} | ${r.spread?.performance?.join('~') ?? '-'} |`,
+      `| ${r.label} | ${cmp(m.performance, o?.performance)} | ${cmp(m.accessibility, o?.accessibility)} | ${fmt(m.bestPractices)} | ${fmt(m.seo)} | ${cmp(m.lcp, o?.lcp)} | ${cmp(m.tbt, o?.tbt)} | ${fmt(m.cls, 3)} | ${withBudget(m.routeJsKB, o?.routeJsKB, b.routeJsKB, 1)} | ${withBudget(m.totalKB, o?.totalKB, b.totalKB)} | ${b.pyodideKB ? withBudget(m.pyodideKB, o?.pyodideKB, b.pyodideKB) : fmt(m.pyodideKB)} | ${r.spread?.performance?.join('~') ?? '-'} |`,
     );
   }
   p();
@@ -139,13 +142,13 @@ export function summarize(result, baseline = null) {
   }
   const audits = {};
   for (const [key, r] of Object.entries(result.routes))
-    for (const cat of ['accessibility', 'best-practices'])
+    for (const cat of ['accessibility', 'best-practices', 'seo'])
       for (const a of r.failing?.[cat] ?? [])
         (audits[`${cat}:${a.id}`] ??= { cat, ...a, routes: [] }).routes.push(
           key,
         );
   if (Object.keys(audits).length) {
-    p('<details><summary>실패한 접근성·모범 사례 감사</summary>');
+    p('<details><summary>실패한 접근성·모범 사례·SEO 감사</summary>');
     p();
     p('| 분류 | 감사 | 화면 |');
     p('|---|---|---|');

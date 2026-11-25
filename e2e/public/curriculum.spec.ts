@@ -61,7 +61,7 @@ test('랜딩 바닥 글 → 목록 → 월드 지도 이름표 → 스테이지'
   await expect(page).toHaveURL(/\/curriculum$/);
   const world = CURRICULUM[0];
   await page
-    .getByRole('link', { name: `${world.title}에서 배우는 내용 자세히 보기` })
+    .getByRole('link', { name: `${world.title}에서 배우는 내용` })
     .click();
   await expect(page).toHaveURL(new RegExp(`/curriculum/${world.slug}$`));
   await page

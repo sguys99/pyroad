@@ -47,11 +47,13 @@ async function paths() {
   const { STATIC_PAGE_PATHS, isStaticPagePath } =
     await import('@/lib/security/csp');
   const { default: sitemap } = await import('@/app/sitemap');
+  const { default: robots } = await import('@/app/robots');
   return {
     PUBLIC_PATHS,
     STATIC_PAGE_PATHS,
     isStatic: isStaticPagePath('/pricing'),
     sitemap: sitemap().map((e) => e.url),
+    disallow: [robots().rules].flat().flatMap((r) => r.disallow ?? []),
   };
 }
 
@@ -77,6 +79,8 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
     expect(p.STATIC_PAGE_PATHS).not.toContain('/pricing');
     expect(p.isStatic).toBe(false);
     expect(p.sitemap.filter((u) => u.includes('pricing'))).toEqual([]);
+    // 404라 robots로 막지 않는다 (막으면 켠 뒤 색인이 늦고, 주소만 드러남)
+    expect(p.disallow.join()).not.toContain('pricing');
   });
 
   it('주소·값은 정해 둔 파일에만: 학생 화면(`(protected)` 등)과 랜딩은 링크하지 않고 클라이언트 컴포넌트는 값을 읽지 않음', () => {
@@ -128,6 +132,8 @@ describe('이용 안내 /pricing 켜짐 (B막)', () => {
     expect(p.PUBLIC_PATHS).toContain('/pricing');
     expect(p.isStatic).toBe(true);
     expect(p.sitemap.filter((u) => u.endsWith('/pricing'))).toHaveLength(1);
+    // robots.txt가 켠 페이지를 막지 않는다 (Disallow는 접두사 일치)
+    expect(p.disallow.filter((d) => '/pricing'.startsWith(d))).toEqual([]);
     expect(PROTECTED_PATHS.some((x) => '/pricing'.startsWith(x))).toBe(false);
     const parents = await import('@/app/parents/page');
     const index = await import('@/app/curriculum/page');
