@@ -106,3 +106,31 @@ export function absoluteUrl(path: string, base: string = resolveSiteUrl()) {
   if (path === '/' || path === '') return base;
   return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
+
+/**
+ * 지원 언어 표 (P14-09, §12-Q98: 구조만, `[locale]` 라우팅 없음). 영어를 더할 때는 여기 한 줄 + `/en` 페이지.
+ * `prefix`는 그 언어 페이지의 경로 앞머리('' = 접두어 없음).
+ */
+export const LOCALES = {
+  ko: { hreflang: 'ko', htmlLang: 'ko', ogLocale: 'ko_KR', prefix: '' },
+} as const;
+
+export const DEFAULT_LOCALE = 'ko';
+
+/**
+ * hreflang 묶음 `{ ko: 주소, 'x-default': 주소 }`. `path`가 './'면 각 페이지 자기 주소(Next가 풀어 줌), 절대 주소가 필요하면 `base`를 준다.
+ * 색인 제외(noindex) 페이지는 `alternates`를 쓰지 않는 쪽: 루트 값이 상속되어도 noindex 페이지의 hreflang은 검색에 쓰이지 않는다.
+ */
+export function languageAlternates(
+  path: string,
+  base?: string,
+): Record<string, string> {
+  const url = (prefix: string) =>
+    base === undefined ? path : absoluteUrl(`${prefix}${path}`, base);
+  return {
+    ...Object.fromEntries(
+      Object.values(LOCALES).map((l) => [l.hreflang, url(l.prefix)]),
+    ),
+    'x-default': url(LOCALES[DEFAULT_LOCALE].prefix),
+  };
+}

@@ -1,6 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { PRIVACY_EFFECTIVE_DATE, TERMS_EFFECTIVE_DATE } from '@/lib/legal/meta';
-import { PUBLIC_PATHS, absoluteUrl, resolveSiteUrl } from '@/lib/seo/site';
+import {
+  PUBLIC_PATHS,
+  absoluteUrl,
+  languageAlternates,
+  resolveSiteUrl,
+} from '@/lib/seo/site';
 
 /**
  * sitemap.xml (P4-10). 로그인 없이 볼 수 있는 공개 페이지만. 빌드 때 정적 생성.
@@ -15,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = resolveSiteUrl();
   return PUBLIC_PATHS.map((path) => ({
     url: absoluteUrl(path, base),
+    alternates: { languages: languageAlternates(path, base) },
     ...(LAST_MODIFIED[path] ? { lastModified: LAST_MODIFIED[path] } : {}),
   }));
 }

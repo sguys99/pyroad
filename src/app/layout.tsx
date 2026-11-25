@@ -4,6 +4,7 @@ import { SoundProvider } from '@/components/providers/SoundProvider';
 import { LastLoginRecorder } from '@/components/auth/LastLoginRecorder';
 import { MOTION_BOOT_SCRIPT } from '@/lib/motion/boot';
 import { rootMetadata, rootViewport } from '@/lib/seo/metadata';
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/seo/site';
 import './globals.css';
 
 /**
@@ -21,7 +22,7 @@ export default function RootLayout({
   // data-motion·data-reduced는 부트 스크립트가 첫 페인트 전에 붙이므로 서버 HTML과 다르다 → suppressHydrationWarning (P2-15)
   // 웹폰트는 루트에서 싣지 않는다 (P2-10): 랜딩은 src/fonts/landing.ts의 텍스트 서브셋, 앱 화면은 src/fonts/app.css의 조각
   return (
-    <html lang="ko" suppressHydrationWarning>
+    <html lang={LOCALES[DEFAULT_LOCALE].htmlLang} suppressHydrationWarning>
       <head>
         {/* 연출 단계 부트 (src/lib/motion/boot.ts). CSP nonce 정책은 이 내용의 sha256 해시로 허용 */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />

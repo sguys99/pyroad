@@ -13,12 +13,14 @@ import { publicPageMetadata, rootMetadata, rootViewport } from '../metadata';
 import { NOTICE_RSS_PATH } from '../rss';
 import {
   DEFAULT_SITE_URL,
+  LOCALES,
   NOINDEX_PATHS,
   OG_IMAGE_ALT,
   PUBLIC_PATHS,
   SITE_DESCRIPTION,
   SITE_TITLE,
   absoluteUrl,
+  languageAlternates,
   resolveSiteUrl,
 } from '../site';
 import { buildStructuredData, serializeJsonLd } from '../structuredData';
@@ -377,5 +379,52 @@ describe('구조화 데이터 (JSON-LD)', () => {
       .replace(/^<script type="application\/ld\+json">/, '')
       .replace(/<\/script>$/, '');
     expect(JSON.parse(json)).toEqual(buildStructuredData(DEFAULT_SITE_URL));
+  });
+});
+
+describe('다국어 대비 구조 (P14-09)', () => {
+  it('지금 내보내는 언어는 ko 하나, hreflang은 ko와 x-default', () => {
+    expect(Object.keys(LOCALES)).toEqual(['ko']);
+    expect(LOCALES.ko).toEqual({
+      hreflang: 'ko',
+      htmlLang: 'ko',
+      ogLocale: 'ko_KR',
+      prefix: '',
+    });
+    expect(languageAlternates('./')).toEqual({ ko: './', 'x-default': './' });
+    expect(languageAlternates('/terms', 'https://a.example')).toEqual({
+      ko: 'https://a.example/terms',
+      'x-default': 'https://a.example/terms',
+    });
+  });
+
+  it('루트 메타데이터: canonical·RSS와 함께 languages (페이지 자기 주소)', () => {
+    const alt = rootMetadata().alternates;
+    expect(alt?.languages).toEqual({ ko: './', 'x-default': './' });
+    expect(alt?.canonical).toBe('./');
+    expect(alt?.types).toBeDefined();
+  });
+
+  it('OG locale은 표에서', () => {
+    expect(rootMetadata().openGraph).toMatchObject({ locale: 'ko_KR' });
+    expect(
+      publicPageMetadata({ title: 't', description: 'd' }).openGraph,
+    ).toMatchObject({ locale: 'ko_KR' });
+  });
+
+  it('sitemap: 모든 항목이 ko·x-default 절대 주소를 가진다', () => {
+    const entries = sitemap();
+    expect(entries.length).toBe(PUBLIC_PATHS.length);
+    for (const [i, path] of PUBLIC_PATHS.entries()) {
+      const url = absoluteUrl(path);
+      expect(entries[i].alternates?.languages).toEqual({
+        ko: url,
+        'x-default': url,
+      });
+    }
+  });
+
+  it('<html lang>은 표에서', () => {
+    expect(LOCALES.ko.htmlLang).toBe('ko');
   });
 });

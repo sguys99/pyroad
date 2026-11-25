@@ -13,12 +13,15 @@ import type { Metadata, Viewport } from 'next';
 import { COLOR } from '@/lib/design/tokens';
 import { NOTICE_RSS_PATH, NOTICE_RSS_TITLE } from './rss';
 import {
+  DEFAULT_LOCALE,
+  LOCALES,
   OG_IMAGE_ALT,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
   SITE_NAME,
   SITE_TITLE,
   SITE_TITLE_TEMPLATE,
+  languageAlternates,
   resolveSiteUrl,
 } from './site';
 
@@ -42,9 +45,10 @@ export function rootMetadata(siteUrl: string = resolveSiteUrl()): Metadata {
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
     keywords: [...SITE_KEYWORDS],
-    // Next는 alternates를 합치지 않고 통째로 바꾼다: 하위 페이지가 따로 적으면 canonical·RSS를 함께 적을 것
+    // Next는 alternates를 합치지 않고 통째로 바꾼다: 하위 페이지가 따로 적으면 canonical·languages·RSS를 함께 적을 것
     alternates: {
       canonical: './',
+      languages: languageAlternates('./'),
       types: {
         'application/rss+xml': [
           { url: NOTICE_RSS_PATH, title: NOTICE_RSS_TITLE },
@@ -54,7 +58,7 @@ export function rootMetadata(siteUrl: string = resolveSiteUrl()): Metadata {
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      locale: 'ko_KR',
+      locale: LOCALES[DEFAULT_LOCALE].ogLocale,
       title: SITE_TITLE,
       description: SITE_DESCRIPTION,
       url: './',
@@ -90,7 +94,7 @@ export function publicPageMetadata({
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      locale: 'ko_KR',
+      locale: LOCALES[DEFAULT_LOCALE].ogLocale,
       title: full,
       description,
       url: './',
