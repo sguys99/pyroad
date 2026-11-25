@@ -51,6 +51,7 @@ export const PUBLIC_PATHS: readonly string[] = [
   // 커리큘럼 생성물(curriculum.generated.ts)이 아니라 월드 목록에서: 랜딩 글꼴 검사가 여기 import를 따라온다 (P14-05)
   '/curriculum',
   ...WORLDS.filter((w) => w.ready).map((w) => `/curriculum/${w.slug}`),
+  '/parents',
   '/notice',
   '/terms',
   '/privacy',

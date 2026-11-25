@@ -1,4 +1,4 @@
-/* 공개 커리큘럼 /curriculum (P14-05). CurriculumShell.tsx가 import한다. 접두사 `cu-`, 값은 토큰 변수만, 움직임 없음.
+/* 공개 커리큘럼 /curriculum (P14-05). PublicShell.tsx가 import한다. 접두사 `cu-`, 값은 토큰 변수만, 움직임 없음.
    지도·랜드마크·표지 그림은 월드맵(worldMap.css)·책장(worldBook.css) 재질을 그대로 쓴다 */
 
 .cu {
@@ -570,6 +570,17 @@
   .cu-books {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* 글 링크 */
+.cu-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  border-radius: var(--round-s);
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* 맨 아래 시작 안내 */

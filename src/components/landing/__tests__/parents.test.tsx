@@ -78,6 +78,10 @@ describe('보호자 섹션 서버 HTML', () => {
     expect(html).toContain('id="parents-title"');
   });
 
+  it('공개 보호자 안내로 가는 링크 (P14-06)', () => {
+    expect(html).toContain('href="/parents"');
+  });
+
   it('편지 세 단·로드맵이 처음부터 보이는 상태다 (준비 중·바뀔 수 있어요 없음, B88)', () => {
     for (const col of LETTER) {
       expect(html).toContain(`>${col.title}</h3>`);

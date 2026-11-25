@@ -50,7 +50,11 @@ test.describe('랜딩 보호자 섹션 (P4-07)', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    await page.getByRole('link', { name: '보호자 안내' }).click();
+    // 바닥 글·편지 아래의 `/parents` 링크(P14-06)가 아니라 헤더 바로가기
+    await page
+      .getByRole('navigation', { name: '랜딩 바로가기' })
+      .getByRole('link', { name: '보호자 안내' })
+      .click();
     await expect(page).toHaveURL(/#parents$/);
     await expect(page.locator('#parents-title')).toBeFocused();
     const section = page.locator('#parents');

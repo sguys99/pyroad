@@ -262,6 +262,7 @@ describe('robots.txt · sitemap.xml', () => {
       DEFAULT_SITE_URL,
       `${DEFAULT_SITE_URL}/curriculum`,
       ...CURRICULUM.map((w) => `${DEFAULT_SITE_URL}/curriculum/${w.slug}`),
+      `${DEFAULT_SITE_URL}/parents`,
       `${DEFAULT_SITE_URL}/notice`,
       `${DEFAULT_SITE_URL}/terms`,
       `${DEFAULT_SITE_URL}/privacy`,

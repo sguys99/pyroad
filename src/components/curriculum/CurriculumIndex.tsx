@@ -22,7 +22,7 @@ import { resolveSiteUrl } from '@/lib/seo/site';
 import { worldTint } from '@/lib/world/worldBook';
 import { AccessNote, freeRangeText } from './AccessNote';
 import { CurriculumMap } from './CurriculumMap';
-import { CurriculumShell, StartButton } from './CurriculumShell';
+import { PublicShell, StartButton } from './PublicShell';
 import { unlockSentence } from './unlockSentence';
 
 /** 그림책 한 권을 펼친 두 쪽: 왼쪽은 그 월드의 지도와 소개, 오른쪽은 차례 */
@@ -86,7 +86,7 @@ function BookSpread({ world }: { world: CurriculumWorld }) {
 export function CurriculumIndex() {
   const worlds = CURRICULUM;
   return (
-    <CurriculumShell
+    <PublicShell
       crumbs={curriculumCrumbs()}
       jsonLd={indexStructuredData(worlds, resolveSiteUrl())}
     >
@@ -132,7 +132,7 @@ export function CurriculumIndex() {
       </ol>
 
       <Goodbye />
-    </CurriculumShell>
+    </PublicShell>
   );
 }
 
@@ -166,6 +166,11 @@ export function Goodbye() {
           손가락으로 눌러서 풀 수 있어요.
         </p>
         <StartButton size="lg" />
+        <p>
+          <Link href="/parents" prefetch={false} className="cu-more focus-ring">
+            보호자 안내: 안전, 하루 공부 시간, 집에서 시작하는 법
+          </Link>
+        </p>
       </div>
     </section>
   );

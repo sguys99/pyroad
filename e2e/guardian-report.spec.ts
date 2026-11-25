@@ -95,6 +95,10 @@ test('링크 만들기 → 비로그인 열람·요일별 → 다시 만들기 �
         fullPage: true,
       });
     }
+    // 공개 보호자 안내로 가는 길 (P14-06)
+    await expect(
+      visitor.getByRole('link', { name: 'pyRoad 보호자 안내 보기' }),
+    ).toHaveAttribute('href', '/parents');
     await visitor.getByTestId('guardian-week-other').click();
     await expect(visitor).toHaveURL(/\?week=last$/);
     await expect(visitor.getByTestId('guardian-week-current')).toHaveText(

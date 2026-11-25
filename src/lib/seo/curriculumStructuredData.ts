@@ -28,7 +28,10 @@ export function curriculumCrumbs(world?: CurriculumWorld): Crumb[] {
   ];
 }
 
-function breadcrumbList(crumbs: Crumb[], siteUrl: string): JsonLd {
+export function breadcrumbList(
+  crumbs: readonly Crumb[],
+  siteUrl: string,
+): JsonLd {
   return {
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map((c, i) => ({

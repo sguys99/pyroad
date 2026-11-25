@@ -20,11 +20,11 @@ import { resolveSiteUrl } from '@/lib/seo/site';
 import { worldTint } from '@/lib/world/worldBook';
 import { AccessNote, freeRangeText } from './AccessNote';
 import { CurriculumMap } from './CurriculumMap';
-import { CurriculumShell, StartButton } from './CurriculumShell';
+import { PublicShell, StartButton } from './PublicShell';
 import { Goodbye } from './CurriculumIndex';
 import { unlockSentence } from './unlockSentence';
 
-function ShotFigure({ shot }: { shot: Shot }) {
+export function ShotFigure({ shot }: { shot: Shot }) {
   const { version, widths, height } = SHOT_FILES[shot.id];
   const [small, large] = widths;
   const src = (format: string) =>
@@ -148,7 +148,7 @@ export function CurriculumWorldPage({ world }: { world: CurriculumWorld }) {
   const prev = CURRICULUM[at - 1];
   const next = CURRICULUM[at + 1];
   return (
-    <CurriculumShell
+    <PublicShell
       crumbs={curriculumCrumbs(world)}
       jsonLd={worldStructuredData(world, resolveSiteUrl())}
       world={worldTint(world.order)}
@@ -193,6 +193,6 @@ export function CurriculumWorldPage({ world }: { world: CurriculumWorld }) {
       </nav>
 
       <Goodbye />
-    </CurriculumShell>
+    </PublicShell>
   );
 }

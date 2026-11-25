@@ -20,8 +20,15 @@ export function StartButton({ size }: { size?: 'sm' | 'lg' }) {
   );
 }
 
-/** 공개 커리큘럼 틀 (P14-05): 머리(서비스 이름·시작 버튼) + 빵부스러기 + 본문 + 바닥(공지·법적 고지). 서버 컴포넌트 */
-export function CurriculumShell({
+/** 바닥 글의 안내 페이지 링크 (LegalNav 앞) */
+const GUIDE_LINKS = [
+  { href: '/curriculum', label: '배우는 내용' },
+  { href: '/parents', label: '보호자 안내' },
+  { href: '/notice', label: '공지사항' },
+] as const;
+
+/** 공개 안내 틀 (커리큘럼 P14-05·보호자 안내 P14-06): 머리(서비스 이름·시작 버튼) + 빵부스러기 + 본문 + 바닥(안내·공지·법적 고지). 서버 컴포넌트 */
+export function PublicShell({
   crumbs,
   jsonLd,
   world,
@@ -72,13 +79,16 @@ export function CurriculumShell({
       </main>
       <footer className="border-t border-line">
         <div className="cu-in flex flex-wrap items-center gap-x-6 py-4 text-caption">
-          <Link
-            href="/notice"
-            prefetch={false}
-            className="focus-ring inline-flex min-h-touch items-center rounded-md text-muted-foreground underline-offset-4 hover:underline"
-          >
-            공지사항
-          </Link>
+          {GUIDE_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              prefetch={false}
+              className="focus-ring inline-flex min-h-touch items-center rounded-md text-muted-foreground underline-offset-4 hover:underline"
+            >
+              {l.label}
+            </Link>
+          ))}
           <LegalNav />
         </div>
       </footer>
