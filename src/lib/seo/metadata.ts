@@ -10,6 +10,7 @@
  */
 import type { Metadata, Viewport } from 'next';
 import { COLOR } from '@/lib/design/tokens';
+import { NOTICE_RSS_PATH, NOTICE_RSS_TITLE } from './rss';
 import {
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
@@ -39,7 +40,15 @@ export function rootMetadata(siteUrl: string = resolveSiteUrl()): Metadata {
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
     keywords: [...SITE_KEYWORDS],
-    alternates: { canonical: './' },
+    // Next는 alternates를 합치지 않고 통째로 바꾼다: 하위 페이지가 따로 적으면 canonical·RSS를 함께 적을 것
+    alternates: {
+      canonical: './',
+      types: {
+        'application/rss+xml': [
+          { url: NOTICE_RSS_PATH, title: NOTICE_RSS_TITLE },
+        ],
+      },
+    },
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,

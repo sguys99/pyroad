@@ -172,6 +172,7 @@ describe('middleware matcher (B26·P2-16·P4-10·P4-11)', () => {
       '/world',
       '/terms',
       '/notice',
+      '/notice/rss.xml.other',
       '/api/quest',
       // 이름이 icon으로 시작해도 아이콘 라우트가 아니면 거친다
       '/iconography',
@@ -190,6 +191,8 @@ describe('middleware matcher (B26·P2-16·P4-10·P4-11)', () => {
       '/opengraph-image',
       '/robots.txt',
       '/sitemap.xml',
+      // 공지 RSS: 공유 캐시 응답에 세션 쿠키가 붙지 않게 (P14-03)
+      '/notice/rss.xml',
       '/manifest.webmanifest',
       '/icon',
       '/icon/small',

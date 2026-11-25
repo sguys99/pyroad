@@ -7,6 +7,7 @@ import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 import { StructuredData } from '@/components/landing/StructuredData';
 import { publicPageMetadata, rootMetadata, rootViewport } from '../metadata';
+import { NOTICE_RSS_PATH } from '../rss';
 import {
   DEFAULT_SITE_URL,
   NOINDEX_PATHS,
@@ -121,6 +122,17 @@ describe('루트 메타데이터 (P4-10)', () => {
     });
   });
 
+  it('공지 RSS 링크 (P14-03). 공개 하위 페이지는 alternates를 적지 않아 루트 것을 물려받음', () => {
+    expect(meta.alternates?.types).toEqual({
+      'application/rss+xml': [
+        { url: '/notice/rss.xml', title: 'pyRoad 공지사항' },
+      ],
+    });
+    expect(
+      publicPageMetadata({ title: '공지사항', description: '공지' }),
+    ).not.toHaveProperty('alternates');
+  });
+
   it('공유 그림은 파일 규칙(opengraph-image)에 맡긴다: images를 적지 않음 (옛 /og-image.png 참조 없음)', () => {
     expect(meta.openGraph).not.toHaveProperty('images');
     expect(meta.twitter).not.toHaveProperty('images');
@@ -210,7 +222,7 @@ describe('robots.txt · sitemap.xml', () => {
       expect(disallow).toContain(p);
     }
     // 공개 페이지를 막는 규칙이 없다 (Disallow는 접두사 일치)
-    for (const p of PUBLIC_PATHS) {
+    for (const p of [...PUBLIC_PATHS, NOTICE_RSS_PATH]) {
       const blocked = disallow.some(
         (d) => d && !d.includes('*') && p.startsWith(d) && d !== '/',
       );
