@@ -30,8 +30,8 @@ export function escapeXml(text: string): string {
     .replace(/[&<>"']/g, (c) => XML_ENTITIES[c]);
 }
 
-/** 한 줄 글자 + 이메일·운영자 실명 제거 */
-function publicLine(text: string): string {
+/** 한 줄 글자 + 이메일·운영자 실명 제거. 공지 상세 메타데이터도 쓴다 (P14-04) */
+export function publicLine(text: string): string {
   return text
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '')
     .replaceAll(LEGAL_OPERATOR.name, '')

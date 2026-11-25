@@ -2,7 +2,8 @@
  * Next 메타데이터 묶음 (P4-10). 루트 기본값과 공개 하위 페이지용 조각.
  *
  * - 공유 미리보기 그림은 `src/app/opengraph-image.tsx`(빌드 때 정적 생성)를 Next가 `og:image`·`twitter:image`로 붙인다.
- *   여기서 `images`를 적지 않는다(적으면 파일 규칙 이미지를 덮어씀)
+ *   루트에는 `images`를 적지 않는다(적으면 파일 규칙 이미지를 덮어씀). Next는 하위 페이지가 `openGraph`를 적으면 루트 그림을
+ *   물려주지 않으므로 `publicPageMetadata`는 같은 그림을 직접 적는다 (P14-04, 빌드 HTML에서 빠져 있던 것을 확인)
  * - `canonical`·`og:url`은 `'./'` = 각 페이지 자기 주소(쿼리 제외). `metadataBase`가 절대 주소로 바꾼다
  * - 테마 색(`themeColor`)은 메타데이터가 아니라 `viewport` export (Next 14+)
  * - `robots`는 루트에 적지 않는다(기본이 색인 허용). 404는 Next가 `noindex`를 붙이는데 루트에 `index`가 있으면 둘 다 나간다.
@@ -12,6 +13,7 @@ import type { Metadata, Viewport } from 'next';
 import { COLOR } from '@/lib/design/tokens';
 import { NOTICE_RSS_PATH, NOTICE_RSS_TITLE } from './rss';
 import {
+  OG_IMAGE_ALT,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
   SITE_NAME,
@@ -72,7 +74,7 @@ export const rootViewport: Viewport = {
 
 /**
  * 공개 하위 페이지(약관·공지 등) 메타데이터. 제목은 루트 틀로 "이용약관 - pyRoad"가 되고,
- * 공유 미리보기(og·twitter) 제목·설명도 그 페이지 것으로 맞춘다(그림은 루트 OG 이미지를 물려받음).
+ * 공유 미리보기(og·twitter) 제목·설명도 그 페이지 것으로 맞춘다(그림은 사이트 공통 그림, `twitter:image`는 Next가 og 그림으로 채움).
  */
 export function publicPageMetadata({
   title,
@@ -81,7 +83,7 @@ export function publicPageMetadata({
   title: string;
   description: string;
 }): Metadata {
-  const full = SITE_TITLE_TEMPLATE.replace('%s', title);
+  const full = SITE_TITLE_TEMPLATE.replace('%s', () => title);
   return {
     title,
     description,
@@ -92,6 +94,14 @@ export function publicPageMetadata({
       title: full,
       description,
       url: './',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: OG_IMAGE_ALT,
+        },
+      ],
     },
     twitter: { card: 'summary_large_image', title: full, description },
   };

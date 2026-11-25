@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { COLOR } from '@/lib/design/tokens';
 import { LEGAL_OPERATOR } from '@/lib/legal/meta';
+import { PWA_MANIFEST_ICONS } from '@/lib/pwa/manifest';
 import { STATIC_PAGE_PATHS } from '@/lib/security/csp';
+import { size as OG_SIZE } from '@/app/opengraph-image';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 import { StructuredData } from '@/components/landing/StructuredData';
@@ -102,14 +104,23 @@ describe('루트 메타데이터 (P4-10)', () => {
     });
     expect(meta.description).toBe(SITE_DESCRIPTION);
     expect(meta.applicationName).toBe('pyRoad');
-    expect(meta.keywords).toContain('파이썬');
+    expect(meta.keywords).toEqual(
+      expect.arrayContaining([
+        '파이썬',
+        '파이로드',
+        '초등학교 파이썬',
+        '어린이 파이썬',
+      ]),
+    );
     expect(meta.metadataBase?.href).toBe('https://pyroad.vercel.app/');
   });
 
   it('설명은 쉬운 말 한두 문장, 검색 결과에 잘리지 않을 길이', () => {
     expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(90);
     expect(SITE_DESCRIPTION).toContain('초등학생');
-    expect(SITE_DESCRIPTION).toContain('무료');
+    // 이용권이 생긴 뒤에도 맞는 말: "무료로 시작" (P14-04)
+    expect(SITE_DESCRIPTION).toContain('무료로 시작');
+    expect(SITE_DESCRIPTION).not.toContain('무료 파이썬 학습 사이트');
   });
 
   it('canonical·og:url은 페이지 자기 주소 (./)', () => {
@@ -156,8 +167,21 @@ describe('루트 메타데이터 (P4-10)', () => {
       description: '약관',
       url: './',
     });
-    expect(m.openGraph).not.toHaveProperty('images');
+    // openGraph를 적은 페이지는 루트 그림을 물려받지 못해 같은 그림을 적는다 (P14-04)
+    expect(m.openGraph?.images).toEqual([
+      {
+        url: '/opengraph-image',
+        width: OG_SIZE.width,
+        height: OG_SIZE.height,
+        alt: OG_IMAGE_ALT,
+      },
+    ]);
     expect(m.twitter).toMatchObject({ title: '이용약관 - pyRoad' });
+    // 공지 제목처럼 사람이 쓴 글의 `$&`도 그대로
+    expect(
+      publicPageMetadata({ title: '코인 $& 이벤트', description: '공지' })
+        .openGraph,
+    ).toMatchObject({ title: '코인 $& 이벤트 - pyRoad' });
   });
 
   it('개인정보 없음', () => {
@@ -275,18 +299,36 @@ describe('구조화 데이터 (JSON-LD)', () => {
   const graph = data['@graph'] as Record<string, unknown>[];
   const byType = (t: string) => graph.find((n) => n['@type'] === t)!;
 
-  it('WebSite + WebApplication (회사·학교 유형 없음)', () => {
+  it('WebSite + Organization + WebApplication (학교·사람 유형 없음)', () => {
     expect(data['@context']).toBe('https://schema.org');
-    expect(graph.map((n) => n['@type'])).toEqual(['WebSite', 'WebApplication']);
-    expect(JSON.stringify(data)).not.toMatch(/Organization|Person/);
+    expect(graph.map((n) => n['@type'])).toEqual([
+      'WebSite',
+      'Organization',
+      'WebApplication',
+    ]);
+    expect(JSON.stringify(data)).not.toMatch(/EducationalOrganization|Person/);
     expect(byType('WebSite')).toMatchObject({
       url: 'https://pyroad.vercel.app',
       name: 'pyRoad',
+      alternateName: ['파이로드', '파이뱀'],
       inLanguage: 'ko-KR',
+      publisher: { '@id': byType('Organization')['@id'] },
     });
     expect(byType('WebApplication').isPartOf).toEqual({
       '@id': byType('WebSite')['@id'],
     });
+  });
+
+  it('Organization: 이름·로고·주소만 (P14-04). 로고는 앱이 빌드하는 112px 이상 아이콘', () => {
+    const { logo, ...rest } = byType('Organization');
+    expect(rest).toEqual({
+      '@type': 'Organization',
+      '@id': 'https://pyroad.vercel.app/#organization',
+      name: 'pyRoad',
+      url: 'https://pyroad.vercel.app',
+    });
+    const file = String(logo).replace('https://pyroad.vercel.app/pwa/', '');
+    expect(PWA_MANIFEST_ICONS[file]?.size).toBeGreaterThanOrEqual(112);
   });
 
   it('무료·대상(초등학생)·교육 앱', () => {
