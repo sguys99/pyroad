@@ -42,6 +42,8 @@ export const NON_TEXT_MODULES = new Set([
   // cn()용 Tailwind 테마 이름(`text: ['small', …]`). 이름이 `text`라 제목 자리로 따라가 Jua 서브셋에 영문을 늘렸다 (P4-12)
   'src/lib/design/themeNames.ts',
   'src/lib/motion/detect.ts',
+  // 이용권 표시 플래그·무료 범위 월드 이름(`python-island`). site.ts가 읽을 뿐 그리지 않는다 (P14-07)
+  'src/lib/access/flags.ts',
 ]);
 
 /**

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { MapArt } from '@/components/world/map/MapArt';
 import { stageAnchor, type CurriculumWorld } from '@/lib/curriculum/curriculum';
+import { isFreeStage } from '@/lib/access/flags';
 import { getWorld, mapRoute, nodePercent } from '@/lib/world/worlds';
 
 /**
@@ -10,9 +11,12 @@ import { getWorld, mapRoute, nodePercent } from '@/lib/world/worlds';
 export function CurriculumMap({
   world,
   linked = false,
+  freeRange = false,
 }: {
   world: CurriculumWorld;
   linked?: boolean;
+  /** 무료 범위까지만 색칠하고 그다음은 연필 그림(월드맵의 잠긴 곳)으로 (P14-07) */
+  freeRange?: boolean;
 }) {
   const info = getWorld(world.slug);
   if (!info?.map) return null;
@@ -32,7 +36,7 @@ export function CurriculumMap({
             theme={info.theme}
             landmarks={world.stages.map((s) => ({
               theme: s.theme,
-              locked: false,
+              locked: freeRange && !isFreeStage(world.slug, s.order),
               boss: s.isFinal,
             }))}
             route={{ all, todo }}

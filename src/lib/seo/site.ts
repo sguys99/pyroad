@@ -7,6 +7,7 @@
  * - 주소는 `NEXT_PUBLIC_SITE_URL`(선택). 없거나 잘못되면 운영 주소. 정적 페이지는 빌드 때 값이 들어간다
  */
 
+import { PASS_ENABLED } from '@/lib/access/flags';
 import { WORLDS } from '@/lib/world/worlds.generated';
 
 /** 운영 주소 (env가 없을 때). 새 도메인 연결을 확인한 뒤 바꾼다 (§12-Q101, docs/release/v1.3-runbook.md 1-9) */
@@ -52,6 +53,8 @@ export const PUBLIC_PATHS: readonly string[] = [
   '/curriculum',
   ...WORLDS.filter((w) => w.ready).map((w) => `/curriculum/${w.slug}`),
   '/parents',
+  // 이용 안내 (P14-07): 이용권을 켜기 전에는 404 (§12-Q102)
+  ...(PASS_ENABLED ? ['/pricing'] : []),
   '/notice',
   '/terms',
   '/privacy',

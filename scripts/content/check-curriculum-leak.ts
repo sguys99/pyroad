@@ -1,4 +1,4 @@
-// 빌드한 공개 커리큘럼·보호자 안내(HTML·RSC, 그 페이지가 받는 JS)에 정답·힌트·풀이·출력 예시가 섞이지 않았는지 (P14-05, postbuild)
+// 빌드한 공개 커리큘럼·보호자 안내·이용 안내(HTML·RSC, 그 페이지가 받는 JS)에 정답·힌트·풀이·출력 예시가 섞이지 않았는지 (P14-05, postbuild)
 //
 //   npx tsx scripts/content/check-curriculum-leak.ts   # .next/ 가 있어야 함 (npm run build 뒤)
 
@@ -14,7 +14,9 @@ import { CONTENT_DIR, REPO_ROOT } from './lib/paths';
 run(async () => {
   const app = join(REPO_ROOT, '.next/server/app');
   const files = readdirSync(app, { recursive: true, encoding: 'utf8' })
-    .filter((f) => /^(?:curriculum|parents)[/.](?:.*\.)?(?:html|rsc)$/.test(f))
+    .filter((f) =>
+      /^(?:curriculum|parents|pricing)[/.](?:.*\.)?(?:html|rsc)$/.test(f),
+    )
     .map((f) => join(app, f));
   const tree = loadContent(CONTENT_DIR);
   const html = files.filter((f) => f.endsWith('.html'));
@@ -58,6 +60,6 @@ run(async () => {
   }
   if (bad) return 1;
   console.log(
-    `[curriculum-leak] 공개 커리큘럼·보호자 안내 ${files.length}개 파일에 정답 조각 없음 (${needles.length}개 대조)`,
+    `[curriculum-leak] 공개 커리큘럼·보호자 안내·이용 안내 ${files.length}개 파일에 정답 조각 없음 (${needles.length}개 대조)`,
   );
 });
