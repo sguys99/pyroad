@@ -7,6 +7,8 @@
  * - 주소는 `NEXT_PUBLIC_SITE_URL`(선택). 없거나 잘못되면 운영 주소. 정적 페이지는 빌드 때 값이 들어간다
  */
 
+import { WORLDS } from '@/lib/world/worlds.generated';
+
 /** 운영 주소 (env가 없을 때). 새 도메인 연결을 확인한 뒤 바꾼다 (§12-Q101, docs/release/v1.3-runbook.md 1-9) */
 export const DEFAULT_SITE_URL = 'https://pyroad.vercel.app';
 
@@ -44,13 +46,16 @@ export const OG_IMAGE_ALT =
  * 검색에 내보내는 공개 페이지 (sitemap). 모두 로그인 없이 볼 수 있다.
  * `/notice/[id]`는 목록에서 링크로 따라가게 두고 sitemap에는 넣지 않는다(DB 조회가 필요해 빌드 때 만들 수 없음)
  */
-export const PUBLIC_PATHS = [
+export const PUBLIC_PATHS: readonly string[] = [
   '/',
+  // 커리큘럼 생성물(curriculum.generated.ts)이 아니라 월드 목록에서: 랜딩 글꼴 검사가 여기 import를 따라온다 (P14-05)
+  '/curriculum',
+  ...WORLDS.filter((w) => w.ready).map((w) => `/curriculum/${w.slug}`),
   '/notice',
   '/terms',
   '/privacy',
   '/licenses',
-] as const;
+];
 
 /**
  * 색인하지 않는 경로 (robots.txt Disallow). 로그인 화면은 미들웨어가 비로그인 요청을 `/`로 보내지만

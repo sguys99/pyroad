@@ -34,6 +34,7 @@ const ROUTES = {
   '/quest/[questId]': '(protected)/quest/[questId]/page',
   '/settings': '(protected)/settings/page',
   '/notice': 'notice/page',
+  '/curriculum/[world]': 'curriculum/[world]/page',
   '/share/[cardId]': 'share/[cardId]/page',
 };
 

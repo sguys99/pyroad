@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { COLOR } from '@/lib/design/tokens';
 import { LEGAL_OPERATOR } from '@/lib/legal/meta';
 import { PWA_MANIFEST_ICONS } from '@/lib/pwa/manifest';
+import { CURRICULUM } from '@/lib/curriculum/curriculum';
 import { STATIC_PAGE_PATHS } from '@/lib/security/csp';
 import { size as OG_SIZE } from '@/app/opengraph-image';
 import robots from '@/app/robots';
@@ -255,10 +256,12 @@ describe('robots.txt · sitemap.xml', () => {
     expect(r.sitemap).toBe(`${DEFAULT_SITE_URL}/sitemap.xml`);
   });
 
-  it('sitemap: 공개 페이지 5개만, 절대 주소', () => {
+  it('sitemap: 공개 페이지만 (커리큘럼은 월드마다), 절대 주소', () => {
     const urls = sitemap().map((e) => e.url);
     expect(urls).toEqual([
       DEFAULT_SITE_URL,
+      `${DEFAULT_SITE_URL}/curriculum`,
+      ...CURRICULUM.map((w) => `${DEFAULT_SITE_URL}/curriculum/${w.slug}`),
       `${DEFAULT_SITE_URL}/notice`,
       `${DEFAULT_SITE_URL}/terms`,
       `${DEFAULT_SITE_URL}/privacy`,
@@ -275,7 +278,7 @@ describe('robots.txt · sitemap.xml', () => {
 
   it('sitemap: 정적 공개 페이지(CSP 정적 목록)를 모두 담는다', () => {
     for (const p of STATIC_PAGE_PATHS) {
-      expect(PUBLIC_PATHS as readonly string[]).toContain(p);
+      expect(PUBLIC_PATHS).toContain(p);
     }
   });
 

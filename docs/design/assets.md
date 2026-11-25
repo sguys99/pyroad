@@ -49,6 +49,8 @@ npm run assets:svg -- --check   # 최적화 안 된 파일·규칙 위반이 있
 
 §12-Q28: 래스터는 **진짜 질감이 필요한 정지 그림**에만 씁니다. 움직이는 화면·캐릭터는 코드 기반 SVG입니다.
 
+예외 하나: 공개 커리큘럼의 예시 화면(P14-05, `curriculum-*.v1`)은 진짜 앱 화면을 오려 찍은 그림입니다. `npm run shots:curriculum`(로컬 스택)으로 원본을 다시 찍고 눈으로 정답·닉네임이 없는지 확인한 뒤 `version`을 올려 `npm run assets:raster`. 정답이 보일 수 있는 해 볼 일·힌트·출력 예시는 오린 자리에 넣지 않습니다.
+
 ### 3.1 종이 결 타일 (생성)
 
 시안 B의 `design/prototypes/src/b/gen-paper.py`를 의존성 없는 Node 스크립트로 옮겼습니다(`scripts/assets/lib/textures.mjs` + 자체 팔레트 PNG 인코더 `lib/png.mjs`).

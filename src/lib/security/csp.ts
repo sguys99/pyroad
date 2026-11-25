@@ -7,7 +7,7 @@
  * - **nonce 정책** (기본): `script-src 'nonce-…' 'strict-dynamic'`. 동적 렌더 페이지(로그인 화면, 게시판·공지·퀘스트처럼
  *   사용자 글·마크다운·튜터 답변을 보여 주는 곳)는 어차피 요청마다 렌더하므로 비용이 없다.
  * - **정적 정책**: `script-src 'self' 'unsafe-inline'`. 빌드 때 만든 HTML에는 nonce를 넣을 수 없어서
- *   정적 페이지(`STATIC_PAGE_PATHS`: 랜딩 `/`, 법적 고지 `/terms`·`/privacy`·`/licenses`)에 쓴다.
+ *   정적 페이지(`STATIC_PAGE_PATHS`: 랜딩 `/`, 법적 고지 `/terms`·`/privacy`·`/licenses`, 커리큘럼 `/curriculum`·`/curriculum/<월드>`)에 쓴다.
  *   모두 사용자 콘텐츠가 없고 CDN 캐시가 중요하다(§2.10).
  *
  * 연출 단계 부트 스크립트(`src/lib/motion/boot.ts`)는 루트 레이아웃의 고정 인라인 스크립트라 nonce 정책에 sha256 해시로 허용한다
@@ -18,6 +18,7 @@
  */
 
 import { MOTION_BOOT_SCRIPT_CSP_SOURCE } from '../motion/boot';
+import { WORLDS } from '../world/worlds.generated';
 
 /** Pyodide 버전. `src/lib/pyodide/constants.ts`·`public/workers/pyodide-core.mjs`와 같아야 함 (테스트가 확인) */
 export const CSP_PYODIDE_VERSION = '314.0.7';
@@ -50,6 +51,9 @@ export const STATIC_PAGE_PATHS: readonly string[] = [
   '/terms',
   '/privacy',
   '/licenses',
+  // 공개 커리큘럼 (P14-05): content/ 생성물과 코드 문구만. 월드 주소는 하나씩(접두사로 열지 않음 — 없는 월드는 404)
+  '/curriculum',
+  ...WORLDS.filter((w) => w.ready).map((w) => `/curriculum/${w.slug}`),
 ];
 
 /** 정적 정책을 받는 경로인지. 끝의 `/`는 무시 */

@@ -59,12 +59,20 @@ describe('정적 페이지 ↔ CSP 정적 정책 목록 (B27)', () => {
     ).toEqual(['/']);
   });
 
-  it('법적 고지 페이지(P3-14)까지 모두 정적이면 기본 목록(STATIC_PAGE_PATHS)으로 통과', () => {
-    const legal = ['/terms', '/privacy', '/licenses'];
+  it('법적 고지(P3-14)·커리큘럼(P14-05)까지 모두 정적이면 기본 목록(STATIC_PAGE_PATHS)으로 통과', () => {
+    const pages = [
+      '/terms',
+      '/privacy',
+      '/licenses',
+      '/curriculum',
+      '/curriculum/python-island',
+      '/curriculum/code-sea',
+      '/curriculum/maker-city',
+    ];
     expect(
       checkStaticPages(
-        ['/', ...legal, BUILT_IN_NOT_FOUND],
-        html(['/', ...legal, BUILT_IN_NOT_FOUND]),
+        ['/', ...pages, BUILT_IN_NOT_FOUND],
+        html(['/', ...pages, BUILT_IN_NOT_FOUND]),
         { hasCatchAll: true },
       ),
     ).toEqual({ unlisted: [], notStatic: [] });

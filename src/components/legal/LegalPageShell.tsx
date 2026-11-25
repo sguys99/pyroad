@@ -50,7 +50,7 @@ export function LegalNav({
               href={l.href}
               aria-current={l.href === current ? 'page' : undefined}
               className={cn(
-                'focus-ring inline-flex min-h-10 items-center rounded-md underline-offset-4 hover:underline',
+                'focus-ring inline-flex min-h-11 items-center rounded-md underline-offset-4 hover:underline',
                 l.href === current
                   ? 'font-semibold text-foreground underline'
                   : 'text-muted-foreground',

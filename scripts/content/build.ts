@@ -1,13 +1,13 @@
-// content/ → (a) seed SQL, (b) 검증용 JSON, (c) 월드 목록·지도 모듈 (P1-11, P5-03, §2.4)
+// content/ → (a) seed SQL, (b) 검증용 JSON, (c) 월드 목록·지도 모듈, (d) 공개 커리큘럼 모듈 (P1-11, P5-03, P14-05, §2.4)
 //
-//   npm run content:build                      # supabase/seed.sql·src/lib/world/worlds.generated.ts (커밋하는 생성물), build/content/quests.json (git 제외)
+//   npm run content:build                      # supabase/seed.sql·src/lib/world/worlds.generated.ts·src/lib/curriculum/curriculum.generated.ts (커밋하는 생성물), build/content/quests.json (git 제외)
 //   npm run content:build -- --check           # 쓰지 않고, 커밋하는 생성물이 content/ 와 다르면 종료 코드 1 (CI 드리프트 검사)
-//   옵션: --seed-out <file> · --json-out <file> · --worlds-out <file> · --content <dir>
+//   옵션: --seed-out <file> · --json-out <file> · --worlds-out <file> · --curriculum-out <file> · --content <dir>
 //   npm run content:build -- --fixtures e2e/fixtures/content
 //                                              # e2e 테스트 월드(Q48, P5-01): content/ 에 픽스처 월드를 더해 검증하고, 픽스처 월드만
 //                                              # build/e2e/worlds.json(지도 설정)·rows.json(DB 행)에 씀. 커밋하는 생성물·운영 seed 는 건드리지 않음
 //
-// --check 는 커밋하는 생성물(seed·월드 모듈)만 봅니다. 검증 JSON 은 git 에 없어서(CI 의 새 checkout 에는 파일이 없음)
+// --check 는 커밋하는 생성물(seed·월드·커리큘럼 모듈)만 봅니다. 검증 JSON 은 git 에 없어서(CI 의 새 checkout 에는 파일이 없음)
 // 비교하지 않습니다. P1-13 test:content 는 같은 함수(toCheckFixture)로 메모리에서 만들어 씁니다.
 
 import {
@@ -25,6 +25,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import {
   buildRows,
   toCheckFixture,
+  toCurriculumModule,
   toSeedSql,
   toWorldInfos,
   toWorldsModule,
@@ -34,6 +35,7 @@ import { loadContent } from '@/lib/content/load';
 import { parseArgs, run } from './lib/args';
 import {
   CONTENT_DIR,
+  CURRICULUM_MODULE,
   DEFAULT_JSON_OUT,
   DEFAULT_SEED_OUT,
   REPO_ROOT,
@@ -46,6 +48,10 @@ run(async () => {
   const seedOut = resolve(REPO_ROOT, args.get('seed-out') ?? DEFAULT_SEED_OUT);
   const jsonOut = resolve(REPO_ROOT, args.get('json-out') ?? DEFAULT_JSON_OUT);
   const worldsOut = resolve(REPO_ROOT, args.get('worlds-out') ?? WORLDS_MODULE);
+  const curriculumOut = resolve(
+    REPO_ROOT,
+    args.get('curriculum-out') ?? CURRICULUM_MODULE,
+  );
   const check = args.has('check');
   const fixtures = args.get('fixtures');
   if (fixtures) return buildFixtures(contentDir, resolve(REPO_ROOT, fixtures));
@@ -60,6 +66,7 @@ run(async () => {
   });
   const json = JSON.stringify(fixture, null, 2) + '\n';
   const worldsModule = toWorldsModule(tree);
+  const curriculumModule = toCurriculumModule(tree);
 
   for (const w of warnings) console.warn(`경고: ${w}`);
   const { counts } = fixture.meta;
@@ -73,6 +80,7 @@ run(async () => {
     for (const [file, expected] of [
       [seedOut, seed],
       [worldsOut, worldsModule],
+      [curriculumOut, curriculumModule],
     ] as const) {
       const name = relative(REPO_ROOT, file);
       const current = existsSync(file) ? readFileSync(file, 'utf8') : null;
@@ -97,6 +105,7 @@ run(async () => {
     [seedOut, seed],
     [jsonOut, json],
     [worldsOut, worldsModule],
+    [curriculumOut, curriculumModule],
   ] as const) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, text);
