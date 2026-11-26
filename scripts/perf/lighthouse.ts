@@ -390,7 +390,10 @@ async function main() {
         }
       }
       const med = (f: (r: ReturnType<typeof digest>) => number | null) => {
-        const v = median(runs.map(f).filter((x): x is number => x != null));
+        const xs = runs.map(f).filter((x): x is number => x != null);
+        // 재지 않은 값(로그인 화면의 SEO)은 null: median([])은 0이라 차단으로 잘못 읽힘 (P14-10)
+        if (!xs.length) return null;
+        const v = median(xs);
         return Number.isFinite(v) ? Math.round(v * 10) / 10 : null;
       };
       const range = (f: (r: ReturnType<typeof digest>) => number | null) => {
