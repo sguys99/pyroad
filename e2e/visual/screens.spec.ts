@@ -127,7 +127,8 @@ async function settle(page: Page) {
     await document.fonts.ready;
     await Promise.all(
       [...document.images]
-        .filter((i) => !i.complete)
+        // 첫 화면 밖 loading=lazy 그림은 스크롤 없이는 안 받아 onload가 오지 않음 (첫 화면 것은 networkidle에서 끝남)
+        .filter((i) => !i.complete && i.loading !== 'lazy')
         .map((i) => new Promise((r) => (i.onload = i.onerror = r))),
     );
   });
@@ -207,6 +208,24 @@ test('로그인 시트', async ({ browser, baseURL }) => {
       .click();
     await expect(page.getByTestId('login-sheet')).toBeVisible();
   });
+});
+
+test('커리큘럼', async ({ browser, baseURL }) => {
+  await screen(browser, baseURL!, 'curriculum', null, visit('/curriculum'));
+});
+
+test('커리큘럼 1권', async ({ browser, baseURL }) => {
+  await screen(
+    browser,
+    baseURL!,
+    'curriculum-world',
+    null,
+    visit('/curriculum/python-island'),
+  );
+});
+
+test('보호자 안내', async ({ browser, baseURL }) => {
+  await screen(browser, baseURL!, 'parents', null, visit('/parents'));
 });
 
 test('공지', async ({ browser, baseURL }) => {

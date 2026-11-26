@@ -90,6 +90,20 @@
     padding-top: 1.25rem;
     border-top: var(--line-w) solid var(--line);
   }
+  .ld-parents-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-radius: var(--round-s);
+    color: var(--primary-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .ld-parents-more:focus-visible {
+    outline: var(--focus-w) solid var(--ring);
+    outline-offset: 2px;
+  }
   .ld-parents-sign {
     margin-left: auto;
     color: var(--text-muted);

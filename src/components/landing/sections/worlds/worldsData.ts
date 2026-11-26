@@ -3,7 +3,8 @@
  *
  * - 이름·`ready`는 content/worlds/<slug>/world.yaml 에서 옴(P5-03, 생성물 src/lib/world/worlds.generated.ts).
  *   2·3월드 이름은 가칭이라 world.yaml 한 곳에서만 바꾼다
- * - 해제 조건(Q2): 앞 월드의 마지막 프로젝트를 끝내면 열린다. "실력 확인 퀴즈"는 아직 없어서 말하지 않는다
+ * - 해제 조건(Q2): 앞 월드의 마지막 스테이지를 다 깨면 열린다(보스 포함, SQL is_stage_unlocked).
+ *   실력 확인 퀴즈(skill-check.yaml)로 바로 여는 길은 자리가 좁아 `/curriculum`에서만 말한다
  * - `ready`: 콘텐츠(스테이지)가 실제로 있는지. false면 "준비 중" 표시
  */
 import { WORLDS } from '@/lib/world/worlds';
@@ -69,7 +70,7 @@ export function worldNote(
       : '지금 바로 출발할 수 있어요';
   }
   return prev
-    ? `${prev.name}의 마지막 프로젝트를 끝내면 열려요`
+    ? `${prev.name}의 마지막 스테이지를 끝내면 열려요`
     : '앞 월드를 끝내면 열려요';
 }
 

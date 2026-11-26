@@ -27,3 +27,9 @@ export const WORLDS_MODULE = resolve(
   REPO_ROOT,
   'src/lib/world/worlds.generated.ts',
 );
+
+/** 공개 커리큘럼 모듈 (P14-05). 위와 같은 커밋하는 생성물 */
+export const CURRICULUM_MODULE = resolve(
+  REPO_ROOT,
+  'src/lib/curriculum/curriculum.generated.ts',
+);

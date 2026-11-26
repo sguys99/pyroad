@@ -1,0 +1,494 @@
+/* 공개 보호자 안내 /parents (P14-06). ParentsGuide.tsx가 import한다. 접두사 `pg-`, 값은 토큰 변수만, 움직임 없음.
+   틀·글 링크·마지막 시작 안내는 공개 안내 공통(curriculum.css `cu-`) */
+
+.pg-sec {
+  display: grid;
+  gap: 1rem;
+  padding-top: 4.5rem;
+  scroll-margin-top: -2.5rem;
+}
+.pg-sec h2 {
+  font-size: var(--text-h1);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.pg-sec h3 {
+  font-size: var(--text-h3);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.pg-lead {
+  max-width: 42rem;
+  text-wrap: pretty;
+}
+
+/* ───────────── 펼친 그림책: 글 | 차례 */
+.pg-book {
+  position: relative;
+  overflow: hidden;
+}
+.pg-letter {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1.25rem;
+  padding: 1.75rem 1.25rem 1.5rem;
+}
+.pg-letter p {
+  text-wrap: pretty;
+}
+.pg-letter-py {
+  display: none;
+}
+.pg-toc {
+  padding: 0 0.5rem 0.75rem;
+}
+.pg-toc li + li {
+  border-top: 1px solid var(--line);
+}
+.pg-toc a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.125rem 1rem;
+  padding: 0.75rem;
+  border-radius: var(--round-s);
+}
+.pg-toc a:hover {
+  background: var(--primary-soft);
+}
+.pg-toc b {
+  font-size: var(--text-h3);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.pg-toc span {
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--primary-text);
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .pg-book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pg-letter {
+    padding: 3rem 2.5rem 10.5rem;
+  }
+  .pg-letter-py {
+    display: block;
+    position: absolute;
+    right: 2rem;
+    bottom: 0.75rem;
+  }
+  .pg-toc {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding: 2rem 1.5rem 2rem 2.5rem;
+  }
+  .pg-toc a {
+    padding-block: 1.125rem;
+  }
+  /* 가운데 접힌 자국 (커리큘럼 책과 같은 그림자) */
+  .pg-toc::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2rem;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--text) 9%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+}
+
+/* 문장 안 링크: 줄 간격을 벌리지 않고 누르는 자리만 48px (위아래 여백을 음수로 되돌림) */
+.pg-inline {
+  display: inline-block;
+  margin-block: -0.625rem;
+  padding-block: 0.625rem;
+  border-radius: var(--round-s);
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ───────────── 세 권: 표지 + 남는 작품 | 진짜 화면 */
+.pg-learn {
+  display: grid;
+  gap: 2rem;
+  padding-top: 0.5rem;
+}
+.pg-vols > li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+.pg-vols > li + li {
+  border-top: 1px solid var(--line);
+}
+.pg-vols > li:first-child {
+  padding-top: 0;
+}
+.pg-vols > li > div {
+  display: grid;
+  gap: 0.375rem;
+}
+.pg-cover {
+  align-self: start;
+  overflow: hidden;
+  border-radius: var(--round-m);
+  background: var(--world-soft);
+  box-shadow: var(--elev-card);
+}
+.pg-cover svg {
+  display: block;
+  width: 100%;
+}
+.pg-vols h3 {
+  font-size: var(--text-h2);
+}
+.pg-vols h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  margin-block: -0.5rem;
+  border-radius: var(--round-s);
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.pg-works {
+  columns: 11rem 2;
+  column-gap: 1.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.pg-works > li {
+  break-inside: avoid;
+  font-weight: 700;
+  line-height: 1.8;
+}
+.pg-works > li::marker,
+.pg-rules > li::marker {
+  color: var(--line-strong);
+}
+@media (min-width: 640px) {
+  .pg-vols > li {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+/* 표지 아래 자리를 비우지 않게: 화면 그림 옆에 설명 */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pg-learn .cu-shot {
+    display: grid;
+    grid-template-columns: 19rem minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: end;
+    width: 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .pg-learn {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 3.5rem;
+  }
+}
+
+/* ───────────── 한 번 앉으면: 지도 길 위의 다섯 곳. 좁은 화면은 아래로, 1024px부터 구불구불 가로로 */
+.pg-day {
+  position: relative;
+  padding-top: 0.5rem;
+}
+.pg-road {
+  display: none;
+}
+.pg-day > ol {
+  display: grid;
+  gap: 1.75rem;
+}
+.pg-day li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--pic) minmax(0, 1fr);
+  gap: 1rem;
+}
+.pg-day h3 {
+  margin-bottom: 0.25rem;
+}
+.pg-day li p {
+  font-size: var(--text-small);
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.pg-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--round-l);
+  background: var(--surface);
+  box-shadow: var(--elev-card);
+}
+.pg-pic[data-pic='map'] > * {
+  position: absolute;
+  inset: 0;
+}
+.pg-pic[data-pic='map'] .cu-map {
+  position: absolute;
+  left: 0;
+  height: 100%;
+}
+.pg-pic[data-pic='code'] > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  /* 작은 그림에서도 코드가 읽히게 왼쪽 위를 크게 */
+  transform: scale(1.5);
+  transform-origin: 0 12%;
+}
+/* 작은 자리(360)에서 별 세 개가 잘리지 않게 */
+.pg-pic[data-pic='reward'] svg {
+  max-width: 1.75rem;
+}
+.pg-pic[data-pic='hint'] {
+  background: var(--primary-soft);
+}
+.pg-pic[data-pic='rest'] {
+  background: var(--surface-2);
+}
+@media (max-width: 1023px) {
+  .pg-day {
+    --pic: 6.5rem;
+  }
+  .pg-day > ol {
+    gap: 3rem;
+  }
+  .pg-day li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--pic) + 0.5rem);
+    bottom: -2.5rem;
+    left: calc(var(--pic) / 2 - 4px);
+    width: 8px;
+    background: radial-gradient(
+        circle,
+        var(--line-strong) 2px,
+        transparent 2.5px
+      )
+      center top / 8px 14px repeat-y;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pg-day {
+    --pic: 9rem;
+  }
+  .pg-day li {
+    gap: 1.75rem;
+  }
+}
+@media (min-width: 1024px) {
+  .pg-day {
+    padding-block: 1rem 0.5rem;
+  }
+  .pg-road {
+    display: block;
+    position: absolute;
+    inset: 1rem 0 auto;
+    width: 100%;
+    height: 15rem;
+    overflow: visible;
+  }
+  .pg-road path {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 9;
+  }
+  .pg-day > ol {
+    position: relative;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+  .pg-day li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .pg-day li:nth-child(even) {
+    margin-top: 5rem;
+  }
+  .pg-pic {
+    aspect-ratio: 4 / 3;
+  }
+  .pg-pic[data-pic='reward'] svg {
+    max-width: none;
+  }
+}
+
+/* ───────────── 누가 무엇을 보나: 표 (640px 아래는 줄마다 쌓음) */
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.pg-table th {
+  font-weight: 400;
+}
+.pg-table tbody th {
+  font-size: var(--text-h3);
+  line-height: 1.35;
+}
+.pg-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pg-table tbody,
+.pg-table tbody tr,
+.pg-table tbody th,
+.pg-table tbody td {
+  display: block;
+}
+.pg-table tbody tr {
+  padding-block: 1.125rem;
+  border-top: 1px solid var(--line);
+}
+.pg-table tbody td {
+  margin-top: 0.5rem;
+}
+.pg-cell-k {
+  display: block;
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+}
+@media (min-width: 640px) {
+  .pg-table {
+    table-layout: fixed;
+  }
+  .pg-table thead td {
+    width: 8rem;
+  }
+  .pg-table thead th:last-child {
+    width: 34%;
+  }
+  .pg-table thead {
+    position: static;
+    display: table-header-group;
+    clip-path: none;
+  }
+  .pg-table tbody {
+    display: table-row-group;
+  }
+  .pg-table tbody tr {
+    display: table-row;
+  }
+  .pg-table tbody th,
+  .pg-table tbody td {
+    display: table-cell;
+    padding: 1.125rem 1.5rem 1.125rem 0;
+    vertical-align: top;
+  }
+  .pg-table thead th {
+    padding-bottom: 0.625rem;
+    font-size: var(--text-small);
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .pg-cell-k {
+    display: none;
+  }
+}
+.pg-h3 {
+  margin-top: 0.75rem;
+}
+.pg-rules {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+@media (min-width: 900px) {
+  #safe .pg-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 3.5rem;
+  }
+}
+
+/* ───────────── 주간 리포트 */
+.pg-report > div {
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+}
+.pg-report figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+@media (min-width: 900px) {
+  .pg-report {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 3.5rem;
+    align-items: center;
+  }
+}
+
+/* ───────────── 시작 순서 | 미리 알아 두세요 */
+.pg-start {
+  display: grid;
+  gap: 2rem;
+  padding-top: 0.5rem;
+}
+.pg-steps > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+.pg-steps > li:last-child {
+  padding-bottom: 0;
+}
+.pg-steps h3 {
+  margin-bottom: 0.25rem;
+}
+.pg-steps > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 2.25rem;
+  bottom: 0.25rem;
+  left: calc(0.875rem - 4px);
+  width: 8px;
+  background: radial-gradient(circle, var(--line-strong) 2px, transparent 2.5px)
+    center top / 8px 14px repeat-y;
+}
+.pg-limits {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .pg-start {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 3.5rem;
+  }
+  .pg-limits .pg-h3 {
+    margin-top: 0;
+  }
+}

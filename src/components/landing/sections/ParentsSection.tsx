@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
 import { Check, ShieldCheck, Sprout } from 'lucide-react';
 import { PybaemStatic } from '@/components/characters/rig/RigStatic';
 import { LandingSection } from '../LandingSection';
@@ -77,6 +78,10 @@ export function ParentsSection() {
           })}
         </div>
         <div className="ld-parents-foot">
+          {/* 공개 보호자 안내 (P14-06). 앱 CSS를 미리 받지 않게 prefetch 끔 (LandingFooter와 같음) */}
+          <Link href="/parents" prefetch={false} className="ld-parents-more">
+            보호자 안내 자세히 보기
+          </Link>
           <p className="ld-parents-sign font-display">pyRoad 드림</p>
         </div>
       </ParentsReveal>

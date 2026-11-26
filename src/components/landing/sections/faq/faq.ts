@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/seo/site';
 import type { JsonLd } from '@/lib/seo/structuredData';
 
 /**
@@ -14,10 +15,23 @@ export interface FaqItem {
 
 export const FAQ: readonly FaqItem[] = [
   {
-    // 약관 제11조 "서비스는 무료이며 결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다"
+    // Pyodide(CPython)로 진짜 파이썬 실행 · 1권 첫 퀘스트가 print() (content/worlds/python-island/01-*), 블록이 아니라 글자로 쓰는 코드
+    id: 'python',
+    q: '파이썬이 뭐예요?',
+    a: '컴퓨터에게 할 일을 글자로 알려 주는 프로그래밍 언어예요. 여기서는 print()부터 직접 써 봐요.',
+  },
+  {
+    // 눈높이: GRADE_LEVEL(lib/curriculum/copy.ts)·튜터 프롬프트. 온보딩은 1~6학년을 고를 수 있음 · P3-15 만 14세 미만 보호자 동의
+    id: 'age',
+    q: '몇 학년부터 할 수 있나요?',
+    a: '초등학교 4~6학년 눈높이예요. 더 어린 아이도 할 수 있고, 만 14세 미만은 보호자 동의가 필요해요.',
+  },
+  {
+    // 약관 제11조 "서비스는 무료이며 결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다". 이용권이 생긴 뒤의 말은 P14-20에서 바꾸므로
+    // "지금은"으로 쓰고, 결제 약속은 그때도 맞는 "아이 화면에는"까지만 (§12-Q91)
     id: 'free',
-    q: '정말 무료인가요?',
-    a: '네, 모두 무료예요. 결제·유료 아이템·확률형 뽑기가 없어요.',
+    q: '무료인가요?',
+    a: '네, 지금은 무료예요. 아이 화면에는 결제하는 곳도 확률형 뽑기도 없어요.',
     more: { href: '/terms', label: '이용약관' },
   },
   {
@@ -27,16 +41,10 @@ export const FAQ: readonly FaqItem[] = [
     a: '아니요. 웹 브라우저에서 바로 시작하고, 파이썬도 브라우저 안에서 실행돼요.',
   },
   {
-    // PRD 대상 초등 4~6학년(튜터 시스템 프롬프트도 같은 눈높이) · P3-15 만 14세 미만 보호자 동의
-    id: 'age',
-    q: '몇 살부터 할 수 있나요?',
-    a: '초등학교 4~6학년 눈높이에 맞췄어요. 만 14세 미만은 보호자 동의가 필요해요.',
-  },
-  {
-    // 반응형(360·768·1280) 웹. 코드 입력은 키보드가 편함 (모바일 문제 유형은 Phase 7)
+    // 반응형(360·768·1280) 웹 · 폰 퀴즈와 코드 글쇠판(Phase 7). 긴 코드는 키보드가 편함
     id: 'device',
-    q: '휴대폰이나 태블릿에서도 되나요?',
-    a: '네, 브라우저로 열 수 있어요. 코드를 칠 때는 키보드가 있으면 더 편해요.',
+    q: '휴대폰으로도 되나요?',
+    a: '네, 휴대폰이나 태블릿 브라우저로 할 수 있어요. 코드를 칠 때는 키보드가 있으면 더 편해요.',
   },
   {
     // LoginSheet: 카카오·네이버·Google 소셜 로그인만 (비밀번호 가입 없음)
@@ -45,10 +53,10 @@ export const FAQ: readonly FaqItem[] = [
     a: '카카오, 네이버, Google 계정으로 로그인해요. 따로 비밀번호를 만들지 않아요.',
   },
   {
-    // prompts.ts 정답 코드 금지·힌트, api/tutor VALID_TYPES(자유 대화 없음), 처리방침 7(닉네임·이메일 미전송)
+    // §12-Q80·처리방침 요약: 운영은 저장된 힌트·답변만, 본인 API 키(선택)를 등록한 때만 코드·질문이 그 AI 회사로
     id: 'ai',
     q: 'AI 튜터는 안전한가요?',
-    a: '파이뱀은 정답 대신 힌트를 주고, 자유 대화 없이 퀘스트만 도와요. 닉네임·이메일은 AI에 보내지 않아요.',
+    a: '지금은 미리 준비한 힌트와 답으로 도와요. 본인 AI 키를 등록해야 코드와 질문이 AI 회사로 가요.',
   },
   {
     // AccountManagementSection(프로필 화면 "회원 탈퇴") · 처리방침 "탈퇴하면 바로 삭제"
@@ -67,7 +75,7 @@ export function buildFaqStructuredData(items: readonly FaqItem[]): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    inLanguage: 'ko-KR',
+    inLanguage: LOCALES[DEFAULT_LOCALE].inLanguage,
     mainEntity: items.map((item) => ({
       '@type': 'Question',
       name: item.q,

@@ -9,6 +9,7 @@ import { validateRule } from '@/lib/quest/validation';
 
 import {
   CONTENT_DIR,
+  CURRICULUM_MODULE,
   SEED_SQL,
   WORLDS_MODULE,
 } from '../../../../scripts/content/lib/paths';
@@ -18,6 +19,7 @@ import {
 } from '../../../../scripts/content/lib/pglite';
 import {
   buildRows,
+  toCurriculumModule,
   toSeedSql,
   toWorldsModule,
   type ContentRows,
@@ -65,6 +67,14 @@ describe('커밋한 supabase/seed.sql', () => {
 describe('커밋한 src/lib/world/worlds.generated.ts', () => {
   it('content/ 생성물과 같음 (다르면 npm run content:build 로 다시 만들어 함께 커밋)', () => {
     expect(readFileSync(WORLDS_MODULE, 'utf8')).toBe(toWorldsModule(tree));
+  });
+});
+
+describe('커밋한 src/lib/curriculum/curriculum.generated.ts', () => {
+  it('content/ 생성물과 같음 (다르면 npm run content:build 로 다시 만들어 함께 커밋)', () => {
+    expect(readFileSync(CURRICULUM_MODULE, 'utf8')).toBe(
+      toCurriculumModule(tree),
+    );
   });
 });
 

@@ -10,7 +10,7 @@ import { weekOffset } from '@/lib/guardian-report/report';
  * - 조회는 `loadGuardianReport`(service_role `guardian_report`: 토큰 해시 → 학생 → 집계만)뿐
  * - 쿼리는 `week=last`(지난 주)만 읽고 글자는 그리지 않는다
  * - 비공개: `noindex`·`no-referrer`, 미들웨어가 `Cache-Control: private, no-store`·`X-Robots-Tag` 를 붙이고 세션 갱신은 건너뜀.
- *   제목에 닉네임을 넣지 않음(메신저 미리보기에 이름이 보이지 않게), og 그림 없음
+ *   제목에 닉네임을 넣지 않음(메신저 미리보기에 이름이 보이지 않게), og·canonical·hreflang 없음(`../layout.tsx`가 루트 값을 끊음)
  * - 없음·꺼짐·다시 만든 옛 링크 → `not-found.tsx`(404, 모두 같은 답), 조회 실패 → 던져서 500
  */
 export const dynamic = 'force-dynamic';

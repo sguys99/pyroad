@@ -1,0 +1,12 @@
+// 공개 화면도 앱 화면 웹폰트를 쓴다 (P2-10). 랜딩에는 싣지 않으려고 루트가 아닌 여기서 import
+import '@/fonts/app.css';
+// 앱 화면 전용 유틸리티·연출 CSS (P4-12)
+import '@/app/app.css';
+
+export default function PricingLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return children;
+}

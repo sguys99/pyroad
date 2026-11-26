@@ -29,13 +29,13 @@ describe('월드 데이터 (Q40·Q2)', () => {
     ]);
   });
 
-  it('잠긴 월드는 앞 월드의 마지막 프로젝트를 끝내면 열린다 (실력 확인 퀴즈는 아직 말하지 않음)', () => {
+  it('잠긴 월드는 앞 월드의 마지막 스테이지를 끝내면 열린다 (실력 확인 퀴즈는 /curriculum에서만)', () => {
     const [w1, w2, w3] = WORLD_PREVIEWS;
     expect(worldNote(w2, w1, null)).toBe(
-      '파이썬 섬의 마지막 프로젝트를 끝내면 열려요',
+      '파이썬 섬의 마지막 스테이지를 끝내면 열려요',
     );
     expect(worldNote(w3, w2, null)).toBe(
-      '코드 바다의 마지막 프로젝트를 끝내면 열려요',
+      '코드 바다의 마지막 스테이지를 끝내면 열려요',
     );
     for (const w of WORLD_PREVIEWS) {
       expect(`${w.line} ${worldNote(w, undefined, null)}`).not.toMatch(/퀴즈/);

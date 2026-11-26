@@ -42,6 +42,16 @@ describe('evaluate', () => {
     expect(blocking).toHaveLength(3);
   });
 
+  it('공개 화면 SEO 100 미만은 차단, SEO를 재지 않은 로그인 화면은 통과 (P14-10)', () => {
+    expect(evaluate(result({ ...ok, seo: 99 }, 'parents')).blocking).toEqual([
+      'parents: SEO 99 < 100',
+    ]);
+    expect(evaluate(result({ ...ok, seo: 100 }, 'parents')).blocking).toEqual(
+      [],
+    );
+    expect(evaluate(result(ok, 'world')).blocking).toEqual([]);
+  });
+
   it('Pyodide는 퀘스트 화면만 별도 예산', () => {
     const big = { ...ok, pyodideKB: BUDGETS.quest1.pyodideKB + 1 };
     expect(evaluate(result(big, 'quest1')).blocking).toHaveLength(1);

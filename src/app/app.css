@@ -6,7 +6,7 @@
  * - 앱 화면만 쓰는 반복 연출(월드맵·퀘스트·축하)도 여기
  *
  * import하는 곳 = 앱 화면 웹폰트(`@/fonts/app.css`)와 같은 곳: LoggedInShell((protected)·onboarding), notice/layout,
- * (legal)/layout, [...missing]/page, auth/error/page, dev 페이지. 새 앱 화면 틀을 만들면 둘 다 import한다
+ * (legal)/layout, curriculum/layout, parents/layout, [...missing]/page, auth/error/page, dev 페이지. 새 앱 화면 틀을 만들면 둘 다 import한다
  * (빠뜨리면 그 화면에서 앱 전용 유틸리티가 빠진다 — postbuild `check-build`가 주요 라우트를 확인) */
 @reference './globals.css';
 @import 'tailwindcss/utilities.css' layer(utilities) source('..');

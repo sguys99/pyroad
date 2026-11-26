@@ -6,6 +6,7 @@
 //   quest_answer_keys : 정답. service_role 전용 (00004)
 // 검증용 JSON 은 행에서 만듭니다. 그래서 같은 함수를 원본 DB 스냅샷에도 적용해 왕복 비교를 할 수 있습니다.
 
+import type { CurriculumWorld } from '@/lib/curriculum/curriculum';
 import type { WorldInfo } from '@/lib/world/worlds';
 import {
   hasExactOutput,
@@ -1085,6 +1086,68 @@ export function toWorldsModule(tree: ContentTree): string {
     "import type { WorldInfo } from './worlds';",
     '',
     `export const WORLDS: readonly WorldInfo[] = ${json};`,
+    '',
+  ].join('\n');
+}
+
+// ------------------------------------------------------------
+// 공개 커리큘럼 → 비로그인 페이지가 import 하는 TS 모듈 (P14-05)
+// ------------------------------------------------------------
+
+/**
+ * 로그인 없이 보는 커리큘럼 (`/curriculum`). **여기 적은 필드만** 나간다 — YAML 객체를 펼치지(spread) 않는다.
+ * 정답·힌트·풀이·출력 예시는 `leakScan.ts`(단위 테스트 + postbuild)가 생성물과 HTML 에서 다시 찾는다.
+ * 개념은 새로 배우는 코드·프로젝트 퀘스트의 `concept` 그대로(퀴즈·보스는 앞 개념의 되풀이, "○○ 종합"·"○○ 복습"은 모아 풀기라 뺌).
+ * 준비 중 월드는 싣지 않는다
+ */
+export function toCurriculum(tree: ContentTree): CurriculumWorld[] {
+  return [...tree.worlds]
+    .filter((w) => !isDraft(w.stages))
+    .sort((a, b) => a.world.order - b.world.order)
+    .map(({ world, stages }) => ({
+      slug: world.slug,
+      order: world.order,
+      title: world.title,
+      description: world.description,
+      stages: [...stages]
+        .sort((a, b) => a.stage.order - b.stage.order)
+        .map(({ stage, quests }) => {
+          const sorted = quests
+            .map((q) => q.quest)
+            .sort((a, b) => a.order - b.order);
+          return {
+            order: stage.order,
+            title: stage.title,
+            description: stage.description,
+            theme: stage.theme_name,
+            isFinal: stage.is_final,
+            concepts: [
+              ...new Set(
+                sorted
+                  .filter(
+                    (q) =>
+                      q.quest_type === 'project' ||
+                      (q.quest_type === 'code' &&
+                        !/ (?:종합|복습)$/.test(q.concept)),
+                  )
+                  .map((q) => q.concept),
+              ),
+            ],
+            quests: sorted.map((q) => ({
+              title: q.title,
+              type: q.quest_type,
+            })),
+          };
+        }),
+    }));
+}
+
+export function toCurriculumModule(tree: ContentTree): string {
+  return [
+    '// 생성물: npm run content:build (content/worlds 의 공개 필드만, P14-05). 직접 고치지 않습니다.',
+    "import type { CurriculumWorld } from './curriculum';",
+    '',
+    `export const CURRICULUM: readonly CurriculumWorld[] = ${JSON.stringify(toCurriculum(tree), null, 2)};`,
     '',
   ].join('\n');
 }

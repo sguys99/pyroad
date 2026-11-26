@@ -2,19 +2,42 @@
  * 랜딩 구조화 데이터 (P4-10, schema.org JSON-LD). `src/components/landing/StructuredData.tsx`가 `<script type="application/ld+json">`로 싣는다.
  *
  * 사실만 적는다:
- * - `WebSite` + `WebApplication`(웹 브라우저에서 쓰는 학습 앱). 회사·학교가 아니므로 `Organization`·`EducationalOrganization`은 쓰지 않는다
- * - 무료: 약관 제11조("결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다") → `isAccessibleForFree` + 가격 0 `Offer`
+ * - `WebSite` + `WebApplication`(웹 브라우저에서 쓰는 학습 앱). 회사·학교가 아니므로 `EducationalOrganization`은 쓰지 않는다
+ * - `Organization`: 검색엔진이 서비스 이름·로고·공식 주소를 알아보게 하는 브랜드 정보라 이름·로고·주소만 적는다 (P14-04)
+ * - 무료: 약관 제11조("결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다") → `isAccessibleForFree` + 가격 0 `Offer`.
+ *   B막에서 이용권을 더한다(신청 받기 전이라 그때도 `availability`는 적지 않음)
  * - 대상: 초등학생(온보딩 학년 1~6). 나이는 한국 초등학교 1~6학년 만 나이 대략 7~12세
  * - 운영자는 개인 개발자(§12-Q37)지만 **실명·이메일은 넣지 않는다**: 공개 정보 원칙(§2.6)과 검색 노출 범위를 줄이려고.
  *   운영자 정보는 약관·처리방침 화면에만 있다
  */
-import { OG_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from './site';
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  OG_IMAGE_ALT,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  absoluteUrl,
+} from './site';
 
 export type JsonLd = Record<string, unknown>;
+
+/** 서비스 브랜드 (랜딩·커리큘럼 공용) */
+export function organization(siteUrl: string): JsonLd {
+  const home = absoluteUrl('/', siteUrl);
+  return {
+    '@type': 'Organization',
+    '@id': `${home}/#organization`,
+    name: SITE_NAME,
+    url: home,
+    // 정적 PNG(`src/app/pwa/[file]`). manifest를 import하면 랜딩 글꼴 검사가 그 문구까지 모으므로 글자로 적고 테스트가 대조
+    logo: absoluteUrl('/pwa/icon-512.v1.png', siteUrl),
+  };
+}
 
 export function buildStructuredData(siteUrl: string): JsonLd {
   const home = absoluteUrl('/', siteUrl);
   const websiteId = `${home}/#website`;
+  const organizationId = `${home}/#organization`;
   const appId = `${home}/#app`;
   return {
     '@context': 'https://schema.org',
@@ -24,16 +47,19 @@ export function buildStructuredData(siteUrl: string): JsonLd {
         '@id': websiteId,
         url: home,
         name: SITE_NAME,
+        alternateName: ['파이로드', '파이뱀'],
         description: SITE_DESCRIPTION,
-        inLanguage: 'ko-KR',
+        inLanguage: LOCALES[DEFAULT_LOCALE].inLanguage,
+        publisher: { '@id': organizationId },
       },
+      organization(siteUrl),
       {
         '@type': 'WebApplication',
         '@id': appId,
         url: home,
         name: SITE_NAME,
         description: SITE_DESCRIPTION,
-        inLanguage: 'ko-KR',
+        inLanguage: LOCALES[DEFAULT_LOCALE].inLanguage,
         isPartOf: { '@id': websiteId },
         applicationCategory: 'EducationalApplication',
         operatingSystem: '웹 브라우저',

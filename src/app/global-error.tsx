@@ -23,6 +23,7 @@ export default function GlobalError({
     });
   }, [error]);
 
+  // site.ts의 LOCALES를 쓰지 않는다: 클라이언트 번들(모든 화면)에 사이트 설정·월드 목록이 실리지 않게
   return (
     <html lang="ko">
       <body

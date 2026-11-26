@@ -132,8 +132,11 @@ export function InAppBrowserGuide({
 
       <p className="text-center text-caption text-muted-foreground">
         Chrome 또는 Safari에서{' '}
-        <span className="font-medium text-foreground">pyroad.vercel.app</span>을
-        입력해도 돼요
+        <span className="font-medium text-foreground">
+          {/* 닫힌 상자는 DOM에 없으므로 서버 렌더와 어긋나지 않는다 (P14-01) */}
+          {typeof window !== 'undefined' && window.location.host}
+        </span>
+        을 입력해도 돼요
       </p>
 
       {others.length > 0 && onAlternative && (

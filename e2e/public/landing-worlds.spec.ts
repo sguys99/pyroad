@@ -83,10 +83,10 @@ test.describe('랜딩 세계관 (P4-04)', () => {
     await expect(w1).toContainText('지금 열려 있어요');
     await expect(w1).toContainText(/스테이지 \d+곳, 퀘스트 \d+개/);
     await expect(page.getByTestId('world-card-2')).toContainText(
-      '파이썬 섬의 마지막 프로젝트를 끝내면 열려요',
+      '파이썬 섬의 마지막 스테이지를 끝내면 열려요',
     );
     await expect(page.getByTestId('world-card-3')).toContainText(
-      '코드 바다의 마지막 프로젝트를 끝내면 열려요',
+      '코드 바다의 마지막 스테이지를 끝내면 열려요',
     );
     await expect(section.getByText('준비 중')).toHaveCount(0); // 3월드도 seed 에 들어감 (P11-14, B87)
   });
