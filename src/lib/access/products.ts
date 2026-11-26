@@ -2,6 +2,8 @@
  * 이용권 상품·체험·유예 값 (§12-Q94·Q95·Q97). 값을 바꿀 때는 여기만. 자동 갱신은 없음(정기결제 아님).
  * 서버 화면(`/pricing`)에서만 읽는다. 학생 화면·클라이언트 컴포넌트는 import하지 않는다
  */
+import 'server-only';
+
 export interface PassProduct {
   months: number;
   /** 원 */

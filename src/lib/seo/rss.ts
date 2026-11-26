@@ -5,7 +5,13 @@
 import { LEGAL_OPERATOR } from '@/lib/legal/meta';
 import { noticePreview } from '@/lib/notice/preview';
 import type { Notice } from '@/lib/types/database';
-import { SITE_NAME, absoluteUrl, resolveSiteUrl } from './site';
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  SITE_NAME,
+  absoluteUrl,
+  resolveSiteUrl,
+} from './site';
 
 export const NOTICE_RSS_PATH = '/notice/rss.xml';
 export const NOTICE_RSS_TITLE = `${SITE_NAME} 공지사항`;
@@ -26,14 +32,14 @@ const XML_ENTITIES: Record<string, string> = {
 /** XML 1.0에 쓸 수 없는 글자(제어 문자·짝 없는 서로게이트·U+FFFE/FFFF)를 빼고 이스케이프 */
 export function escapeXml(text: string): string {
   return text
-    .replace(/[^\t\n\r -퟿-�\u{10000}-\u{10FFFF}]/gu, '')
+    .replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
     .replace(/[&<>"']/g, (c) => XML_ENTITIES[c]);
 }
 
 /** 한 줄 글자 + 이메일·운영자 실명 제거. 공지 상세 메타데이터도 쓴다 (P14-04) */
 export function publicLine(text: string): string {
   return text
-    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '')
+    .replace(/(?:mailto:)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi, '')
     .replaceAll(LEGAL_OPERATOR.name, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -70,7 +76,7 @@ export function buildNoticeRss(
     return `    <item>
       <title>${escapeXml(publicLine(n.title))}</title>
       <link>${url}</link>
-      <guid>${url}</guid>
+      <guid isPermaLink="false">${escapeXml(n.id)}</guid>
       <description>${escapeXml(noticeSummary(n.content))}</description>
       <pubDate>${new Date(n.created_at).toUTCString()}</pubDate>
     </item>
@@ -82,7 +88,7 @@ export function buildNoticeRss(
     <title>${escapeXml(NOTICE_RSS_TITLE)}</title>
     <link>${escapeXml(absoluteUrl('/notice', siteUrl))}</link>
     <description>${escapeXml(`${SITE_NAME}의 새 소식과 안내를 모아 둔 곳이에요.`)}</description>
-    <language>ko</language>
+    <language>${LOCALES[DEFAULT_LOCALE].htmlLang}</language>
 ${items.join('')}  </channel>
 </rss>
 `;

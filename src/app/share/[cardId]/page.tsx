@@ -7,7 +7,7 @@ import {
   shareCardImagePath,
 } from '@/lib/share-card/publicCard';
 import { shareCardSummary } from '@/lib/share-card/summary';
-import { SITE_NAME } from '@/lib/seo/site';
+import { DEFAULT_LOCALE, LOCALES, SITE_NAME } from '@/lib/seo/site';
 
 /**
  * 공유 페이지 (P9-08, P0-10). 카카오톡 등으로 링크를 받은 보호자·친구가 로그인 없이 연다.
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      locale: 'ko_KR',
+      locale: LOCALES[DEFAULT_LOCALE].ogLocale,
       title: headline,
       description,
       url,

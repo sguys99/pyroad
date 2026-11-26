@@ -34,7 +34,6 @@ export const SITE_KEYWORDS = [
   '초등학교 파이썬',
   '어린이 파이썬',
   '코딩 교육',
-  '무료 코딩 학습',
   'Python',
   'pyRoad',
 ] as const;
@@ -64,7 +63,7 @@ export const PUBLIC_PATHS: readonly string[] = [
 /**
  * 색인하지 않는 경로 (robots.txt Disallow). 로그인 화면은 미들웨어가 비로그인 요청을 `/`로 보내지만
  * 크롤러가 주소를 따라오지 않게 함께 막는다. 각 화면에도 `robots` 메타가 있다(보호 레이아웃·온보딩·/dev·/auth/error).
- * 공지 쓰기·고치기는 관리자 화면.
+ * 공지 쓰기·고치기는 관리자 화면. `/world`는 접두사 일치라 `/worlds`도 막는다.
  */
 export const NOINDEX_PATHS = [
   '/world',
@@ -73,7 +72,11 @@ export const NOINDEX_PATHS = [
   '/profile',
   '/board',
   '/settings',
+  '/gallery',
+  '/shop',
   '/onboarding',
+  // 관리자 화면 (관리자가 아니면 404)
+  '/admin',
   '/dev/',
   '/api/',
   '/auth/',
@@ -108,29 +111,44 @@ export function absoluteUrl(path: string, base: string = resolveSiteUrl()) {
 }
 
 /**
- * 지원 언어 표 (P14-09, §12-Q98: 구조만, `[locale]` 라우팅 없음). 영어를 더할 때는 여기 한 줄 + `/en` 페이지.
- * `prefix`는 그 언어 페이지의 경로 앞머리('' = 접두어 없음).
+ * 지원 언어 표 (P14-09, §12-Q98: 구조만, `[locale]` 라우팅 없음). `prefix`는 그 언어 페이지의 경로 앞머리('' = 접두어 없음).
+ * 영어를 더하려면 여기 한 줄 + `/en` 페이지에 더해, 루트 메타데이터의 `languageAlternates('./')`를 페이지마다 절대 주소(`base`)로
+ * 바꿔야 한다: './'에는 언어 접두어를 붙일 수 없어서 언어가 둘 이상이면 그 호출이 던진다(빌드가 멈춤).
  */
 export const LOCALES = {
-  ko: { hreflang: 'ko', htmlLang: 'ko', ogLocale: 'ko_KR', prefix: '' },
+  ko: {
+    hreflang: 'ko',
+    htmlLang: 'ko',
+    ogLocale: 'ko_KR',
+    inLanguage: 'ko-KR',
+    prefix: '',
+  },
 } as const;
 
 export const DEFAULT_LOCALE = 'ko';
 
 /**
- * hreflang 묶음 `{ ko: 주소, 'x-default': 주소 }`. `path`가 './'면 각 페이지 자기 주소(Next가 풀어 줌), 절대 주소가 필요하면 `base`를 준다.
- * 색인 제외(noindex) 페이지는 `alternates`를 쓰지 않는 쪽: 루트 값이 상속되어도 noindex 페이지의 hreflang은 검색에 쓰이지 않는다.
+ * hreflang 묶음 `{ ko: 주소, 'x-default': 주소 }`. `base`가 없으면 `path`('./' = 각 페이지 자기 주소, Next가 풀어 줌)를 그대로 쓴다:
+ * 접두어를 붙일 수 없으니 언어가 하나일 때만 맞고, 둘 이상이면 던진다. 절대 주소가 필요하면 `base`를 준다.
+ * 주소가 비밀인 noindex 화면(보호자 리포트·공유 카드)은 레이아웃에서 `alternates: null`로 루트 값을 끊는다. 그 밖의 noindex 화면은 루트 값을 물려받는다.
  */
 export function languageAlternates(
   path: string,
   base?: string,
+  locales: Readonly<
+    Record<string, { hreflang: string; prefix: string }>
+  > = LOCALES,
 ): Record<string, string> {
+  const list = Object.values(locales);
+  if (base === undefined && list.length > 1) {
+    throw new Error(
+      'languageAlternates: 언어가 둘 이상이면 base(절대 주소)를 주어야 해요',
+    );
+  }
   const url = (prefix: string) =>
     base === undefined ? path : absoluteUrl(`${prefix}${path}`, base);
   return {
-    ...Object.fromEntries(
-      Object.values(LOCALES).map((l) => [l.hreflang, url(l.prefix)]),
-    ),
+    ...Object.fromEntries(list.map((l) => [l.hreflang, url(l.prefix)])),
     'x-default': url(LOCALES[DEFAULT_LOCALE].prefix),
   };
 }

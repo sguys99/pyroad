@@ -78,14 +78,18 @@ export const rootViewport: Viewport = {
 
 /**
  * 공개 하위 페이지(약관·공지 등) 메타데이터. 제목은 루트 틀로 "이용약관 - pyRoad"가 되고,
- * 공유 미리보기(og·twitter) 제목·설명도 그 페이지 것으로 맞춘다(그림은 사이트 공통 그림, `twitter:image`는 Next가 og 그림으로 채움).
+ * 공유 미리보기(og·twitter) 제목·설명도 그 페이지 것으로 맞춘다(`twitter:image`는 Next가 og 그림으로 채움).
+ * 그림은 사이트 공통 그림. `ownImage`면 `images`를 적지 않아 그 페이지 폴더의 `opengraph-image.tsx`가 붙는다
+ * (적힌 `images`가 파일 규칙 그림을 이기므로) — `/curriculum`·`/curriculum/[world]`·`/parents`
  */
 export function publicPageMetadata({
   title,
   description,
+  ownImage = false,
 }: {
   title: string;
   description: string;
+  ownImage?: boolean;
 }): Metadata {
   const full = SITE_TITLE_TEMPLATE.replace('%s', () => title);
   return {
@@ -98,14 +102,18 @@ export function publicPageMetadata({
       title: full,
       description,
       url: './',
-      images: [
-        {
-          url: '/opengraph-image',
-          width: 1200,
-          height: 630,
-          alt: OG_IMAGE_ALT,
-        },
-      ],
+      ...(ownImage
+        ? {}
+        : {
+            images: [
+              {
+                url: '/opengraph-image',
+                width: 1200,
+                height: 630,
+                alt: OG_IMAGE_ALT,
+              },
+            ],
+          }),
     },
     twitter: { card: 'summary_large_image', title: full, description },
   };

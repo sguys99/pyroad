@@ -210,7 +210,10 @@ describe('보호자 안내 /parents (P14-06)', () => {
     expect(metadata.title).toMatch(/초등학생 파이썬/);
     expect(metadata.title).not.toBe(index.metadata.title);
     expect(metadata.description).not.toBe(index.metadata.description);
-    expect(JSON.stringify(metadata.openGraph)).toContain('/opengraph-image');
+    // 공유 그림은 이 폴더의 opengraph-image.tsx (적힌 images가 있으면 파일 규칙 그림이 묻힘)
+    expect(metadata.openGraph).not.toHaveProperty('images');
+    const og = await import('@/app/parents/opengraph-image');
+    expect(og.alt).toContain(copy.HERO.heading);
   });
 });
 

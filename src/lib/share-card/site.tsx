@@ -15,12 +15,19 @@ import { glyphSvg, iconUri } from './icons';
 import { svgDataUri } from './svg';
 import { FONT, STAGE_W, TEXT_W } from './tokens';
 
-/** 사이트 OG 글 (테스트가 화면 글자와 대조) */
+/** OG 글: 이름표 · 제목 두 줄(둘째 줄 강조) · 설명 한 줄 */
+export interface SiteCardText {
+  kicker: string;
+  title: readonly [string, string];
+  sub: string;
+}
+
+/** 사이트 OG 글 (테스트가 화면 글자와 대조). 페이지별 글은 `pageOg.ts` */
 export const SITE_CARD_TEXT = {
   kicker: '무료로 시작, 설치 없이 웹에서',
   title: ['파이뱀과 떠나는', '파이썬 모험'],
   sub: '퀘스트를 깨며 진짜 파이썬 코드를 배워요',
-} as const;
+} as const satisfies SiteCardText;
 
 export const SITE_CARD_TITLE_SIZE = 84;
 
@@ -98,9 +105,11 @@ function TitleLine({
   );
 }
 
-/** 사이트 OG 그림 (1200×630). `new ImageResponse(SiteOgCard(), { ...CARD, fonts })` */
-export function SiteOgCard(): ReactElement {
-  const [line1, line2] = SITE_CARD_TEXT.title;
+/** 사이트 OG 그림 (1200×630). `new ImageResponse(<SiteOgCard />, { ...CARD, fonts })`. 공개 페이지는 같은 그림에 글만 바꾼다 */
+export function SiteOgCard({
+  text = SITE_CARD_TEXT,
+}: { text?: SiteCardText } = {}): ReactElement {
+  const [line1, line2] = text.title;
   return (
     <CardFrame
       stage={
@@ -129,7 +138,7 @@ export function SiteOgCard(): ReactElement {
         background={COLOR.primarySoft}
         icon={iconUri(glyphSvg('flag', COLOR.primaryText))}
       >
-        {SITE_CARD_TEXT.kicker}
+        {text.kicker}
       </Kicker>
       <div
         style={{
@@ -150,7 +159,7 @@ export function SiteOgCard(): ReactElement {
           color: COLOR.textMuted,
         }}
       >
-        {SITE_CARD_TEXT.sub}
+        {text.sub}
       </div>
     </CardFrame>
   );

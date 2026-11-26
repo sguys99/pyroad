@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { COLOR } from '@/lib/design/tokens';
@@ -88,6 +90,33 @@ describe('사이트 주소 (NEXT_PUBLIC_SITE_URL)', () => {
     ]);
     expect(all).toContain(`pyRoad(${site}, `);
     expect(all).not.toContain(new URL(DEFAULT_SITE_URL).host);
+  });
+
+  it('운영 주소 글자는 site.ts의 DEFAULT_SITE_URL 한 곳에만 (주석·테스트·/dev 카탈로그 제외, 도메인 전환 §12-Q101)', () => {
+    const host = new URL(DEFAULT_SITE_URL).host;
+    const found: string[] = [];
+    const visit = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, e.name);
+        if (e.isDirectory()) {
+          if (e.name !== '__tests__' && path !== join('src', 'app', 'dev'))
+            visit(path);
+        } else if (/\.(?:ts|tsx|mjs|js|json)$/.test(e.name)) {
+          readFileSync(path, 'utf8')
+            .split('\n')
+            .forEach((line, i) => {
+              if (!line.includes(host) || /^\s*(?:\/\/|\/?\*)/.test(line))
+                return;
+              found.push(`${relative('src', path)}:${i + 1}: ${line}`);
+            });
+        }
+      }
+    };
+    visit('src');
+    expect(found).toHaveLength(1);
+    expect(found[0].replace(/:\d+:/, ':')).toBe(
+      `lib/seo/site.ts: export const DEFAULT_SITE_URL = '${DEFAULT_SITE_URL}';`,
+    );
   });
 
   it('절대 주소: 홈은 출처만, 나머지는 경로를 붙인다', () => {
@@ -240,7 +269,10 @@ describe('robots.txt · sitemap.xml', () => {
       '/profile',
       '/board',
       '/settings',
+      '/gallery',
+      '/shop',
       '/onboarding',
+      '/admin',
       '/dev/',
       '/api/',
       '/auth/',
@@ -398,11 +430,25 @@ describe('다국어 대비 구조 (P14-09)', () => {
       hreflang: 'ko',
       htmlLang: 'ko',
       ogLocale: 'ko_KR',
+      inLanguage: 'ko-KR',
       prefix: '',
     });
     expect(languageAlternates('./')).toEqual({ ko: './', 'x-default': './' });
     expect(languageAlternates('/terms', 'https://a.example')).toEqual({
       ko: 'https://a.example/terms',
+      'x-default': 'https://a.example/terms',
+    });
+  });
+
+  it("언어가 둘이 되면 './'(접두어 없는 자기 주소)로는 hreflang을 만들 수 없어 던진다, base가 있으면 접두어를 붙인다", () => {
+    const two = {
+      ko: { hreflang: 'ko', prefix: '' },
+      en: { hreflang: 'en', prefix: '/en' },
+    };
+    expect(() => languageAlternates('./', undefined, two)).toThrow(/base/);
+    expect(languageAlternates('/terms', 'https://a.example', two)).toEqual({
+      ko: 'https://a.example/terms',
+      en: 'https://a.example/en/terms',
       'x-default': 'https://a.example/terms',
     });
   });

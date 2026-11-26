@@ -172,6 +172,8 @@ describe('middleware matcher (B26·P2-16·P4-10·P4-11)', () => {
       '/world',
       '/terms',
       '/notice',
+      '/curriculum/python-island',
+      '/parents',
       '/notice/rss.xml.other',
       '/api/quest',
       // 이름이 icon으로 시작해도 아이콘 라우트가 아니면 거친다
@@ -189,6 +191,11 @@ describe('middleware matcher (B26·P2-16·P4-10·P4-11)', () => {
   it('정적 파일과 빌드 때 만든 메타데이터 파일(공유 미리보기·robots·sitemap·매니페스트·아이콘)은 건너뛴다', async () => {
     for (const path of [
       '/opengraph-image',
+      // 공개 페이지별 공유 그림 (Next가 붙이는 해시 꼬리 포함)
+      '/curriculum/opengraph-image',
+      '/curriculum/python-island/opengraph-image',
+      '/curriculum/python-island/opengraph-image-1a2b3c',
+      '/parents/opengraph-image',
       '/robots.txt',
       '/sitemap.xml',
       // 공지 RSS: 공유 캐시 응답에 세션 쿠키가 붙지 않게 (P14-03)

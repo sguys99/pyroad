@@ -6,6 +6,7 @@ import {
   buildNoticeRss,
   escapeXml,
   noticeSummary,
+  publicLine,
   type RssNotice,
 } from '../rss';
 
@@ -63,6 +64,12 @@ describe('noticeSummary', () => {
     expect(out).not.toContain('@');
     expect(out).toMatch(/^문의 .*끝$/);
   });
+
+  it('publicLine: mailto: 머리까지 함께 지운다', () => {
+    expect(
+      publicLine(`문의 mailto:a.b+c@mail.example.com 또는 MAILTO:x@y.kr 끝`),
+    ).toBe('문의 또는 끝');
+  });
 });
 
 describe('buildNoticeRss', () => {
@@ -89,13 +96,18 @@ describe('buildNoticeRss', () => {
     ).toEqual([
       ['title', '<새> & "소식"'],
       ['link', url],
-      ['guid', url],
+      ['guid', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'],
       ['description', '안녕 ]]>'],
       ['pubDate', 'Tue, 24 Nov 2026 15:30:00 GMT'],
     ]);
     expect(doc.querySelector('channel > link')?.textContent).toBe(
       'https://pyroad.example/notice',
     );
+    // 주소가 아닌 공지 id: 도메인을 바꿔도 수집기가 같은 글로 본다
+    expect(item.querySelector('guid')?.getAttribute('isPermaLink')).toBe(
+      'false',
+    );
+    expect(doc.querySelector('channel > language')?.textContent).toBe('ko');
   });
 
   it('공지가 없어도 올바른 피드', () => {

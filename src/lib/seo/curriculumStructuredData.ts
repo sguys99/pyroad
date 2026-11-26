@@ -11,7 +11,7 @@ import {
   curriculumPath,
   type CurriculumWorld,
 } from '@/lib/curriculum/curriculum';
-import { SITE_NAME, absoluteUrl } from './site';
+import { DEFAULT_LOCALE, LOCALES, SITE_NAME, absoluteUrl } from './site';
 import { organization, type JsonLd } from './structuredData';
 
 export interface Crumb {
@@ -52,7 +52,7 @@ function course(world: CurriculumWorld, siteUrl: string): JsonLd {
     name: worldCopy(world.slug).heading,
     description: worldCopy(world.slug).description,
     provider: organization(siteUrl),
-    inLanguage: 'ko-KR',
+    inLanguage: LOCALES[DEFAULT_LOCALE].inLanguage,
     educationalLevel: GRADE_LEVEL,
     syllabusSections: world.stages.map((s) => ({
       '@type': 'Syllabus',

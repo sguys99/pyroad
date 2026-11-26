@@ -102,3 +102,23 @@ test('없는 월드는 404', async ({ page }) => {
   const res = await page.goto('/curriculum/no-such-world');
   expect(res?.status()).toBe(404);
 });
+
+test('공유 미리보기 그림은 페이지마다 자기 것 (og·twitter 같은 그림, PNG로 받아짐)', async ({
+  request,
+}) => {
+  const seen = new Set<string>();
+  for (const path of [...PATHS, '/parents']) {
+    const html = await (await request.get(path)).text();
+    const og = /property="og:image" content="([^"]+)"/.exec(html)?.[1];
+    const tw = /name="twitter:image" content="([^"]+)"/.exec(html)?.[1];
+    expect(og, path).toBeTruthy();
+    expect(tw, path).toBe(og);
+    const url = new URL(og!);
+    expect(url.pathname, path).toMatch(new RegExp(`^${path}/opengraph-image`));
+    seen.add(url.pathname);
+    const img = await request.get(url.pathname + url.search);
+    expect(img.status(), path).toBe(200);
+    expect(img.headers()['content-type']).toBe('image/png');
+  }
+  expect(seen.size).toBe(PATHS.length + 1);
+});

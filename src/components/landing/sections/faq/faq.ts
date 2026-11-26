@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, LOCALES } from '@/lib/seo/site';
 import type { JsonLd } from '@/lib/seo/structuredData';
 
 /**
@@ -74,7 +75,7 @@ export function buildFaqStructuredData(items: readonly FaqItem[]): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    inLanguage: 'ko-KR',
+    inLanguage: LOCALES[DEFAULT_LOCALE].inLanguage,
     mainEntity: items.map((item) => ({
       '@type': 'Question',
       name: item.q,

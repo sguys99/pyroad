@@ -22,7 +22,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const world = await findWorld(props);
   if (!world) return {};
   const { title, description } = worldCopy(world.slug);
-  return publicPageMetadata({ title, description });
+  return publicPageMetadata({ title, description, ownImage: true });
 }
 
 /** 그림책 한 권의 커리큘럼 (P14-05). 정적 페이지 */

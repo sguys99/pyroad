@@ -5,6 +5,7 @@
  * - 할인·마감을 내세우지 않는다. 한 달 값은 나눈 값일 뿐이다
  * - 환불(청약철회)은 C막에서 약관과 함께 정한다: 지금 규칙을 지어내지 않는다 (P14-24)
  */
+import 'server-only';
 import { isFreeStage } from '@/lib/access/flags';
 import {
   LEGACY_GRACE_DAYS,

@@ -10,7 +10,14 @@
  * - 운영자는 개인 개발자(§12-Q37)지만 **실명·이메일은 넣지 않는다**: 공개 정보 원칙(§2.6)과 검색 노출 범위를 줄이려고.
  *   운영자 정보는 약관·처리방침 화면에만 있다
  */
-import { OG_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from './site';
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  OG_IMAGE_ALT,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  absoluteUrl,
+} from './site';
 
 export type JsonLd = Record<string, unknown>;
 
@@ -42,7 +49,7 @@ export function buildStructuredData(siteUrl: string): JsonLd {
         name: SITE_NAME,
         alternateName: ['파이로드', '파이뱀'],
         description: SITE_DESCRIPTION,
-        inLanguage: 'ko-KR',
+        inLanguage: LOCALES[DEFAULT_LOCALE].inLanguage,
         publisher: { '@id': organizationId },
       },
       organization(siteUrl),
@@ -52,7 +59,7 @@ export function buildStructuredData(siteUrl: string): JsonLd {
         url: home,
         name: SITE_NAME,
         description: SITE_DESCRIPTION,
-        inLanguage: 'ko-KR',
+        inLanguage: LOCALES[DEFAULT_LOCALE].inLanguage,
         isPartOf: { '@id': websiteId },
         applicationCategory: 'EducationalApplication',
         operatingSystem: '웹 브라우저',

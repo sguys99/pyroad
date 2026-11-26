@@ -67,6 +67,13 @@ test('링크 만들기 → 비로그인 열람·요일별 → 다시 만들기 �
     expect(html).toContain('noindex');
     expect(html).not.toContain(e2eUser.id);
     expect(html).not.toContain(e2eUser.email);
+    // 메타 태그(canonical·og:url·hreflang·RSS)에 토큰 주소가 없다 (guardian/layout.tsx가 루트 값을 끊음)
+    const token = link1.split('/').pop()!;
+    expect(
+      (html.match(/<(?:meta|link)\b[^>]*>/g) ?? []).filter((t) =>
+        t.includes(token),
+      ),
+    ).toEqual([]);
 
     const visitor = await anon.newPage();
     const csp = await watchCspViolations(visitor);
