@@ -86,6 +86,23 @@ export async function resetUser(userId: string): Promise<void> {
   );
 }
 
+/**
+ * 이용권 1년 (P14-13, 00064): 1권 4단계부터는 이용권이 있어야 열림. 기존 스펙은 B막 전 규칙(진도만)으로 짠 것이라
+ * 만드는 테스트 사용자마다 한 줄 준다. 진행 리셋(reset_progress)은 이용권을 지우지 않음. 잠금 자체는 P14-22 스펙이 새 사용자로
+ */
+export async function grantFullAccess(userId: string): Promise<void> {
+  check(
+    'entitlements 추가',
+    await adminClient()
+      .from('entitlements')
+      .insert({
+        user_id: userId,
+        source: 'admin',
+        ends_at: new Date(Date.now() + 365 * 864e5).toISOString(),
+      }),
+  );
+}
+
 /** 퀴즈 공개 부분(quests.prompt_skeleton.quiz)과 서버 전용 정답(quest_answer_keys.quiz_answer)을 service_role 로 (P7-15) */
 export async function quizKey(questId: string): Promise<{
   kind: string;

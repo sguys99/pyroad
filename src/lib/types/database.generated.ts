@@ -9,6 +9,75 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      access_code_redemptions: {
+        Row: {
+          code_id: string;
+          redeemed_at: string;
+          user_id: string;
+        };
+        Insert: {
+          code_id: string;
+          redeemed_at?: string;
+          user_id: string;
+        };
+        Update: {
+          code_id?: string;
+          redeemed_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'access_code_redemptions_code_id_fkey';
+            columns: ['code_id'];
+            isOneToOne: false;
+            referencedRelation: 'access_codes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'access_code_redemptions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'users';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      access_codes: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          duration_days: number;
+          id: string;
+          label: string;
+          max_redemptions: number;
+          redeem_until: string;
+          redeemed_count: number;
+        };
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          duration_days?: number;
+          id?: string;
+          label: string;
+          max_redemptions: number;
+          redeem_until: string;
+          redeemed_count?: number;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          duration_days?: number;
+          id?: string;
+          label?: string;
+          max_redemptions?: number;
+          redeem_until?: string;
+          redeemed_count?: number;
+        };
+        Relationships: [];
+      };
       achievements: {
         Row: {
           category: string;
@@ -575,6 +644,51 @@ export type Database = {
           title?: string;
         };
         Relationships: [];
+      };
+      entitlements: {
+        Row: {
+          access_code_id: string | null;
+          created_at: string;
+          ends_at: string;
+          id: string;
+          source: string;
+          starts_at: string;
+          user_id: string;
+        };
+        Insert: {
+          access_code_id?: string | null;
+          created_at?: string;
+          ends_at: string;
+          id?: string;
+          source: string;
+          starts_at?: string;
+          user_id: string;
+        };
+        Update: {
+          access_code_id?: string | null;
+          created_at?: string;
+          ends_at?: string;
+          id?: string;
+          source?: string;
+          starts_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'entitlements_access_code_id_fkey';
+            columns: ['access_code_id'];
+            isOneToOne: false;
+            referencedRelation: 'access_codes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'entitlements_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       guardian_report_links: {
         Row: {
@@ -1816,6 +1930,7 @@ export type Database = {
         Args: { p_action: string; p_user_id: string };
         Returns: Json;
       };
+      has_full_access: { Args: { p_user_id: string }; Returns: boolean };
       has_three_day_streak: {
         Args: { p_completed_at: string[] };
         Returns: boolean;
@@ -1903,6 +2018,10 @@ export type Database = {
       record_seen_unlocks: {
         Args: { p_stage_ids: string[]; p_user_id: string };
         Returns: number;
+      };
+      redeem_access_code: {
+        Args: { p_code: string; p_user_id: string };
+        Returns: Json;
       };
       report_board_content: {
         Args: {

@@ -743,6 +743,66 @@ export const EXPECT = {
     activateIn: 'P9-12',
     note: 'is_stage_unlocked 00046: 이 스테이지·뒤 스테이지에 완료가 있으면 열림(보스가 새로 생겨도 갑자기 잠기지 않음), 진행 행만으로는 안 열림',
   },
+  // ── 이용권·참여코드 (P14-13, ① 00064) ──
+  'AP-1': {
+    expect: 'deny',
+    requires: 'public.entitlements',
+    activateIn: 'P14-13',
+    note: '비로그인은 참여코드·사용 기록·이용권 모두 못 읽음',
+  },
+  'AP-2': {
+    expect: 'deny',
+    requires: 'public.entitlements',
+    activateIn: 'P14-13',
+    note: '학생은 참여코드(남은 수·라벨)·사용 기록·남의 이용권을 못 읽음 — 코드 표는 service_role 전용',
+  },
+  'AP-3': {
+    expect: 'allow',
+    requires: 'public.entitlements',
+    activateIn: 'P14-13',
+    note: '본인 이용권만 SELECT (RLS entitlements_select_own, 설정 > 이용권·HUD 표시용)',
+  },
+  'AP-4': {
+    expect: 'deny',
+    requires: 'public.entitlements',
+    activateIn: 'P14-13',
+    note: '이용권·코드·사용 기록 쓰기는 service_role 만 (셀프 발급·연장, 코드 위조, 체험 기록 지우기 불가)',
+  },
+  'AP-4b': {
+    expect: 'deny',
+    requires: 'public.has_full_access()',
+    activateIn: 'P14-13',
+    note: 'has_full_access 는 is_stage_unlocked 처럼 service_role 전용 — 남의 이용권 여부를 알 수 없게',
+  },
+  'AP-4c': {
+    expect: 'deny',
+    requires: 'public.redeem_access_code()',
+    activateIn: 'P14-13',
+    note: '코드 입력은 /api/access-pass/redeem(service_role, 요청 한도)만 — 학생이 RPC 로 무차별 대입 불가',
+  },
+  'AP-4d': {
+    expect: 'deny',
+    requires: 'public.redeem_access_code()',
+    activateIn: 'P14-13',
+  },
+  'AP-5': {
+    expect: 'allow',
+    requires: 'public.redeem_access_code()',
+    activateIn: 'P14-13',
+    note: 'redeem_access_code 결과 invalid·expired·used_up·already_used·ok, 정규화, 14일, 유효한 이용권 끝부터 이어 붙임',
+  },
+  'AP-6': {
+    expect: 'allow',
+    requires: 'public.has_full_access()',
+    activateIn: 'P14-13',
+    note: 'is_stage_unlocked = 진도 AND (is_free OR has_full_access): 무료·이용권·만료 각각에서 complete_quest·use_golden_key·퀴즈 답·boss_answer·skill_check_start, 만료 뒤 판정한 퀴즈 복습만 허용(오늘의 퀴즈)',
+  },
+  'AP-7': {
+    expect: 'allow',
+    requires: 'public.redeem_access_code()',
+    activateIn: 'P14-13',
+    note: '코드 행 FOR UPDATE + users 잠금: 동시 입력에도 max_redemptions·1인 1회를 넘지 않음',
+  },
   // ── 실력 확인 퀴즈 (P10-03, ① 00052) ──
   'SKC-1': {
     expect: 'deny',

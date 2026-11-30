@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { test as setup, expect } from '@playwright/test';
 import { createServerClient } from '@supabase/ssr';
-import { adminClient, type E2eUser } from './support/admin';
+import { adminClient, grantFullAccess, type E2eUser } from './support/admin';
 import {
   AUTH_DIR,
   STORAGE_STATE,
@@ -48,6 +48,7 @@ setup('테스트 사용자 만들고 로그인', async ({ page, baseURL }) => {
       `[e2e] 테스트 사용자 온보딩 표시 실패: ${onboardError.message}`,
     );
   }
+  await grantFullAccess(user.id);
   mkdirSync(AUTH_DIR, { recursive: true });
   writeFileSync(USER_FILE, JSON.stringify(user, null, 2));
 

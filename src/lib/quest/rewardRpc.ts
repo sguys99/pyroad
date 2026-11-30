@@ -61,6 +61,11 @@ const RPC_ERRORS: Record<string, { status: number; error: string }> = {
   stage_not_found: { status: 404, error: '해당 스테이지를 찾을 수 없어요.' },
   user_not_found: { status: 404, error: '사용자 정보를 찾을 수 없어요.' },
   stage_locked: { status: 403, error: STAGE_LOCKED_MESSAGE },
+  // 00064 skill_check_start: 이용권 범위 월드의 실력 확인 퀴즈 (화면 안내는 P14-15)
+  pass_required: {
+    status: 403,
+    error: '여기부터는 이용권이 있으면 도전할 수 있어요.',
+  },
   not_passed: {
     status: 422,
     error: '아직 정답이 아니에요. 코드를 다시 돌려 볼까요?',
