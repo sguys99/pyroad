@@ -1031,6 +1031,7 @@ export type Database = {
           description: string;
           id: string;
           is_final: boolean;
+          is_free: boolean;
           order: number;
           theme_name: string;
           title: string;
@@ -1041,6 +1042,7 @@ export type Database = {
           description?: string;
           id?: string;
           is_final?: boolean;
+          is_free?: boolean;
           order: number;
           theme_name: string;
           title: string;
@@ -1051,6 +1053,7 @@ export type Database = {
           description?: string;
           id?: string;
           is_final?: boolean;
+          is_free?: boolean;
           order?: number;
           theme_name?: string;
           title?: string;

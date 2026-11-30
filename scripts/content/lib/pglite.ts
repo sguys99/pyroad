@@ -67,7 +67,7 @@ SELECT json_build_object(
   'worlds', (SELECT coalesce(json_agg(row_to_json(w) ORDER BY w."order"), '[]'::json) FROM (
     SELECT slug, "order", title, theme, description, unlock_rule FROM public.worlds) w),
   'stages', (SELECT coalesce(json_agg(to_jsonb(s) - 'world_order' ORDER BY s.world_order, s."order"), '[]'::json) FROM (
-    SELECT s.id, w.slug AS world, w."order" AS world_order, s."order", s.title, s.theme_name, s.description, s.is_final
+    SELECT s.id, w.slug AS world, w."order" AS world_order, s."order", s.title, s.theme_name, s.description, s.is_final, s.is_free
       FROM public.stages s JOIN public.worlds w ON w.id = s.world_id) s),
   'quests', (SELECT coalesce(json_agg(to_jsonb(q) - 'world_order' ORDER BY q.world_order, q.stage_order, q."order"), '[]'::json) FROM (
     SELECT q.id, q.stage_id, w."order" AS world_order, s."order" AS stage_order, q."order", q.title, q.concept,

@@ -6,3 +6,4 @@ title: 조건의 갈림길
 theme_name: condition_crossroad
 description: if/elif/else, 비교연산자, 논리연산자를 배워봐요!
 is_final: false
+free: true

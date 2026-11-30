@@ -48,7 +48,8 @@ export type World = Omit<Tables<'worlds'>, 'unlock_rule'> & {
   unlock_rule: WorldUnlockRule;
 };
 
-export type Stage = Tables<'stages'>;
+// is_free(00063, P14-12)는 지금 화면이 DB 에서 읽지 않음(공개 화면은 curriculum.generated.ts 의 free). 읽는 곳이 생기면 뺀 것을 푼다
+export type Stage = Omit<Tables<'stages'>, 'is_free'>;
 
 // expected_output 컬럼은 00005 이후 항상 '' (v0.4 운영 적용 뒤 다음 배포에서 삭제, docs/release/v0.4-runbook.md "적용 뒤 정리"). 정답은 quest_answer_keys에서
 // `src/lib/quest/answerKeys.ts`로만 읽으므로 앱 타입에서는 뺍니다 (P1-02).

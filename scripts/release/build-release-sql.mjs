@@ -259,6 +259,24 @@ export const RELEASES = [
       },
     ],
   },
+  {
+    name: 'v1.4-phase14',
+    dir: 'v1.4-phase14',
+    bundles: [
+      {
+        file: '1_먼저실행.sql',
+        stage: 1,
+        head: [
+          '-- pyRoad v1.4 (Phase 14 B막 이용권 병합) 운영 적용: ① 추가형 마이그레이션 (00063 무료 범위 stages.is_free) + 콘텐츠 seed (무료 스테이지 표시)',
+          '-- feat/access-pass 병합(앱 배포) 전에 실행. 실패하면 전체가 되돌려집니다. docs/release/v1.4-runbook.md',
+        ],
+        // B132: ALTER TABLE stages 가 잠금을 기다리는 동안 학생 요청이 막히지 않게 10초 안에 못 얻으면 전체를 되돌림
+        setup: ["SET LOCAL lock_timeout = '10s';"],
+        // seed 는 00063 뒤 (stages.is_free 열이 생긴 뒤에 값을 넣음)
+        parts: ['00063', 'seed'],
+      },
+    ],
+  },
 ];
 /** 운영에 묶음 없이 이미 적용된 마이그레이션 */
 export const ALREADY_APPLIED = ['00001', '00002'];

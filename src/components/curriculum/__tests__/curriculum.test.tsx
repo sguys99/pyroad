@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { PASS_ENABLED, isFreeStage } from '@/lib/access/flags';
+import { PASS_ENABLED } from '@/lib/access/flags';
 import { findLeaks, secretNeedles } from '@/lib/content/leakScan';
 import { loadContent, type ContentTree } from '@/lib/content/load';
 import { SHOT_FILES, WORLD_COPY, worldCopy } from '@/lib/curriculum/copy';
@@ -228,9 +228,7 @@ describe('이용권 플래그 (B막)', () => {
 
   it('무료 범위는 1권 1~3단계 (§12-Q96)', () => {
     const free = CURRICULUM.flatMap((w) =>
-      w.stages
-        .filter((s) => isFreeStage(w.slug, s.order))
-        .map((s) => `${w.order}-${s.order}`),
+      w.stages.filter((s) => s.free).map((s) => `${w.order}-${s.order}`),
     );
     expect(free).toEqual(['1-1', '1-2', '1-3']);
   });

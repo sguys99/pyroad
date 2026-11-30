@@ -40,6 +40,7 @@ export function stageFromRow(row: Row): Stage {
     theme_name: row.theme_name,
     description: row.description,
     is_final: row.is_final,
+    ...(row.is_free === true && { free: true }),
   });
   if (!parsed.ok)
     throw new Error(`stage ${row.id}: ${parsed.errors.join('; ')}`);

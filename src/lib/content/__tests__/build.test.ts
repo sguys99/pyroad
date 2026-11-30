@@ -18,6 +18,7 @@ import {
   parseQuest,
   type Quest,
   type QuizAnswer,
+  type Stage,
 } from '../schema';
 import { questToYaml } from '../yaml';
 import {
@@ -52,7 +53,7 @@ const parsed = (raw: unknown): Quest => {
   return result.value;
 };
 
-function tree(...stages: [typeof STAGE_1, Quest[]][]): ContentTree {
+function tree(...stages: [Stage, Quest[]][]): ContentTree {
   return {
     hash: 'test',
     files: [],
@@ -242,6 +243,18 @@ describe('buildRows: 공개/정답 분리', () => {
       ['code', null, false],
       ['project', null, false],
     ]);
+  });
+
+  it('무료 범위: free 는 is_free 로, 맨 앞에 이어지지 않으면 빌드 실패 (P14-12)', () => {
+    const one = [parsed(codeQuest())];
+    const seven = [parsed(projectQuest())];
+    const free = buildRows(
+      tree([{ ...STAGE_1, free: true }, one], [STAGE_7, seven]),
+    );
+    expect(free.rows.stages.map((s) => s.is_free)).toEqual([true, false]);
+    expect(() =>
+      buildRows(tree([STAGE_1, one], [{ ...STAGE_7, free: true }, seven])),
+    ).toThrow(/맨 앞 스테이지부터/);
   });
 
   it('공개 행에 정답이 섞이면 예외 (00005 CHECK 와 같은 검사)', () => {

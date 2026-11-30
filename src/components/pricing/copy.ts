@@ -1,12 +1,11 @@
 /**
  * 이용 안내 `/pricing` 문구 (P14-07). 보호자께 하는 말이라 존댓말. 이용권을 켠 뒤(B막, `PASS_ENABLED`)에만 화면에 나온다(§12-Q102).
  * 근거는 계획서 "B막 설계"와 §12-Q91·Q94~Q97. **B막에서 켜기 전에 실제 동작·약관(P14-13~21)과 다시 대조한다.**
- * - 값·날수는 `products.ts`, 무료 범위는 `FREE_RANGE`, 개수는 콘텐츠 생성물에서 온다 (글자로 적지 않음)
+ * - 값·날수는 `products.ts`, 무료 범위는 stage.yaml `free`(생성물), 개수는 콘텐츠 생성물에서 온다 (글자로 적지 않음)
  * - 할인·마감을 내세우지 않는다. 한 달 값은 나눈 값일 뿐이다
  * - 환불(청약철회)은 C막에서 약관과 함께 정한다: 지금 규칙을 지어내지 않는다 (P14-24)
  */
 import 'server-only';
-import { isFreeStage } from '@/lib/access/flags';
 import {
   LEGACY_GRACE_DAYS,
   PASS_PRODUCTS,
@@ -28,9 +27,7 @@ interface RangeBook {
 /** 무료(또는 이용권) 스테이지만 남긴 권 */
 function range(free: boolean): RangeBook[] {
   return CURRICULUM.map((world) => {
-    const stages = world.stages.filter(
-      (s) => isFreeStage(world.slug, s.order) === free,
-    );
+    const stages = world.stages.filter((s) => s.free === free);
     return { world, stages, quests: countQuests([{ ...world, stages }]) };
   }).filter((b) => b.stages.length > 0);
 }
