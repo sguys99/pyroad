@@ -29,8 +29,8 @@
     "fonts": {
       "jua": {
         "file": "jua/Jua-landing.woff2",
-        "bytes": 34416,
-        "sha256": "36b268b5233cc8013bd269a665b2582b6255ecb7effc1c9dec0f5f4c54867ebe",
+        "bytes": 34392,
+        "sha256": "ec99a20b99321c446832acb723e254a06c2b227ee40817ce2fcb0b19608e29c0",
         "covers": "display",
         "weight": "100 900",
         "features": "*",
@@ -38,8 +38,8 @@
       },
       "sans": {
         "file": "pyroad-sans/pyRoadSans-landing.woff2",
-        "bytes": 73812,
-        "sha256": "88605357e31ddd86d7be018469ddd9ce56457b028f7256b5810d99017f5eafd9",
+        "bytes": 73936,
+        "sha256": "f9b2a37a8baabbd4764d0a6f0f91e150f61a2d961198c53c574ce5c6ee02bd36",
         "covers": "all",
         "weight": "400 700",
         "features": "default,tnum",
