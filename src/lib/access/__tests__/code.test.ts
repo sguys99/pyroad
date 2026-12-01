@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatAccessCodeInput,
   formatAccessCode,
   normalizeAccessCode,
   redeemBodySchema,
@@ -46,5 +47,22 @@ describe('참여코드 형식 (P14-14)', () => {
       redeemBodySchema.safeParse({ code: `ABCDEFGH${' '.repeat(40)}` }).success,
     ).toBe(false);
     expect(redeemBodySchema.safeParse(null).success).toBe(false);
+  });
+});
+
+describe('입력 중 자동 하이픈 (P14-15)', () => {
+  it.each([
+    ['', ''],
+    ['abcd', 'ABCD'],
+    ['abcde', 'ABCD-E'],
+    ['ab cd-ef gh', 'ABCD-EFGH'],
+    ['ABCD-EFGH-XYZ', 'ABCD-EFGH'],
+    ['가a!b', 'AB'],
+  ])('%j → %j', (raw, shown) => {
+    expect(formatAccessCodeInput(raw)).toBe(shown);
+  });
+
+  it('4글자에서 지우면 하이픈이 다시 생기지 않음', () => {
+    expect(formatAccessCodeInput('ABCD-'.slice(0, -1))).toBe('ABCD');
   });
 });

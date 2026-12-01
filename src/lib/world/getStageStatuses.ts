@@ -38,12 +38,23 @@ export const MAX_STARS_PER_QUEST = 3;
  * 황금키로 넘긴 퀘스트도 status 'completed' 라 완료로 셉니다 (별은 best_stars 그대로).
  * 퀴즈(quest_type 'quiz')는 보너스라 완료 수·총 수·클리어·firstIncompleteQuestId 에서 뺍니다 (00026, §12-Q60).
  * 별(stars·maxStars)은 모으는 수집 기록이라 퀴즈도 넣습니다 (퀴즈 별이 실제로 쌓이는 첫 유형).
+ *
+ * 이용권 (00064, P14-15): SQL 은 위 진도 조건 AND (`stages.is_free` OR `has_full_access`) 한 boolean 이다. 화면은 잠긴 이유를 나눈다:
+ * 진도 조건부터 못 넘으면 `locked`(진도 잠김이 먼저 — 이용권이 생겨도 그 스테이지는 아직 못 가므로 "앞 단계를 깨면 열려요"가 맞는 안내),
+ * 진도는 넘었는데 무료가 아니고 이용권이 없으면 `pass_required`. 둘 다 SQL 에서는 false 라 "열림 = locked·pass_required 가 아님"이
+ * is_stage_unlocked 와 같다(표 기반 테스트 `stageUnlockCases.ts`를 TS 단위 테스트와 PGlite SQL 테스트가 함께 씀).
+ * 진도 사슬(다음 스테이지가 열리는지)은 이용권과 상관없이 퀘스트 완료로만 이어진다 — 만료 뒤에도 진도는 그대로(계획서 B막).
  */
 export function getStageStatuses(
   stages: StageWithQuests[],
   userProgress: ProgressMinimal[],
   /** 실력 확인 퀴즈에 합격한 월드 id (skill_check_attempts.passed, 00052). 그 월드의 첫 스테이지가 열림 */
   skillPassWorldIds: ReadonlySet<string> = new Set(),
+  /**
+   * 지금 유효한 이용권이 있는지 (`getPassStatus`가 free 가 아님). 모르면(읽기 실패) true — 표시는 열고 판단은 서버가
+   * (`checkStageUnlocked`와 같은 fail-open, 퀘스트 페이지·보상 RPC 가 SQL 로 다시 막음)
+   */
+  hasFullAccess = true,
 ): StageWithStatus[] {
   const sorted = sortStages(stages);
   const completedQuestIds = new Set(
@@ -78,10 +89,10 @@ export function getStageStatuses(
       sorted[index - 1]?.world_id !== stage.world_id;
 
     let status: StageStatus;
-    if (index === 0 || passedIn) {
-      status = allCompleted ? 'completed' : 'in_progress';
-    } else if (!prevStageCompleted && index > reached) {
+    if (index > 0 && !passedIn && !prevStageCompleted && index > reached) {
       status = 'locked';
+    } else if (!stage.is_free && !hasFullAccess) {
+      status = 'pass_required';
     } else {
       status = allCompleted ? 'completed' : 'in_progress';
     }
@@ -107,6 +118,14 @@ export function getStageStatuses(
   });
 }
 
+/** 들어갈 수 있는 스테이지 (SQL is_stage_unlocked 가 true). 진도 잠김·이용권 잠김이 아님 */
+export const isStageOpen = (s: { status: StageStatus | string }) =>
+  s.status !== 'locked' && s.status !== 'pass_required';
+
+/** 코드 퀘스트(보스 포함)를 다 끝낸 스테이지. 이용권이 끝나 다시 잠긴 스테이지도 진도로는 통과 */
+export const isStageCleared = (s: StageWithStatus) =>
+  s.totalQuestCount > 0 && s.completedQuestCount === s.totalQuestCount;
+
 /** coming_soon: 스테이지 없음(준비 중) · locked: 첫 스테이지 잠김 · open: 진행 중 · cleared: 모든 스테이지 완료 */
 export type WorldStatus = 'coming_soon' | 'locked' | 'open' | 'cleared';
 
@@ -124,6 +143,8 @@ export interface WorldWithStatus {
   currentStage: StageWithStatus | null;
   /** 이어하기 대상: 현재 스테이지의 첫 미완료 퀘스트 (P5-10) */
   continueQuestId: string | null;
+  /** 모든 스테이지가 이용권 범위이고 지금 이용권이 없음 (P14-15, 책 표지 "이용권" 표시 — 2·3권) */
+  needsPass: boolean;
   /** 잠긴 월드의 실력 확인 퀴즈 진입점 (P10-03, `attachSkillChecks`). 없으면 퀴즈 없음·이미 열림 */
   skillCheck?: { triedToday: boolean } | null;
   /** 해제 조건 안내용. previousWorld 는 order 바로 앞 월드 */
@@ -141,7 +162,7 @@ export interface WorldsProgress {
    * 스테이지 있는 월드가 없으면 null
    */
   current: WorldWithStatus | null;
-  /** 지금 열린(잠기지 않은) 스테이지 id. 새로 해제됨 판단(P5-05)은 저장해 둔 목록과 비교 */
+  /** 지금 열린(진도 잠김·이용권 잠김이 아닌) 스테이지 id. 새로 해제됨 판단(P5-05)은 저장해 둔 목록과 비교 */
   unlockedStageIds: string[];
 }
 
@@ -154,8 +175,14 @@ export function getWorldStatuses(
   stages: StageWithQuests[],
   userProgress: ProgressMinimal[],
   skillPassWorldIds?: ReadonlySet<string>,
+  hasFullAccess = true,
 ): WorldsProgress {
-  const all = getStageStatuses(stages, userProgress, skillPassWorldIds);
+  const all = getStageStatuses(
+    stages,
+    userProgress,
+    skillPassWorldIds,
+    hasFullAccess,
+  );
   const ordered = [...worlds].sort((a, b) => a.order - b.order);
 
   const result: WorldWithStatus[] = [];
@@ -164,9 +191,9 @@ export function getWorldStatuses(
       (s) => ((s as OrderedStage).world?.order ?? 0) === world.order,
     );
     const prev = result.at(-1) ?? null;
-    const completedStageCount = own.filter(
-      (s) => s.status === 'completed',
-    ).length;
+    // 퀘스트를 다 끝낸 스테이지 (이용권이 끝나 pass_required 가 된 스테이지도 진도는 그대로 셈, 계획서 B막 "만료되면")
+    const completedStageCount = own.filter(isStageCleared).length;
+    // 첫 스테이지가 pass_required 면 진도로는 닿은 월드라 펼칠 수 있음(지도에서 이용권 노드를 보고 잠금 시트로)
     const status: WorldStatus =
       own.length === 0
         ? 'coming_soon'
@@ -193,6 +220,8 @@ export function getWorldStatuses(
       maxStars: sum('maxStars'),
       currentStage,
       continueQuestId: currentStage?.firstIncompleteQuestId ?? null,
+      needsPass:
+        !hasFullAccess && own.length > 0 && own.every((s) => !s.is_free),
       unlock: {
         rule: world.unlock_rule,
         previousWorld: prev
@@ -213,6 +242,6 @@ export function getWorldStatuses(
       reachable.findLast((w) => w.status === 'open') ??
       reachable.at(-1) ??
       null,
-    unlockedStageIds: all.filter((s) => s.status !== 'locked').map((s) => s.id),
+    unlockedStageIds: all.filter(isStageOpen).map((s) => s.id),
   };
 }

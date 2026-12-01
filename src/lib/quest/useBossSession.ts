@@ -254,6 +254,7 @@ export function useBossSession({
       const events = buildCelebrationEvents(reward, {
         kind: 'boss',
         questTitle: quest.title,
+        freeFinale: quest.stage.freeFinale === true,
       });
       // 스테이지 클리어 카드가 축하 소리를 냄 → 없으면(복습·연습) 여기서 한 번
       if (!events.some((e) => e.type === 'stage_clear')) play('celebrate');
@@ -261,7 +262,14 @@ export function useBossSession({
         later(CELEBRATION_DELAY_MS.boss, () => celebrationStore.push(events));
       router.refresh();
     },
-    [quest.title, play, later, celebrationStore, router],
+    [
+      quest.title,
+      quest.stage.freeFinale,
+      play,
+      later,
+      celebrationStore,
+      router,
+    ],
   );
 
   const submit = useCallback(

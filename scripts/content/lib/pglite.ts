@@ -95,6 +95,8 @@ export interface ReplayOptions {
    * Windows 에서 SQL Editor 에 붙여넣으면 이렇게 바뀌므로, 결과가 LF 로 실행한 것과 같아야 함
    */
   crlf?: boolean;
+  /** 스냅샷을 읽은 뒤 DB 를 닫기 전에 부름 (SQL 함수를 직접 검사하는 테스트, 예: is_stage_unlocked 표 P14-15) */
+  inspect?: (db: PGlite) => Promise<void>;
 }
 
 /** 줄바꿈을 모두 CRLF 로 (이미 CRLF 인 줄은 그대로) */
@@ -137,6 +139,7 @@ export async function replay(options: ReplayOptions): Promise<ReplayResult> {
       );
     const engine = (await db.query<{ v: string }>('SELECT version() AS v'))
       .rows[0].v;
+    await options.inspect?.(db);
     return {
       snapshot,
       migrations: files.map((f) => f.slice(MIGRATIONS_DIR.length + 1)),

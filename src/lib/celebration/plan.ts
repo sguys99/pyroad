@@ -52,7 +52,8 @@ export type CelebrationStep =
       coins: number;
     }
   | { kind: 'chest'; id: string; event: EventOf<'chest'> }
-  | { kind: 'purchase'; id: string; event: EventOf<'purchase'> };
+  | { kind: 'purchase'; id: string; event: EventOf<'purchase'> }
+  | { kind: 'free_complete'; id: string; lastOrder: number };
 
 export type CelebrationStepKind = CelebrationStep['kind'];
 
@@ -67,6 +68,8 @@ export const EVENT_PRIORITY: Record<CelebrationEventType, number> = {
   coin: 4,
   chest: 5,
   purchase: 5,
+  // 순서는 planCelebrations 가 맨 뒤로 따로 보냄
+  free_complete: 1,
 };
 
 export type ConfettiPresetName = 'grand' | 'level' | 'badge' | 'none';
@@ -85,6 +88,8 @@ export const STEP_SPECS: Record<CelebrationStepKind, StepSpec> = {
   rewards: { sfx: 'coin', confetti: 'none' },
   chest: { sfx: 'chest', confetti: 'badge' },
   purchase: { sfx: 'chest', confetti: 'badge' },
+  // 무료 범위 완주 (§12-Q104 ②): 여러 스테이지를 끝낸 큰 순간이라 스테이지 클리어와 같은 세기
+  free_complete: { sfx: 'celebrate', confetti: 'grand' },
 };
 
 /** 뱃지가 하나씩 등장하는 시각 (초, 카드 등장 기준). 효과음도 같은 간격으로 */
@@ -163,6 +168,9 @@ export function autoAdvanceMs(step: CelebrationStep): number | null {
       return getShopItem(step.event.itemId)?.kind === 'consumable'
         ? 5000
         : null;
+    case 'free_complete':
+      // 다음 길(이용권) 안내를 읽고 지도로 가거나 머무름을 고름
+      return null;
   }
 }
 
@@ -193,6 +201,8 @@ export function introMs(step: CelebrationStep): number {
       return 1800;
     case 'purchase':
       return 1300;
+    case 'free_complete':
+      return 1400;
   }
 }
 
@@ -234,6 +244,8 @@ export function stepSummary(step: CelebrationStep): string {
       const name = getShopItem(step.event.itemId)?.name ?? '새 물건';
       return `${withObjectParticle(name)} 샀어요! 남은 코인 ${step.event.coinsLeft}개.`;
     }
+    case 'free_complete':
+      return `무료 모험을 다 깼어요! 1단계부터 ${step.lastOrder}단계까지 모두 끝냈어요.`;
   }
 }
 
@@ -275,6 +287,7 @@ export function planCelebrations(
   let coins = 0;
   const chests: EventOf<'chest'>[] = [];
   const purchases: EventOf<'purchase'>[] = [];
+  let free: EventOf<'free_complete'> | null = null;
 
   for (const event of sorted) {
     switch (event.type) {
@@ -320,6 +333,9 @@ export function planCelebrations(
       case 'purchase':
         purchases.push(event);
         break;
+      case 'free_complete':
+        free ??= event;
+        break;
     }
   }
 
@@ -332,9 +348,18 @@ export function planCelebrations(
   if (stars || coins > 0) {
     steps.push({ kind: 'rewards', id: id('rewards'), stars, coins });
   }
+  // 무료 완주(§12-Q104 ②)는 그 스테이지를 끝낸 카드 바로 뒤, 시퀀스의 맨 끝: 스테이지 카드는 지도 대신 "다음"(`followUp`)
+  if (free)
+    steps.push({
+      kind: 'free_complete',
+      id: id('free_complete'),
+      lastOrder: free.lastOrder,
+    });
   // 스테이지를 끝낸 카드는 맨 뒤로 (규칙 1의 단서). id는 그대로라 겹치지 않는다
+  const last = (s: CelebrationStep) => s.kind === 'free_complete';
   return [
-    ...steps.filter((s) => !closesStage(s)),
+    ...steps.filter((s) => !closesStage(s) && !last(s)),
     ...steps.filter(closesStage),
+    ...steps.filter(last),
   ];
 }

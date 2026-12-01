@@ -48,8 +48,8 @@ export type World = Omit<Tables<'worlds'>, 'unlock_rule'> & {
   unlock_rule: WorldUnlockRule;
 };
 
-// is_free(00063, P14-12)는 지금 화면이 DB 에서 읽지 않음(공개 화면은 curriculum.generated.ts 의 free). 읽는 곳이 생기면 뺀 것을 푼다
-export type Stage = Omit<Tables<'stages'>, 'is_free'>;
+// is_free(00063, P14-12): 무료 스테이지. 월드맵 잠금 표시(getStageStatuses, P14-15)가 읽음
+export type Stage = Tables<'stages'>;
 
 // expected_output 컬럼은 00005 이후 항상 '' (v0.4 운영 적용 뒤 다음 배포에서 삭제, docs/release/v0.4-runbook.md "적용 뒤 정리"). 정답은 quest_answer_keys에서
 // `src/lib/quest/answerKeys.ts`로만 읽으므로 앱 타입에서는 뺍니다 (P1-02).
@@ -181,7 +181,12 @@ export type Notice = Tables<'notices'>;
 
 // 월드맵 도메인 타입
 
-export type StageStatus = 'locked' | 'in_progress' | 'completed';
+/** locked: 진도 잠김 · pass_required: 진도는 닿았지만 무료가 아니고 이용권이 없음 (P14-15, `getStageStatuses`) */
+export type StageStatus =
+  | 'locked'
+  | 'pass_required'
+  | 'in_progress'
+  | 'completed';
 
 export interface StageWithQuests extends Stage {
   quests: Quest[];
@@ -208,6 +213,8 @@ export type QuestWithStage = QuestClientSafe & {
     quests?: StageQuestDot[];
     /** 스테이지가 열려 있는지 (false = 잠긴 스테이지의 완료 퀘스트 복습, B38) */
     unlocked?: boolean;
+    /** 무료 범위의 마지막 스테이지이고 이용권이 없음 → 깨면 무료 완주 축하 (P14-15, §12-Q104 ②). 서버가 붙임 */
+    freeFinale?: boolean;
   };
 };
 

@@ -21,6 +21,7 @@ const stage = (world: number, order: number, questId: string) => ({
   theme_name: 't',
   description: '',
   is_final: false,
+  is_free: true,
   created_at: '2026-01-01',
   quests: [{ id: questId, order: 1, quest_type: 'code' }],
 });

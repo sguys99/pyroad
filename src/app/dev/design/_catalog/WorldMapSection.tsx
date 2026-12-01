@@ -17,6 +17,10 @@ import '@/components/world/map/worldMap.css';
 import type { WorldId } from '@/lib/design/tokens';
 import type { StageWithStatus } from '@/lib/types/database';
 import { WORLDS } from '@/lib/world/worlds';
+import { isStageOpen, type WorldWithStatus } from '@/lib/world/getStageStatuses';
+import { PassLockSheet } from '@/components/access/PassLockSheet';
+import { PassLockCard } from '@/components/access/PassLockScreen';
+import { LockedBook } from '@/components/world/book/LockedBook';
 import { WorldBook } from '@/components/world/book/WorldBook';
 import { WorldMapHead } from '@/components/world/book/WorldMapHead';
 import { SkillCheckOffer } from '@/components/world/book/SkillCheckOffer';
@@ -69,8 +73,9 @@ const BOOK = (
   title: string,
   status: BookSummary['status'],
   done: number,
+  needsPass = false,
 ): BookSummary => ({
-  slug: `sample-book-${order}-${status}`,
+  slug: `sample-book-${order}-${status}${needsPass ? '-pass' : ''}`,
   title,
   order,
   status,
@@ -78,6 +83,7 @@ const BOOK = (
   totalStages: 7,
   completedQuests: done * 6,
   totalQuests: 42,
+  needsPass,
 });
 const BOOKS: [
   book: BookSummary,
@@ -88,6 +94,12 @@ const BOOKS: [
   [BOOK(1, '파이썬 섬', 'open', 2), '', true],
   [BOOK(1, '파이썬 섬', 'cleared', 7), ''],
   [BOOK(2, '코드 바다', 'locked', 0), '파이썬 섬을 다 모험하면 열려요'],
+  // 이용권 범위 책 (P14-15): 표지 띠지 "이용권" — 진도 잠김 걸쇠와 함께 / 진도로는 닿았지만 이용권이 끝난 책(펼쳐 보기는 됨)
+  [
+    BOOK(2, '코드 바다', 'locked', 0, true),
+    '파이썬 섬을 다 모험하면 열려요',
+  ],
+  [BOOK(2, '코드 바다', 'open', 3, true), ''],
   // 막 열린 월드 (P5-05): 첫 스테이지 해제 연출을 아직 못 봄
   [BOOK(2, '코드 바다', 'open', 0), '', false, true],
   [BOOK(3, '메이커 시티', 'coming_soon', 0), '코드 바다를 다 모험하면 열려요'],
@@ -112,6 +124,7 @@ const SAMPLE: StageWithStatus[] = STAGES.map(([title, theme], i) => ({
   theme_name: theme,
   description: '',
   is_final: i === STAGES.length - 1,
+  is_free: true,
   created_at: '',
   status: i < 2 ? 'completed' : i === 2 ? 'in_progress' : 'locked',
   quests: [],
@@ -171,6 +184,8 @@ const MAKER_SAMPLE: StageWithStatus[] = MAKER_STAGES.map(
 // 노드 상태 5종 (P5-04): 잠김 · 열림(아직 0개) · 진행 중(링) · 통과(도장) · 보스(큰 랜드마크 + 왕관)
 const NODE_STATES: [label: string, stage: StageWithStatus][] = [
   ['잠김', { ...SAMPLE[3] }],
+  // 이용권 잠금 (P14-15): 진도는 닿았지만 무료가 아니고 이용권 없음 — 누르면 잠금 시트
+  ['이용권 잠금', { ...SAMPLE[3], status: 'pass_required', is_free: false }],
   [
     '열림',
     { ...SAMPLE[3], status: 'in_progress', completedQuestCount: 0, stars: 0 },
@@ -374,6 +389,44 @@ function SheetPreview({
   );
 }
 
+/** 이용권 잠금 견본 (P14-15): 노드 비교 · 시트 열기 · 잠긴 책 안내 · 잠금 안내 화면 카드 */
+function PassLockDemo() {
+  const [open, setOpen] = useState(false);
+  const sea = WORLDS.find((w) => w.slug === 'code-sea') ?? WORLDS[0];
+  const lockedSea = {
+    world: sea,
+    status: 'locked',
+    stages: SAMPLE.slice(0, 7),
+    completedStageCount: 0,
+    completedQuestCount: 0,
+    totalQuestCount: 42,
+    stars: 0,
+    maxStars: 126,
+    currentStage: null,
+    continueQuestId: null,
+    needsPass: true,
+    unlock: { rule: sea.unlock_rule, previousWorld: null, previousCleared: false },
+  } satisfies WorldWithStatus;
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-end gap-4">
+        {NODE_STATES.slice(0, 2).map(([label, stage]) => (
+          <figure key={label} className="grid justify-items-center gap-1">
+            <NodeTile stage={stage} />
+            <figcaption className="text-caption text-text-muted">{label}</figcaption>
+          </figure>
+        ))}
+        <Button onClick={() => setOpen(true)} data-testid="pass-lock-demo-open">
+          잠금 시트 열기
+        </Button>
+        <PassLockSheet open={open} onOpenChange={setOpen} where="4단계 반복의 동굴" />
+      </div>
+      <LockedBook entry={lockedSea} no={2} unlock="파이썬 섬을 다 모험하면 열려요" />
+      <PassLockCard where="4단계 반복의 동굴" backHref="/dev/design" heading="h3" />
+    </div>
+  );
+}
+
 /** 노드 하나 + 그 랜드마크 (지도 대신 작은 종이 한 장). 지도 1단위 = 1px */
 function NodeTile({ stage }: { stage: StageWithStatus }) {
   const boss = stage.is_final;
@@ -395,7 +448,7 @@ function NodeTile({ stage }: { stage: StageWithStatus }) {
             <g transform="translate(100 186)">
               <Landmark
                 theme={stage.theme_name}
-                pencil={stage.status === 'locked'}
+                pencil={!isStageOpen(stage)}
                 boss={boss}
               />
             </g>
@@ -695,6 +748,13 @@ export function WorldMapSection() {
           ))}
         </div>
       </Demo>
+      <Demo
+        label="이용권 잠금 (P14-15)"
+        note="진도는 닿았지만 무료가 아니고 이용권이 없는 스테이지·책. 노드는 흐린 이름표 + 먹색 알약 ‘🔒 이용권이 필요해요’(진도 잠김의 흐린 ‘잠김’과 면 무게·글자가 다름, 금색 아님), 누르면 잠금 시트. 시트: 파이뱀 + ‘여기부터는 이용권이 있으면 갈 수 있어요’ + 참여코드(입력하면서 XXXX-XXXX, 대소문자 무시, 결과 문구, 성공하면 짧은 컨페티 후 화면을 새로 받아 열림) + 보호자님께 보여 주기(/pricing QR — 서버가 빌드 때 만든 SVG, 카카오톡·보내기·주소 복사). 가격·결제 버튼 없음. 퀘스트 주소·실력 확인 퀴즈로 바로 오면 같은 내용의 잠금 안내 화면. 견본의 코드 넣기는 실제 API(로그인 없으면 실패 문구)"
+        data-testid="pass-lock-demo"
+      >
+        <PassLockDemo />
+      </Demo>
       {sea?.map && (
         <Demo
           label={`월드 ${sea.order} · ${sea.title} (P10-04, 바다 해도 · theme: ${sea.theme})`}
@@ -873,8 +933,8 @@ export function WorldMapSection() {
         </div>
       </Demo>
       <Demo
-        label="월드 책 표지 5종 · 지도 머리 (P5-01·P5-05)"
-        note="책장(/worlds)·지도 아래 다음 권 미리 보기가 같이 써요. 모험 중(책갈피 = 지금 읽는 책) · 새로 열렸어요(첫 스테이지 해제 연출을 아직 못 본 월드, P5-05) · 다 읽었어요 · 잠김(자물쇠, 채도 낮춘 정지 그림) · 준비 중(모래시계). 열린 책은 카드 전체가 지도 링크: full은 표지가 지도 자리로 펼쳐지는 View Transition, lite는 짧은 페이드, minimal·동작 줄이기·미지원 브라우저는 그냥 이동. 띠 없이 표지 그림이 카드 끝까지 닿아요(P13-05): 640px 미만·다음 권은 가로 카드(그림이 왼쪽 면을 위아래 끝까지), 640px부터 세로 표지(윗면·좌우 끝까지). 권 표기 ‘그림책 N권’은 제목 위 회색 줄 하나(표지 위 권 알약 없음), 상태는 칩 하나"
+        label="월드 책 표지 · 지도 머리 (P5-01·P5-05·P14-15)"
+        note="책장(/worlds)·지도 아래 다음 권 미리 보기가 같이 써요. 모험 중(책갈피 = 지금 읽는 책) · 새로 열렸어요(첫 스테이지 해제 연출을 아직 못 본 월드, P5-05) · 다 읽었어요 · 잠김(자물쇠, 채도 낮춘 정지 그림) · 이용권 범위 책(P14-15: 표지 왼쪽 아래 먹색 띠지 ‘🔒 이용권’, 금색 아님 — 진도 잠김 걸쇠와 따로 보여 둘 다면 둘 다, 실력 확인 퀴즈는 권하지 않음) · 준비 중(모래시계). 열린 책은 카드 전체가 지도 링크: full은 표지가 지도 자리로 펼쳐지는 View Transition, lite는 짧은 페이드, minimal·동작 줄이기·미지원 브라우저는 그냥 이동. 띠 없이 표지 그림이 카드 끝까지 닿아요(P13-05): 640px 미만·다음 권은 가로 카드(그림이 왼쪽 면을 위아래 끝까지), 640px부터 세로 표지(윗면·좌우 끝까지). 권 표기 ‘그림책 N권’은 제목 위 회색 줄 하나(표지 위 권 알약 없음), 상태는 칩 하나"
         data-testid="world-books"
       >
         <WorldMapHead

@@ -93,6 +93,9 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
         .map(([f]) => f)
         .sort();
     expect(having(/['"`]\/pricing\b/)).toEqual([
+      // 학생 잠금 시트의 "보호자님께 보여 주기"(P14-15, 계획서 B막): 주소 복사·공유와 QR 만 — 가격·상품 값은 읽지 않음(아래 readers)
+      'app/pricing/qr.svg/route.ts',
+      'components/access/PassLockPanel.tsx',
       'components/parents/ParentsGuide.tsx',
       'components/pricing/PricingGuide.tsx',
       'components/pricing/copy.ts', // 주석

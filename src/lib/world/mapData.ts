@@ -16,7 +16,11 @@ import {
 } from '@/lib/quest/dailyQuiz';
 import { kstToday } from '@/lib/time/kst';
 
-import { getWorldStatuses, type WorldsProgress } from './getStageStatuses';
+import {
+  getWorldStatuses,
+  isStageOpen,
+  type WorldsProgress,
+} from './getStageStatuses';
 import { planUnlocks, type UnlockPlan } from './unlockSeen';
 import {
   attachSkillChecks,
@@ -121,7 +125,7 @@ export function pickContinue(
   const stageOf = new Map(
     progress.worlds
       .flatMap((w) => w.stages)
-      .filter((s) => s.status !== 'locked')
+      .filter(isStageOpen)
       .flatMap((s) =>
         (questsByStage[s.id] ?? []).map((q) => [q.id, s] as const),
       ),
@@ -164,6 +168,8 @@ export interface WorldMapRaw {
   retro?: Array<{ user_id: string; stars: number; coins: number }> | null;
   /** 본인 실력 확인 퀴즈 도전 (P10-03, 00052). 못 읽었으면(00052 전 DB) 없음 = 합격 없음 */
   skillChecks?: SkillCheckAttemptRow[] | null;
+  /** 지금 유효한 이용권이 있는지 (P14-15, `getPassStatus`). 없으면(못 읽음) true — 표시는 열고 판단은 서버 */
+  hasFullAccess?: boolean;
 }
 
 export function toWorldMapData(
@@ -201,6 +207,7 @@ export function toWorldMapData(
     raw.stages,
     progress,
     skillPassWorldIds(checks),
+    raw.hasFullAccess ?? true,
   );
   attachSkillChecks(worldsProgress.worlds, checks, today);
   const opened = new Set(

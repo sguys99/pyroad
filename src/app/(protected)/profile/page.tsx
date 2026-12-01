@@ -92,7 +92,7 @@ export default async function ProfilePage() {
     supabase
       .from('stages')
       .select(
-        'id, world_id, order, title, theme_name, description, is_final, created_at, world:worlds(order), quests(id, order, quest_type)',
+        'id, world_id, order, title, theme_name, description, is_final, is_free, created_at, world:worlds(order), quests(id, order, quest_type)',
       ),
     supabase
       .from('user_progress')
@@ -138,7 +138,8 @@ export default async function ProfilePage() {
     (skillChecks.data ?? []) as SkillCheckAttemptRow[],
   );
   const stages = getStageStatuses(stagesRes.data ?? [], progress, passed);
-  // 별과 보물은 월드(그림책 한 권)로 묶어 지금 월드만 펼침 (B140). 스테이지 없는 "준비 중" 월드는 뺌
+  // 별과 보물은 월드(그림책 한 권)로 묶어 지금 월드만 펼침 (B140). 스테이지 없는 "준비 중" 월드는 뺌.
+  // 이용권(hasFullAccess)은 넘기지 않음: 모은 별·상자 기록은 이용권과 상관없이 그대로(보물상자 열기도 이용권 판단 없음, 00064)
   const worldsProgress = getWorldStatuses(
     serverWorlds(),
     stagesRes.data ?? [],

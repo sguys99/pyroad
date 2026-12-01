@@ -5,6 +5,7 @@ import {
   SkillCheckQuiz,
   type SkillCheckInitial,
 } from '@/components/world/skillCheck/SkillCheckQuiz';
+import { PassLockScreen } from '@/components/access/PassLockScreen';
 import { createClient } from '@/lib/supabase/server';
 import { kstToday } from '@/lib/time/kst';
 import { loadWorldMapData } from '@/lib/world/loadWorldMapData';
@@ -33,6 +34,16 @@ export default async function SkillCheckPage({ params }: Props) {
   const index = worlds.findIndex((w) => w.world.slug === slug);
   const entry = worlds[index];
   if (!entry?.world.skill_check) notFound();
+
+  // 이용권 범위 책(2권부터)은 도전도 이용권이 있어야 함 (00064 skill_check_start pass_required) → 잠금 안내 화면 (P14-15)
+  if (!isOpenable(entry) && entry.status !== 'coming_soon' && entry.needsPass)
+    return (
+      <PassLockScreen
+        where={`그림책 ${index + 1}권 ${entry.world.title}`}
+        backHref="/worlds"
+        backLabel="책장"
+      />
+    );
 
   let initial: SkillCheckInitial = { kind: 'ready' };
   if (isOpenable(entry)) initial = { kind: 'open' };

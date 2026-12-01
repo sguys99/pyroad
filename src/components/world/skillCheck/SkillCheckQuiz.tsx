@@ -18,6 +18,9 @@ import {
 } from 'lucide-react';
 
 import { MyPybaemStatic } from '@/components/profile/MyLook';
+import { PASS_LOCK_KEEP, PASS_LOCK_TITLE } from '@/components/access/copy';
+import { PassLockPanel } from '@/components/access/PassLockPanel';
+import { PassLockMedia } from '@/components/access/PassLockSheet';
 import { AchievementMedal } from '@/components/shared/AchievementMedal';
 import { useSfx } from '@/components/providers/soundContext';
 import { QUIZ_INPUTS } from '@/components/quest/quiz/quizInputs';
@@ -52,7 +55,9 @@ type Phase =
   | { kind: 'quiz'; questions: QuizPrompt[] }
   | { kind: 'result'; result: Omit<SkillCheckResult, 'first_stage_id'> }
   | { kind: 'open' }
-  | { kind: 'soon' };
+  | { kind: 'soon' }
+  /** 시작 API 가 이용권 없음(pass_required, 00064)이라고 답함 — 페이지를 연 뒤 이용권이 끝난 경우 (P14-15) */
+  | { kind: 'pass' };
 
 export interface SkillCheckQuizProps {
   slug: string;
@@ -99,7 +104,12 @@ export function SkillCheckQuiz({
       });
       const json = (await res.json().catch(() => null)) as {
         error?: string;
+        code?: string;
       } | null;
+      if (res.status === 403 && json?.code === 'pass_required') {
+        setPhase({ kind: 'pass' });
+        return null;
+      }
       if (!res.ok) {
         setError(json?.error ?? '앗, 잠깐 문제가 생겼어요. 다시 해 볼까요?');
         return null;
@@ -181,6 +191,20 @@ export function SkillCheckQuiz({
             href={mapHref}
             label={`${worldTitle} 지도로`}
           />
+        )}
+        {phase.kind === 'pass' && (
+          <section
+            className="dq-sum sk-intro"
+            aria-labelledby="sk-pass-t"
+            data-testid="skill-check-pass"
+          >
+            <PassLockMedia where={worldTitle} />
+            <h2 id="sk-pass-t" className="dq-sum-t font-display">
+              {PASS_LOCK_TITLE}
+            </h2>
+            <p className="dq-sum-note">{PASS_LOCK_KEEP}</p>
+            <PassLockPanel />
+          </section>
         )}
         {phase.kind === 'soon' && (
           <SkillCheckNote

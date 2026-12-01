@@ -269,6 +269,7 @@ export function useQuestSession({
   const kind = getQuestKind(quest.prompt_skeleton);
   const questId = quest.id;
   const questTitle = quest.title;
+  const freeFinale = quest.stage.freeFinale === true;
   const topic = quest.prompt_skeleton.topic;
   const introFallback = quest.prompt_skeleton.fallback_text;
   const questValidationType = quest.validation_type;
@@ -681,6 +682,7 @@ export function useQuestSession({
         const events = buildCelebrationEvents(completion, {
           kind,
           questTitle,
+          freeFinale,
         });
         if (events.length > 0) {
           later(
@@ -693,7 +695,7 @@ export function useQuestSession({
       }
       setIsCompleted(true);
     },
-    [kind, questTitle, later, router, celebrationStore],
+    [kind, questTitle, freeFinale, later, router, celebrationStore],
   );
 
   /** 서버 채점 (프로젝트는 단계 기준). 요청이 실패하면 통과하지 않은 것으로 */

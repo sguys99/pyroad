@@ -19,13 +19,23 @@ import { SkillCheckOffer } from './SkillCheckOffer';
 // 표지 그림 재질·책 모양
 import './worldBook.css';
 
-/** 표지: 월드 그림(랜딩 세계관과 같은 그림) + 잠김 걸쇠. `data-vt-book`은 책 ↔ 지도 전환의 짝 */
+/**
+ * 표지: 월드 그림(랜딩 세계관과 같은 그림) + 잠김 걸쇠. `data-vt-book`은 책 ↔ 지도 전환의 짝.
+ * 이용권 범위 책(P14-15)은 왼쪽 아래 짙은 띠지 "🔒 이용권" — 걸쇠(진도 잠김)와 따로 보여 둘 다 해당하면 둘 다
+ */
 export function WorldCover({ book }: { book: BookSummary }) {
   const locked = !isOpenable(book);
   return (
     <div className="wb-cover wb-art" data-vt-book>
       {/* 표지 그림은 월드 1·2·3만 있음: 다른 월드(테스트 월드 등)는 1권 그림 */}
       <WorldCoverArt world={worldTint(book.order) ?? 1} />
+      {book.needsPass && (
+        <span className="wb-pass" data-testid="book-pass">
+          <Lock className="size-3.5" strokeWidth={2.6} aria-hidden />
+          이용권
+          <span className="sr-only">이 필요해요</span>
+        </span>
+      )}
       {locked && (
         <span className="wb-clasp" aria-hidden>
           {book.status === 'coming_soon' ? (

@@ -40,6 +40,8 @@ export type CelebrationEvent =
   // 쓰지 않는 자리: 별(P8-05)·퀘스트·별 코인은 결과 쪽 보상 띠(QuestSuccess)가 별 팝·"새 별 +N"으로, 레벨 업 코인은 레벨 업 카드가 보임
   | { type: 'star'; stars: 1 | 2 | 3; gained: number }
   | { type: 'coin'; amount: number }
+  // 무료 범위 완주 (§12-Q104 ②, P14-15): 무료 마지막 스테이지를 처음 깬 순간 한 번, 이용권이 없을 때만. lastOrder = 그 스테이지 번호
+  | { type: 'free_complete'; lastOrder: number }
   // 스테이지 보물상자 (§3 F11, P8-06): 월드맵 StageChest "열기" → 서버가 준 코인. 내용 공개형.
   // 출석 7일째 상자(P8-08)도 같은 카드: note 로 부제를 바꾸고 방패를 담음
   | {
@@ -67,6 +69,8 @@ export type CelebrationEventType = CelebrationEvent['type'];
 export interface CelebrationContext {
   kind: QuestKind;
   questTitle: string;
+  /** 무료 범위 마지막 스테이지 + 이용권 없음 (퀘스트 페이지가 붙인 `quest.stage.freeFinale`, P14-15) */
+  freeFinale?: boolean;
 }
 
 /**
@@ -82,7 +86,7 @@ export interface CelebrationContext {
  */
 export function buildCelebrationEvents(
   completion: QuestCompleteResponse,
-  { kind, questTitle }: CelebrationContext,
+  { kind, questTitle, freeFinale = false }: CelebrationContext,
 ): CelebrationEvent[] {
   const events: CelebrationEvent[] = [];
   const stage = completion.stage_cleared;
@@ -111,6 +115,9 @@ export function buildCelebrationEvents(
     });
   }
   events.push(...achievementEvents(completion.new_achievements));
+  // 스테이지 클리어는 처음 깬 순간에만 와서(already_completed 면 null) 무료 완주 축하도 한 번뿐 (§12-Q104 ②)
+  if (freeFinale && stage && !completion.already_completed)
+    events.push({ type: 'free_complete', lastOrder: stage.order });
   return events;
 }
 

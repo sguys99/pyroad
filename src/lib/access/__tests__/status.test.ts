@@ -33,6 +33,15 @@ describe('passStatusFrom (P14-14)', () => {
     ).toBe('free');
   });
 
+  it('방금 시작한 이용권은 DB 시계가 몇 분 앞서도 유효로 봄 (P14-15, CLOCK_SKEW_MS)', () => {
+    expect(
+      passStatusFrom(
+        [row('access_code', '2026-12-01T01:00:03Z', '2026-12-15T01:00:03Z')],
+        NOW,
+      ).kind,
+    ).toBe('trial');
+  });
+
   it('참여코드 체험: trial, 마지막 날(KST)이 1', () => {
     // 2026-12-15 00:00 KST 에 끝남 → 12-14 가 마지막 날 → 12-01~12-14 = 14일
     const s = passStatusFrom(

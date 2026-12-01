@@ -87,10 +87,24 @@ export function kakaoFeed(
   };
 }
 
+/** `Kakao.Share.sendDefault` 글 템플릿 (그림 없음). 보호자에게 이용 안내 주소 보내기 (P14-15 잠금 시트) */
+export function kakaoText(text: string, url: string, buttonTitle: string) {
+  return {
+    objectType: 'text' as const,
+    text,
+    link: { mobileWebUrl: url, webUrl: url },
+    buttonTitle,
+  };
+}
+
 interface KakaoSdk {
   isInitialized(): boolean;
   init(key: string): void;
-  Share: { sendDefault(settings: ReturnType<typeof kakaoFeed>): void };
+  Share: {
+    sendDefault(
+      settings: ReturnType<typeof kakaoFeed> | ReturnType<typeof kakaoText>,
+    ): void;
+  };
 }
 
 declare global {

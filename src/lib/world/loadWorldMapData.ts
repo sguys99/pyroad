@@ -7,6 +7,7 @@ import { loadUserApiKeys } from '@/lib/tutor/apiKeys';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { worldDailyStatusRpc } from '@/lib/quest/rewardRpc';
 import { kstStartOfDay, kstToday } from '@/lib/time/kst';
+import { getPassStatus } from '@/lib/access/status';
 
 import { toWorldMapData, type WorldMapData } from './mapData';
 import { serverWorlds } from './serverWorlds';
@@ -35,6 +36,7 @@ import { serverWorlds } from './serverWorlds';
  * - 소급 보상 카드 닫기(P8-11): `/api/retro/seen` 은 무효화하지 않는다. 카드가 바로 사라지고 다음 방문은 새로 렌더
  * - 진행 리셋: `/api/account/reset` 의 revalidatePath + `AccountManagementSection` 의 router.refresh() (본 기록도 지움, P5-05)
  * - 실력 확인 퀴즈(P10-03): `/api/world/skill-check` 제출의 revalidatePath. 합격하면 화면이 새 월드 지도로 이동
+ * - 참여코드(P14-14·15): `/api/access-pass/redeem` 의 revalidatePath + 잠금 시트(`PassLockPanel`)의 router.refresh() (이용권 잠금이 풀림)
  * - 잠금 해제 본 기록(P5-05): `/api/world/unlocks` 는 무효화하지 않는다. 지도가 기록을 보낸 뒤에는 이 화면에서 다시 쓰지 않고,
  *   다음 방문은 새로 렌더하며, 같은 세션의 중복 재생은 화면 쪽(useStageUnlock)이 막는다
  * - 설정·API 키·닉네임 변경: 다른 화면에서 일어나고 `/world` 로 돌아올 때 새로 렌더됨 (별도 무효화 없음)
@@ -58,6 +60,7 @@ export async function loadWorldMapData(): Promise<WorldMapData | null> {
     readyAchievements,
     retro,
     skillChecks,
+    pass,
   ] = await Promise.all([
     getAuthUser(),
     // 본인 API 키는 service_role 전용 테이블에 있어 확인한 id 로만 (B13)
@@ -66,7 +69,7 @@ export async function loadWorldMapData(): Promise<WorldMapData | null> {
     supabase
       .from('stages')
       .select(
-        'id, world_id, order, title, theme_name, description, is_final, created_at, world:worlds(order), quests(id, order, title, concept, quest_type, quiz_kind, is_mobile_friendly)',
+        'id, world_id, order, title, theme_name, description, is_final, is_free, created_at, world:worlds(order), quests(id, order, title, concept, quest_type, quiz_kind, is_mobile_friendly)',
       ),
     supabase
       .from('user_progress')
@@ -110,6 +113,10 @@ export async function loadWorldMapData(): Promise<WorldMapData | null> {
     supabase
       .from('skill_check_attempts')
       .select('user_id, world_id, attempt_on, passed, submitted_at'),
+    // 이용권 (P14-15, 00064 entitlements 본인 행 SELECT): 무료가 아닌 스테이지의 "이용권이 필요해요" 표시. 못 읽으면 null → 열린 것으로 표시(판단은 서버)
+    getAuthUser().then(({ user }) =>
+      user ? getPassStatus(supabase, user.id) : null,
+    ),
     // 뱃지는 월드맵에 보이지 않아(옛 ProfileSummary 를 HUD 가 대신함, P5-07) 읽지 않는다. 프로필 화면이 따로 읽음
   ]);
   if (!user) return null;
@@ -130,6 +137,7 @@ export async function loadWorldMapData(): Promise<WorldMapData | null> {
       readyAchievements: readyAchievements.data,
       retro: retro.data,
       skillChecks: skillChecks.data,
+      hasFullAccess: pass ? pass.kind !== 'free' : true,
     },
     serverWorlds(),
     today,

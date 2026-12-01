@@ -35,6 +35,7 @@ import { GoldenKeyCard } from './celebrations/GoldenKeyCard';
 import { RewardsCard } from './celebrations/RewardsCard';
 import { ChestCard } from './celebrations/ChestCard';
 import { PurchaseCard } from './celebrations/PurchaseCard';
+import { FreeCompleteCard } from './celebrations/FreeCompleteCard';
 import { CelebrationHold } from './celebrations/CelebrationShare';
 import './celebrations/celebration.css';
 
@@ -213,6 +214,7 @@ export const QuestCelebrations = memo(function QuestCelebrations({
                       settled={settled}
                       autoMs={seq.autoMs}
                       paused={seq.paused}
+                      followUp={seq.index < seq.total - 1}
                       onNext={next}
                       onHover={seq.setHovering}
                     />
@@ -284,6 +286,8 @@ interface StepFrameProps {
   settled: boolean;
   autoMs: number | null;
   paused: boolean;
+  /** 뒤에 카드가 더 있음 (스테이지 카드 다음 무료 완주, P14-15) → 스테이지 카드의 주 버튼이 지도 대신 "다음" */
+  followUp: boolean;
   onNext: () => void;
   onHover: (hovering: boolean) => void;
 }
@@ -298,6 +302,7 @@ function StepFrame({
   settled,
   autoMs,
   paused,
+  followUp,
   onNext,
   onHover,
 }: StepFrameProps) {
@@ -358,6 +363,7 @@ function StepFrame({
         worldHref={worldHref}
         budget={budget}
         settled={settled}
+        followUp={followUp}
         onNext={onNext}
         onPop={onPop}
       />
@@ -387,6 +393,7 @@ function StepContent({
   worldHref,
   budget,
   settled,
+  followUp,
   onNext,
   onPop,
 }: {
@@ -395,9 +402,12 @@ function StepContent({
   worldHref: string;
   budget: MotionBudget;
   settled: boolean;
+  followUp: boolean;
   onNext: () => void;
   onPop: () => void;
 }) {
+  // 스테이지를 끝낸 카드 뒤에 무료 완주가 오면 지도로 떠나지 않고 다음 카드로
+  const mapHref = followUp ? undefined : worldHref;
   switch (step.kind) {
     case 'golden_key':
       return (
@@ -414,7 +424,7 @@ function StepContent({
           questId={questId}
           budget={budget}
           settled={settled}
-          worldHref={worldHref}
+          worldHref={mapHref}
           onNext={onNext}
         />
       );
@@ -426,7 +436,7 @@ function StepContent({
           stage={step.stage}
           budget={budget}
           settled={settled}
-          worldHref={worldHref}
+          worldHref={mapHref}
           onNext={onNext}
         />
       );
@@ -473,6 +483,16 @@ function StepContent({
           event={step.event}
           budget={budget}
           settled={settled}
+          onNext={onNext}
+        />
+      );
+    case 'free_complete':
+      return (
+        <FreeCompleteCard
+          lastOrder={step.lastOrder}
+          budget={budget}
+          settled={settled}
+          worldHref={worldHref}
           onNext={onNext}
         />
       );

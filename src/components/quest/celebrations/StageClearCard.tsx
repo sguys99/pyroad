@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Map } from 'lucide-react';
+import { ArrowRight, Map } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { stampSlam, type FxHandle } from '@/lib/celebration/onboardingFx';
 import type { MotionBudget } from '@/lib/motion/tier';
@@ -21,8 +21,8 @@ interface StageClearCardProps {
   questId: string;
   budget: MotionBudget;
   settled: boolean;
-  /** 월드맵 주소 (주 버튼: 그곳에서 새 스테이지가 열리는 연출, P5) */
-  worldHref: string;
+  /** 월드맵 주소 (주 버튼: 그곳에서 새 스테이지가 열리는 연출, P5). 없으면 뒤에 카드가 더 있어 주 버튼이 "다음"(P14-15) */
+  worldHref?: string;
   onNext: () => void;
   /** 카탈로그 견본: 튜터를 부르지 않고 이 정리 글을 보여 줌 */
   summary?: string;
@@ -89,22 +89,31 @@ export function MapActions({
   onStay,
   stageId,
 }: {
-  worldHref: string;
+  /** 없으면 뒤에 무료 완주 카드가 있음 → "다음" 하나 (지도 버튼은 그 카드에) */
+  worldHref?: string;
   onStay: () => void;
   stageId: string;
 }) {
   return (
     <div className="cel-actions">
-      <CelebrationCta
-        href={worldHref}
-        icon={<Map aria-hidden />}
-        testId="celebration-map-cta"
-      >
-        지도에서 새 길 보기
-      </CelebrationCta>
-      <CelebrationCta onClick={onStay} variant="ghost" focus={false}>
-        여기 있을래요
-      </CelebrationCta>
+      {worldHref ? (
+        <>
+          <CelebrationCta
+            href={worldHref}
+            icon={<Map aria-hidden />}
+            testId="celebration-map-cta"
+          >
+            지도에서 새 길 보기
+          </CelebrationCta>
+          <CelebrationCta onClick={onStay} variant="ghost" focus={false}>
+            여기 있을래요
+          </CelebrationCta>
+        </>
+      ) : (
+        <CelebrationCta onClick={onStay} icon={<ArrowRight aria-hidden />}>
+          다음
+        </CelebrationCta>
+      )}
       <CelebrationShare kind="stage" cardRef={stageId} />
     </div>
   );

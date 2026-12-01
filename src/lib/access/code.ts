@@ -17,6 +17,18 @@ export function formatAccessCode(code: string): string {
   return `${code.slice(0, 4)}-${code.slice(4)}`;
 }
 
+/**
+ * 입력 중 글자 → 화면 값 (잠금 시트·설정, P14-15). 영문·숫자만 대문자로 8자까지, 5번째 글자부터 `XXXX-XXXX` 하이픈을 붙임.
+ * 4글자일 땐 하이픈을 붙이지 않아 지우기(Backspace)가 걸리지 않는다. 형식 검사는 제출 때 `normalizeAccessCode`
+ */
+export function formatAccessCodeInput(raw: string): string {
+  const c = raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 8);
+  return c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+}
+
 /** §12-Q104 ① 코드 바로가기 링크(`/redeem`, P14-16 화면). 화면은 코드를 채워 두기만 하고 자동 제출하지 않음 */
 export function redeemPath(code: string): string {
   return `/redeem?code=${formatAccessCode(code)}`;

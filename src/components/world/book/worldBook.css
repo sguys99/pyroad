@@ -169,6 +169,24 @@
     color: var(--text);
   }
 
+  /* 이용권 범위 책 (P14-15): 표지 왼쪽 아래 짙은 띠지 "🔒 이용권". 월드맵 이용권 노드와 같은 먹색 면 + 흰 글자(금색 아님) */
+  .wb-pass {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.625rem 0.125rem 0.5rem;
+    border-radius: var(--round-pill);
+    background: var(--secondary);
+    color: var(--on-secondary);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    line-height: 1;
+  }
+
   /* ───────────── 책 카드 (P13-05, 시안 1-A): 흰 면 한 겹, 표지 그림이 카드 가장자리까지. 월드 색은 그림이 맡는다(측면 띠 없음).
      기본은 가로 한 줄(정사각 그림이 왼쪽 위 | 글), 책장은 640px부터 세로 표지(그림이 윗면 끝까지) */
   .wb-book {

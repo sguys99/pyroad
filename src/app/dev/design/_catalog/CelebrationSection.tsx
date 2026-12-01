@@ -14,6 +14,7 @@ import { GoldenKeyCard } from '@/components/quest/celebrations/GoldenKeyCard';
 import { ProjectCompleteCard } from '@/components/quest/celebrations/ProjectCompleteCard';
 import { RewardsCard } from '@/components/quest/celebrations/RewardsCard';
 import { ChestCard } from '@/components/quest/celebrations/ChestCard';
+import { FreeCompleteCard } from '@/components/quest/celebrations/FreeCompleteCard';
 import { CtaAutoFocus } from '@/components/quest/celebrations/parts';
 import { useMotionTier } from '@/lib/motion/MotionTierProvider';
 import {
@@ -60,6 +61,15 @@ const SEQUENCES: { id: string; label: string; events: CelebrationEvent[] }[] = [
       },
       { type: 'badge', badge: SAMPLE_ACHIEVEMENTS.first_code },
       { type: 'badge', badge: SAMPLE_ACHIEVEMENTS.stage_clear },
+    ],
+  },
+  {
+    // §12-Q104 ② (P14-15): 무료 마지막 스테이지를 처음 깬 순간, 이용권이 없을 때만. 스테이지 카드는 "다음" → 맨 끝 무료 완주 카드가 지도로
+    id: 'free-complete',
+    label: '무료 범위 완주 (P14-15)',
+    events: [
+      { type: 'stage_clear', stage: { ...STAGE, order: 3, title: '조건의 갈림길' } },
+      { type: 'free_complete', lastOrder: 3 },
     ],
   },
   {
@@ -223,6 +233,7 @@ const CATALOG_STEPS: Record<string, CelebrationStep> = {
       contents: { coins: 30, goldenKeys: 0 },
     },
   },
+  free_complete: { kind: 'free_complete', id: 'catalog-free', lastOrder: 3 },
 };
 
 /** 축하 오버레이 (P6-13): 카드 7종 견본 + 실제 오버레이 */
@@ -339,6 +350,21 @@ export function CelebrationSection() {
               />
             )}
           </CardSample>
+          <CardSample
+            kind="free_complete"
+            label="무료 범위 완주 (P14-15, §12-Q104 ②)"
+            round={round}
+          >
+            {(settled) => (
+              <FreeCompleteCard
+                lastOrder={3}
+                budget={budget}
+                settled={settled}
+                worldHref={HERE}
+                onNext={noop}
+              />
+            )}
+          </CardSample>
           <CardSample kind="golden_key" label="황금키 확인" round={round}>
             {() => (
               <GoldenKeyCard kind="code" questTitle="변수 상자" onNext={noop} />
@@ -391,7 +417,7 @@ export function CelebrationSection() {
         </div>
 
         <CodeSample
-          code={`// QuestWorkspace: 받은 축하가 있을 때만 지연 로드 + memo\n{session.celebrations.length > 0 && (\n  <QuestCelebrations events={session.celebrations} questId={quest.id}\n    worldHref={worldHref} onDismiss={session.dismissCelebrations} />\n)}\n// 순서: 황금키 → 레벨 업 → 뱃지 → 별·코인 → 보물상자 → 스테이지를 끝낸 카드(지도로)`}
+          code={`// QuestWorkspace: 받은 축하가 있을 때만 지연 로드 + memo\n{session.celebrations.length > 0 && (\n  <QuestCelebrations events={session.celebrations} questId={quest.id}\n    worldHref={worldHref} onDismiss={session.dismissCelebrations} />\n)}\n// 순서: 황금키 → 레벨 업 → 뱃지 → 별·코인 → 보물상자 → 스테이지를 끝낸 카드(지도로) → 무료 완주(있으면, 스테이지 카드는 "다음")`}
         />
 
         {/* 카탈로그 절은 쌓임 맥락 안이라 실제 화면처럼 body에 띄운다 (위 고정 막대보다 위) */}

@@ -208,6 +208,37 @@ test.describe('카탈로그 /dev/design (P2-12)', () => {
     await expect(page.getByTestId('open-alert')).toBeFocused();
   });
 
+  test('이용권 잠금(P14-15): 노드·책 띠지·잠금 시트(코드 자동 하이픈·/pricing QR), 가격·결제 글자 없음', async ({
+    page,
+  }) => {
+    await openCatalog(page);
+    const demo = page.getByTestId('pass-lock-demo');
+    await demo.scrollIntoViewIfNeeded();
+    await expect(demo.getByTestId('stage-node-pass').first()).toHaveText(
+      '이용권이 필요해요',
+    );
+    await expect(page.getByTestId('book-pass').first()).toBeVisible();
+    await page.getByTestId('pass-lock-demo-open').click();
+    const sheet = page.getByTestId('pass-lock-sheet');
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText(
+      '여기부터는 이용권이 있으면 갈 수 있어요',
+    );
+    const code = sheet.getByTestId('pass-code-input');
+    await code.fill('abcd2345');
+    await expect(code).toHaveValue('ABCD-2345');
+    // QR 은 서버가 만든 SVG (빌드 때 force-static)
+    const qr = sheet.getByTestId('pass-qr');
+    await expect
+      .poll(() => qr.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    const res = await page.request.get('/pricing/qr.svg');
+    expect(res.headers()['content-type']).toContain('image/svg+xml');
+    expect(await sheet.textContent()).not.toMatch(/결제|구매|가격|\d원/);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+  });
+
   test('막대에서 단계를 고르면 이 화면에만 적용되고 기기 저장소는 그대로', async ({
     page,
   }) => {
@@ -684,6 +715,7 @@ test.describe('축하 오버레이 (P6-13)', () => {
         'project_complete',
         'rewards',
         'chest',
+        'free_complete',
       ]) {
         await expect(section.getByTestId(`catalog-cel-${kind}`)).toBeVisible();
       }
