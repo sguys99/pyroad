@@ -11,6 +11,7 @@ import type { QuizKind } from '@/lib/content/schema';
 import type { ShopKind } from '@/lib/shop/catalog';
 import type { ShareCardKind } from '@/lib/share-card/types';
 import type { ShareChannel } from '@/lib/share-card/share';
+import type { RedeemResult } from '@/lib/access/code';
 import type {
   MotionTier,
   MotionTierSetting,
@@ -152,6 +153,46 @@ export interface AnalyticsEventProps {
    * 토큰·닉네임·학습 수치는 보내지 않는다 (경로의 토큰도 `normalizePath`가 `[id]`로 지움)
    */
   guardian_report_view: { week: 'this' | 'last' };
+  /**
+   * 이용권 잠금 안내가 보임 (P14-19, 브라우저): 잠금 시트(월드맵 노드·잠긴 책)를 열 때마다·잠금 안내 화면(퀘스트 주소·실력 확인)에 들어올 때.
+   * world: 그림책 N권, stage: 그 책의 스테이지 번호(0 = 책 전체 잠금). 코드·이름은 보내지 않는다
+   */
+  pass_lock_view: { world: number; stage: number };
+  /** 참여코드를 넣음 (P14-19, 서버 `/api/access-pass/redeem`). result 만 — 넣은 코드 값은 보내지 않는다 */
+  access_code_submit: { result: RedeemResult };
+  /** 만료 카드가 처음 보임 (P14-19, 서버 `/api/access-pass/expired-seen`). kind: 체험·이용권. 끝난 이용권 하나에 한 번(dedupe) */
+  pass_expired_view: { kind: 'trial' | 'pass' };
+  /**
+   * 베타 설문을 보냄 (P14-19, 서버 `/api/beta-feedback`, 저장된 뒤). 범주값만 — 의견 글·리포트 토큰은 보내지 않는다.
+   * willingness: 보호자만 (학생 설문에는 없음)
+   */
+  beta_feedback_submit: {
+    role: 'guardian' | 'student';
+    satisfaction: number;
+    willingness?: 'none' | '3m' | '12m' | 'other';
+  };
+  /** 이용 안내 `/pricing`을 엶 (P14-19, 브라우저, 비로그인 포함). from: 주소의 `?from=`(`PRICING_FROM`), 없거나 모르는 값이면 direct */
+  pricing_view: { from: PricingFrom };
+}
+
+/**
+ * `/pricing?from=` 출처 (P14-19). lock = 잠금 시트·안내 화면의 보호자님께 보내기, qr = 그 QR, settings = 설정·`/redeem`의 이용권 상태,
+ * expired = 만료 카드, report = 보호자 리포트, parents = 보호자 안내 `/parents`, direct = 그 밖(검색·주소 직접)
+ */
+export const PRICING_FROM = [
+  'lock',
+  'qr',
+  'settings',
+  'expired',
+  'report',
+  'parents',
+  'direct',
+] as const;
+export type PricingFrom = (typeof PRICING_FROM)[number];
+
+/** `/pricing` 주소 + 출처 (공유 링크·QR·안내 링크가 같이 씀). canonical 은 쿼리 없는 `/pricing` 그대로 */
+export function pricingPath(from: Exclude<PricingFrom, 'direct'>): string {
+  return `/pricing?from=${from}`;
 }
 
 /** `tutor_free_question.result` 값 (P9-17) */
@@ -181,7 +222,9 @@ export const CLIENT_EVENT_NAMES = [
   'landing_view',
   'landing_cta_click',
   'motion_tier_change',
+  'pass_lock_view',
   'phone_quiz_pick',
+  'pricing_view',
   'pwa_install_prompt',
   'pwa_installed',
   'quiz_try_run',
@@ -205,6 +248,9 @@ export const SERVER_EVENT_NAMES = [
   'hint_used',
   'shop_purchase',
   'tutor_free_question',
+  'access_code_submit',
+  'pass_expired_view',
+  'beta_feedback_submit',
 ] as const;
 export type ServerEventName = (typeof SERVER_EVENT_NAMES)[number];
 

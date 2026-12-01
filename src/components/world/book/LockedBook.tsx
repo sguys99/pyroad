@@ -75,6 +75,7 @@ export function LockedBook({
               variant="secondary"
               icon={<Lock aria-hidden />}
               where={`그림책 ${no}권 ${entry.world.title}`}
+              view={{ world: no, stage: 0 }}
               data-testid="locked-book-pass-open"
             >
               이용권 알아보기

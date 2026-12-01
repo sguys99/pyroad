@@ -11,6 +11,7 @@ import { curriculumPath } from '@/lib/curriculum/curriculum';
 import { breadcrumbList, type Crumb } from '@/lib/seo/curriculumStructuredData';
 import { SITE_NAME, resolveSiteUrl } from '@/lib/seo/site';
 import { worldTint } from '@/lib/world/worldBook';
+import { PricingViewTracker } from './PricingViewTracker';
 import {
   BETA,
   CLOSING,
@@ -46,6 +47,7 @@ export function PricingGuide() {
         ],
       }}
     >
+      <PricingViewTracker />
       {/* 펼친 그림책 두 쪽: 어른께 드리는 글 | 이용권 값 */}
       <Card radius="l" padding="none" className="pg-book">
         <div className="pg-letter">

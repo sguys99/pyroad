@@ -68,6 +68,7 @@ export function PassStatusPanel({
           showCode={showCode}
           showGuardian={showGuardian}
           doneAction={doneAction}
+          from="settings"
         />
       )}
     </div>

@@ -1456,6 +1456,18 @@ export const EXPECT = {
     activateIn: 'P12-09',
     note: '① 00062: 넣은 이벤트만큼 정확히 늘고 같은 기간 직접 SQL 과 같음 (퍼널·D1·세션·튜터·연출·건강)',
   },
+  'BETA-1': {
+    expect: 'deny',
+    requires: 'public.beta_summary()',
+    activateIn: 'P14-19',
+    note: '① 00067: 베타 지표 합계는 service_role 전용 (/admin 이 isAdminUser 확인 뒤)',
+  },
+  'BETA-2': {
+    expect: 'allow',
+    requires: 'public.beta_summary()',
+    activateIn: 'P14-19',
+    note: '① 00067: 샘플 체험자·코드·설문으로 코드 합계·14일 활동일 중앙값·만료 뒤 7일 재방문·무료 다음 스테이지 진입·최근 설문 기대값과 같음',
+  },
   'RL-1': { expect: 'deny', requires: 'public.api_rate_limits', activateIn: 'P1-19' },
   'RL-2': {
     expect: 'deny',

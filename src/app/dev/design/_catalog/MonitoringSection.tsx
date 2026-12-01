@@ -5,7 +5,8 @@ import {
   StatusChip,
   TileGrid,
 } from '@/components/monitoring/MonitoringParts';
-import { sampleSummary } from '@/lib/monitoring/sample';
+import { sampleBeta, sampleSummary } from '@/lib/monitoring/sample';
+import { BetaSection } from '@/components/monitoring/BetaSection';
 import { CodeList, IssueCodeForm, type AdminCodeRow } from '@/components/access/AdminCodes';
 import { codeNotice } from '@/lib/access/adminCodes';
 import { BetaFeedbackList } from '@/components/access/BetaFeedbackList';
@@ -51,6 +52,13 @@ export function MonitoringSection() {
       </div>
       <Demo label="전체 화면 (견본 7일)" data-testid="monitoring-demo">
         <MonitoringDashboard data={sampleSummary()} sentryUrl={null} basePath="/dev/design" />
+      </Demo>
+      <Demo
+        label="베타 절 (P14-19, 견본)"
+        note="/admin 아래 · 베타 시작부터 합계만 · C막 판단 기준(가정 20곳 + 지불 의향 30%)은 표 + 아이콘·글자 딱지"
+        data-testid="beta-demo"
+      >
+        <BetaSection data={sampleBeta()} />
       </Demo>
       <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <Demo label="참여코드 발급 (P14-17)" note="/admin/codes · 서버가 코드 생성" surface="card">

@@ -18,12 +18,21 @@ vi.mock('@/components/providers/soundContext', () => ({
   useSfx: () => vi.fn(),
 }));
 vi.mock('@/lib/confetti', () => ({ fireConfetti: vi.fn() }));
+const track = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/analytics/track', () => ({ track }));
+const copyText = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@/lib/share-card/share', async (orig) => ({
+  ...(await orig<typeof import('@/lib/share-card/share')>()),
+  copyText,
+}));
 
 // 이용권 잠금 몸통 (P14-15): 자동 하이픈·형식 검사·결과 문구·성공 뒤 새로 받기, 보호자 QR·주소. 가격·결제는 없음
 
 afterEach(() => {
   cleanup();
   refresh.mockReset();
+  track.mockReset();
+  copyText.mockClear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -100,4 +109,34 @@ describe('PassLockPanel', () => {
     expect(screen.getByTestId('pass-share-copy')).toBeVisible();
     expect(document.body.textContent).not.toMatch(/원|결제|구매|가격/);
   });
+
+  it('분석 (P14-19): 잠금 자리를 주면 그릴 때 pass_lock_view 한 번, 설정 몸통은 안 보냄', () => {
+    render(<PassLockPanel view={{ world: 1, stage: 4 }} />);
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith('pass_lock_view', {
+      world: 1,
+      stage: 4,
+    });
+    cleanup();
+    track.mockReset();
+    render(<PassLockPanel from="settings" />);
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [undefined, 'lock'],
+    ['settings', 'settings'],
+    ['expired', 'expired'],
+  ] as const)(
+    '보호자님께 주소에 출처 ?from= (from=%s → %s)',
+    async (from, expected) => {
+      render(<PassLockPanel from={from} />);
+      fireEvent.click(screen.getByTestId('pass-share-copy'));
+      await waitFor(() =>
+        expect(copyText).toHaveBeenCalledWith(
+          `${window.location.origin}/pricing?from=${expected}`,
+        ),
+      );
+    },
+  );
 });

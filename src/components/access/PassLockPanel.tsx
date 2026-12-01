@@ -25,6 +25,8 @@ import {
 } from '@/lib/celebration/confettiPresets';
 import { fireConfetti } from '@/lib/confetti';
 import { useMotionTier } from '@/lib/motion/MotionTierProvider';
+import { pricingPath, type PricingFrom } from '@/lib/analytics/events';
+import { track } from '@/lib/analytics/track';
 import { copyText, kakaoText, loadKakao } from '@/lib/share-card/share';
 import { formatKstDate } from '@/lib/time/kst';
 
@@ -57,6 +59,8 @@ export function PassLockPanel({
   showCode = true,
   showGuardian = true,
   doneAction,
+  view,
+  from = 'lock',
 }: {
   /** 코드가 통과해 화면을 새로 받기 직전 (시트를 닫는 등) */
   onUnlocked?: () => void;
@@ -68,6 +72,10 @@ export function PassLockPanel({
   showGuardian?: boolean;
   /** 코드가 통과한 뒤 결과 문구 아래 버튼 (`/redeem`의 "모험 지도로", P14-16) */
   doneAction?: ReactNode;
+  /** 잠금 안내로 보일 때 그 자리 (분석 `pass_lock_view`, P14-19 — 그릴 때마다 1번). 설정·만료 카드는 주지 않음 */
+  view?: { world: number; stage: number };
+  /** 보호자님께 보내는 `/pricing?from=` 출처 (P14-19). QR 은 따로 `qr` */
+  from?: Extract<PricingFrom, 'lock' | 'settings' | 'expired'>;
 }) {
   const router = useRouter();
   const play = useSfx();
@@ -80,6 +88,11 @@ export function PassLockPanel({
   const [msg, setMsg] = useState<{ text: string; tone: Tone } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // 시트·화면이 열릴 때마다 새로 그려지므로 마운트에 한 번
+  const viewed = useRef(view);
+  useEffect(() => {
+    if (viewed.current) track('pass_lock_view', viewed.current);
+  }, []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -203,13 +216,13 @@ export function PassLockPanel({
         </section>
       )}
 
-      {showGuardian && <GuardianShare />}
+      {showGuardian && <GuardianShare from={from} />}
     </div>
   );
 }
 
 /** 보호자님께 보여 주기: QR + 카카오톡·공유·주소 복사 */
-function GuardianShare() {
+function GuardianShare({ from }: { from: 'lock' | 'settings' | 'expired' }) {
   const titleId = useId();
   const [kakao, setKakao] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -222,7 +235,8 @@ function GuardianShare() {
   }, [hasKakaoKey]);
 
   // 보호자용 이용 안내 (가격은 그 페이지에만, 이 화면에는 없음)
-  const url = () => new URL('/pricing', window.location.origin).toString();
+  const url = () =>
+    new URL(pricingPath(from), window.location.origin).toString();
 
   const copy = async (fromKakao = false) => {
     if (!(await copyText(url())))

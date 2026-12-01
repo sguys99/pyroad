@@ -10086,6 +10086,109 @@ async function groupMonitoring(u) {
   });
 }
 
+// ── beta: 베타 지표 집계 (P14-19, ① 00067) ──────────
+async function groupBetaSummary(u) {
+  const FN = 'public.beta_summary()';
+  await check({
+    group: 'beta',
+    id: 'BETA-1',
+    role: 'anon·authenticated',
+    op: 'POST /rpc/beta_summary (베타 지표 훑기)',
+    requires: FN,
+    deny: ['denied'],
+    allow: (a) => a !== 'denied',
+    run: async () => {
+      for (const as of ['anon', u.alice]) {
+        const r = await rest('POST', '/rest/v1/rpc/beta_summary', { as, body: {} });
+        if (r.status < 300) return { actual: 'allowed', detail: `${r.status}` };
+        if (!(r.status === 401 || r.status === 403 || r.status === 404 || errCode(r) === '42501'))
+          return { actual: 'error', detail: `${r.status} ${errCode(r)} ${errMsg(r)}` };
+      }
+      return { actual: 'denied', detail: '모두 거부' };
+    },
+  });
+  await check({
+    group: 'beta',
+    id: 'BETA-2',
+    role: 'service_role',
+    op: 'beta_summary: 샘플 체험자 3·코드 2·설문 → 코드 합계·14일 활동일 중앙값·만료 뒤 7일 재방문·무료 다음 스테이지 진입·최근 설문만',
+    requires: FN,
+    ...OK,
+    run: async () => {
+      const r = await rpc('beta_summary', {});
+      if (r.status >= 300 || typeof r.json?.trial?.households !== 'number')
+        return { actual: 'mismatch', detail: `service_role 호출 ${r.status}` };
+      // 표를 비우고(트랜잭션은 sqlCheck 가 되돌림) A·B 는 14일이 지난 체험자(만료 뒤 7일도 지남), C 는 체험 중, D 는 체험 안 함
+      const [A, B, C, D] = [u.alice.id, u.bob.id, u.carol.id, u.dan.id];
+      return sqlCheck(`DO $$
+        DECLARE
+          t DATE := public.kst_today();
+          c1 UUID; r JSONB; q4 UUID;
+          noon CONSTANT INTERVAL := interval '12 hours';
+        BEGIN
+          DELETE FROM public.beta_feedback;
+          DELETE FROM public.access_code_redemptions;
+          DELETE FROM public.entitlements;
+          DELETE FROM public.access_codes;
+          DELETE FROM public.user_progress WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
+          DELETE FROM public.quiz_attempts WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
+          DELETE FROM public.user_daily_missions WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
+          SELECT q.id INTO q4 FROM public.quests q JOIN public.stages s ON s.id = q.stage_id JOIN public.worlds w ON w.id = s.world_id
+           WHERE w."order" = 1 AND s."order" = 4 ORDER BY q."order" LIMIT 1;
+
+          INSERT INTO public.access_codes (code, label, max_redemptions, redeemed_count, redeem_until)
+            VALUES ('BETAQRST', 'beta test', 10, 3, now() + interval '7 days') RETURNING id INTO c1;
+          INSERT INTO public.access_codes (code, label, max_redemptions, redeemed_count, redeem_until, active)
+            VALUES ('BETAWXYZ', 'beta off', 5, 5, now() + interval '7 days', false);
+
+          INSERT INTO public.access_code_redemptions (user_id, code_id, redeemed_at) VALUES
+            ('${A}', c1, (t - 30)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${B}', c1, (t - 25)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${C}', c1, (t - 3)::timestamp AT TIME ZONE 'Asia/Seoul' + noon);
+          INSERT INTO public.entitlements (user_id, source, access_code_id, starts_at, ends_at) VALUES
+            ('${A}', 'access_code', c1, (t - 30)::timestamp AT TIME ZONE 'Asia/Seoul' + noon, (t - 16)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${B}', 'access_code', c1, (t - 25)::timestamp AT TIME ZONE 'Asia/Seoul' + noon, (t - 11)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${C}', 'access_code', c1, (t - 3)::timestamp AT TIME ZONE 'Asia/Seoul' + noon, (t + 11)::timestamp AT TIME ZONE 'Asia/Seoul' + noon);
+
+          -- A: 14일 안 방문 3일(d0·d0+1·d0+5) + 만료 다음 6일째(t-10) 방문 = 재방문
+          INSERT INTO public.user_daily_missions (user_id, day, mission_ids) VALUES
+            ('${A}', t - 30, '{}'), ('${A}', t - 29, '{}'), ('${A}', t - 25, '{}'), ('${A}', t - 10, '{}'),
+          -- B: d0+2 학습일(스테이지 4 완료)과 같은 날 방문 + d0+3 방문 = 2일, 만료 뒤 없음
+            ('${B}', t - 23, '{}'), ('${B}', t - 22, '{}'),
+            ('${C}', t - 3, '{}'),
+          -- D: 체험 안 함 — 어디에도 안 셈
+            ('${D}', t - 1, '{}');
+          INSERT INTO public.user_progress (user_id, quest_id, status, completed_at) VALUES
+            ('${B}', q4, 'completed', (t - 23)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${C}', q4, 'in_progress', NULL),
+            ('${D}', q4, 'completed', now());
+
+          -- 설문: A 보호자는 어제 none → 오늘 12m(최근 것만), B 3m, C none · 학생 A 5, B 4
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, created_at) VALUES
+            ('${A}', 'guardian', 2, 'none', now() - interval '1 day'),
+            ('${A}', 'guardian', 4, '12m', now()),
+            ('${B}', 'guardian', 5, '3m', now()),
+            ('${C}', 'guardian', 3, 'none', now());
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES ('${A}', 'student', 5), ('${B}', 'student', 4);
+
+          r := public.beta_summary();
+          IF r->'codes' <> '{"codes": 2, "receiving": 1, "redeemed": 8, "remaining": 7}'::jsonb THEN
+            RAISE EXCEPTION 'codes %', r->'codes';
+          END IF;
+          IF r->'trial' <> '{"households": 3, "window_done": 2, "active_days_median": 2.5, "expired_cohort": 2, "expired_back": 1}'::jsonb THEN
+            RAISE EXCEPTION 'trial %', r->'trial';
+          END IF;
+          IF (r->'paid_stage'->>'world')::int <> 1 OR (r->'paid_stage'->>'stage')::int <> 4 OR (r->'paid_stage'->>'entered')::int <> 2 THEN
+            RAISE EXCEPTION 'paid_stage %', r->'paid_stage';
+          END IF;
+          IF r->'feedback' <> '{"guardian": {"respondents": 3, "satisfaction_avg": 4.00, "none": 1, "3m": 1, "12m": 1, "other": 0}, "student": {"respondents": 2, "satisfaction_avg": 4.50}}'::jsonb THEN
+            RAISE EXCEPTION 'feedback %', r->'feedback';
+          END IF;
+        END $$;`);
+    },
+  });
+}
+
 // ── 실행 ──────────────────────────────────────────────────
 async function main() {
   console.log(`[${scenario}] ${S.label}`);
@@ -10168,6 +10271,7 @@ async function main() {
   await groupQuiz(u);
   await groupAnalytics(u);
   await groupMonitoring(u);
+  await groupBetaSummary(u);
   await groupAccount(u);
   await groupApp(u);
   await groupSizeLimits(u);

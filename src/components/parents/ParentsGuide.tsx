@@ -8,6 +8,7 @@ import { WorldCoverArt } from '@/components/landing/sections/worlds/WorldCoverAr
 import { Card } from '@/components/ui/card';
 import { Stars } from '@/components/ui/reward-icon';
 import { PASS_ENABLED } from '@/lib/access/flags';
+import { pricingPath } from '@/lib/analytics/events';
 import { SHOT_FILES, worldCopy } from '@/lib/curriculum/copy';
 import {
   CURRICULUM,
@@ -333,7 +334,7 @@ export function ParentsGuide() {
             <p>
               {CLOSING.pricing}{' '}
               <Link
-                href="/pricing"
+                href={pricingPath('parents')}
                 prefetch={false}
                 className="cu-more focus-ring"
               >

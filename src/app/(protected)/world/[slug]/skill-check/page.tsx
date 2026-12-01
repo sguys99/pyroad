@@ -40,6 +40,7 @@ export default async function SkillCheckPage({ params }: Props) {
     return (
       <PassLockScreen
         where={`그림책 ${index + 1}권 ${entry.world.title}`}
+        view={{ world: index + 1, stage: 0 }}
         backHref="/worlds"
         backLabel="책장"
       />

@@ -88,6 +88,7 @@ function useOpenStage(
   stages: StageWithStatus[],
   questsByStage?: Record<string, StageQuestItem[]>,
   world?: WorldId,
+  no?: number,
 ) {
   const params = useSearchParams();
   const router = useRouter();
@@ -168,6 +169,7 @@ function useOpenStage(
       open={pass.open}
       onOpenChange={(next) => setPass({ ...pass, open: next })}
       where={`${pass.stage.order}단계 ${pass.stage.title}`}
+      view={no ? { world: no, stage: pass.stage.order } : undefined}
       finalFocus={() =>
         document.querySelector<HTMLElement>(
           `[data-stage-id="${pass.stage.id}"] .wn-hit`,
@@ -293,6 +295,8 @@ interface WorldMapProps {
   theme?: string;
   /** 월드 번호 → data-world (지도 틴트) */
   world?: WorldId;
+  /** 그림책 N권 (잠금 시트 분석 `pass_lock_view`, P14-19). 카탈로그는 없음 */
+  no?: number;
   /** 스테이지 id → 퀘스트 목록 (loadWorldMapData). 있으면 열린 노드를 눌러 차례 시트를 연다 (P5-06) */
   questsByStage?: Record<string, StageQuestItem[]>;
   /** 처음 열 때 지금 스테이지가 화면 밖이면 그쪽으로 스크롤 (세로로 긴 모바일 지도). 월드맵 페이지만 */
@@ -310,6 +314,7 @@ export function WorldMap({
   map,
   theme = '',
   world,
+  no,
   questsByStage,
   scrollToCurrent,
   unlocks,
@@ -323,7 +328,7 @@ export function WorldMap({
   const { container, item } = nodeVariants(budget);
   const box = useRef<HTMLDivElement>(null);
   const { open, sheet, passSheet, celebration, toasts, show, dismiss } =
-    useOpenStage(stages, questsByStage, world);
+    useOpenStage(stages, questsByStage, world, no);
   // 안내 쪽지는 fixed라 transform이 걸린 페이지 틀(PageTransition) 밖, body에 둔다
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   useEffect(() => setPortal(document.body), []);

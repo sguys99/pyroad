@@ -91,10 +91,13 @@ export default async function QuestPage({ params }: Props) {
   const worldHref = worldPath(quest.stage.world?.slug);
   if (!stageUnlocked && progress?.status !== 'completed') {
     if (!stageRow?.is_free && pass?.kind === 'free') {
+      const no =
+        serverWorlds().findIndex((w) => w.slug === quest.stage.world?.slug) + 1;
       return (
         <PassLockScreen
           where={`${quest.stage.order}단계 ${quest.stage.title}`}
           backHref={worldHref}
+          view={no ? { world: no, stage: quest.stage.order } : undefined}
         />
       );
     }

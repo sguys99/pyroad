@@ -55,6 +55,11 @@
 | `guardian_report_link` | 서버 — `src/app/api/guardian-report/route.ts` (P9-15) | `action`: `create`(만들기·다시 만들기)·`off`(끄기). 토큰·링크 없음 | 설정 "보호자에게 보여 주기"에서 링크를 만들거나 끈 게 성공했을 때. 얼마나 쓰고 얼마나 거두는지 | 할 때마다 |
 | `guardian_report_view` | 브라우저 `track()` — `src/components/guardian-report/GuardianReportActions.tsx` (P9-15, 비로그인) | `week`: `this`(이번 주)·`last`(지난 주). **토큰·닉네임·학습 수치는 보내지 않음**(경로의 22자 토큰도 `normalizePath`가 `[id]`로) | 보호자가 `/guardian/[token]` 리포트를 열 때(브라우저라 미리보기 수집기는 세지 않음) | 열 때마다 |
 | `tutor_free_question` | 서버 — `src/app/api/tutor/helpers.ts`·`route.ts` (P9-17) | `result`: `answered`(AI 답)·`fallback`(AI 실패로 저장된 답변)·`blocked`(질문을 거름)·`answer_blocked`(답을 거르고 저장된 답변). **질문·답 내용과 거른 갈래·규칙은 보내지 않음**(갈래·규칙은 서버 로그 `[tutor-abuse]`에만, [tutor-free-input.md](tutor-free-input.md) §3) | 퀘스트 "파이뱀에게 물어보기" 자유 질문을 보냈을 때(한도 초과·형식 오류는 기록하지 않음). 거름 비율·폴백 비율로 필터·프롬프트 조정 | 보낼 때마다 |
+| `pass_lock_view` | 브라우저 `track()` — `src/components/access/PassLockPanel.tsx`의 `view`(P14-19): 월드맵 잠금 노드(`WorldMap`)·잠긴 책(`LockedBook`)의 잠금 시트, 퀘스트 주소·실력 확인의 잠금 안내 화면(`PassLockScreen`) | `world`: 그림책 N권(1~20), `stage`: 그 책의 스테이지 번호(0 = 책 전체 잠금 — 잠긴 책·실력 확인). 코드·이름 없음 | 잠금 시트를 열 때·잠금 안내 화면에 들어올 때(설정 이용권·만료 카드 시트는 잠금이 아니라 보내지 않음) | 열 때마다 |
+| `access_code_submit` | 서버 — `src/app/api/access-pass/redeem/route.ts` (P14-19) | `result`: `ok`·`invalid`(형식·없는 코드)·`expired`·`used_up`·`already_used`·`rate_limited`·`server`. **넣은 코드 값은 보내지 않음** | 로그인한 학생이 참여코드를 넣을 때(비로그인 401은 안 셈) | 넣을 때마다 |
+| `pass_expired_view` | 서버 — `src/app/api/access-pass/expired-seen/route.ts` (P14-19) | `kind`: `trial`(참여코드 체험)·`pass`(그 밖 이용권) | 월드맵 만료 카드가 화면에 보여 본 기록(`users.settings.pass.expiredSeen`)을 남겼을 때 | 끝난 이용권 하나에 1번(dedupe `pass_expired_view:<ends_at 초>`) |
+| `beta_feedback_submit` | 서버 — `src/app/api/beta-feedback/route.ts` (P14-19) | `role`: `guardian`·`student`, `satisfaction`: 1~5, `willingness`(보호자만): `none`·`3m`·`12m`·`other`. **의견 글·리포트 토큰은 보내지 않음** | 설문이 저장된 뒤(하루 1회·받는 때가 아님·금칙어로 거절된 것은 안 셈). 보호자 설문은 리포트 토큰의 학생 익명 ID로 남음 | 보낼 때마다(하루 1회) |
+| `pricing_view` | 브라우저 `track()` — `src/components/pricing/PricingViewTracker.tsx` (`/pricing`, 비로그인 포함, P14-19) | `from`: `lock`(잠금 안내의 보호자님께 보내기)·`qr`(그 QR)·`settings`(설정·`/redeem`의 이용권 상태)·`expired`(만료 카드)·`report`(보호자 리포트)·`parents`(보호자 안내 `/parents`)·`direct`(쿼리 없음·모르는 값) | 이용 안내를 열 때. 출처는 주소의 `?from=`(`pricingPath()`)을 브라우저가 읽고 주소창에서 지움 — 정적 페이지 그대로, canonical 은 쿼리 없는 `/pricing` | 열 때마다 |
 
 - **서버 이벤트는 클라이언트가 보낼 수 없습니다.** `/api/analytics`는 `landing_view`·`landing_cta_click`·`motion_tier_change`·`pwa_install_prompt`·`pwa_installed`·`continue_click`·`quiz_try_run`·`phone_quiz_pick`·`daily_quiz_open`·`daily_quiz_finish`·`rest_reminder_shown`·`rest_reminder_choice`·`trial_start`·`trial_run`·`trial_success`·`share_view`·`share_cta_click`·`share_open`·`share_channel`·`guardian_report_view`만 받습니다(나머지는 400). 그래서 로그인·온보딩·시작·완료·힌트 지표는 조작할 수 없고(지표 신뢰도), RLS 회귀 AN-3·AN-4가 테이블 직접 쓰기도 막혀 있는지 확인합니다.
 - 새 이벤트를 더할 때: `events.ts`(타입·이름) → `schema.ts`(strict 스키마) → 이 표. DB는 이름 형식(`^[a-z][a-z0-9_]{1,47}$`)·크기만 보므로 마이그레이션이 필요 없습니다.
@@ -266,4 +271,22 @@ select props->>'result' as result, count(*) as runs, count(distinct anon_id) as 
   from public.analytics_events
  where name = 'trial_run' and occurred_at >= now() - interval '28 days'
  group by 1 order by runs desc;
+-- 9. 이용권 베타 퍼널 (P14-19, 최근 28일, 사람 단위 합계): 잠금을 본 학생 → 코드 결과 → 만료 카드 → 이용 안내 출처
+--    체험자·활동일·지불 의향 같은 판단 숫자는 /admin 베타 절(beta_summary, monitoring.md "베타")
+select count(distinct anon_id) filter (where name = 'pass_lock_view')                                as lock_viewers,
+       count(distinct anon_id) filter (where name = 'access_code_submit' and props->>'result' = 'ok') as code_ok_users,
+       count(*) filter (where name = 'access_code_submit' and props->>'result' <> 'ok')             as code_fail_tries,
+       count(distinct anon_id) filter (where name = 'pass_expired_view')                             as expired_seen_users
+  from public.analytics_events
+ where occurred_at >= now() - interval '28 days';
+
+select props->>'from' as from, count(*) as views, count(distinct anon_id) as sessions
+  from public.analytics_events
+ where name = 'pricing_view' and occurred_at >= now() - interval '28 days'
+ group by 1 order by views desc;
+
+select props->>'world' || '권 ' || (props->>'stage') || '단계' as place, count(distinct anon_id) as students
+  from public.analytics_events
+ where name = 'pass_lock_view' and occurred_at >= now() - interval '28 days'
+ group by 1 order by students desc;
 ```

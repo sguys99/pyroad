@@ -120,6 +120,7 @@ export function PassExpiredCard({
         onOpenChange={setSheet}
         title="이용권이 있으면 모든 책을 펼칠 수 있어요"
         showCode={!usedTrial}
+        from="expired"
       />
     </section>
   );

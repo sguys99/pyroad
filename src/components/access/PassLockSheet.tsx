@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Lock } from 'lucide-react';
 
 import { MyPybaemStatic } from '@/components/profile/MyLook';
@@ -10,6 +10,8 @@ import { Sheet } from '@/components/ui/sheet';
 import { PASS_LOCK_KEEP, PASS_LOCK_TITLE } from './copy';
 import { PassLockPanel } from './PassLockPanel';
 import './passLock.css';
+
+type PanelProps = ComponentProps<typeof PassLockPanel>;
 
 /** 파이뱀 + 지금 어디인지(자물쇠 알약). 시트의 media, 잠금 안내 화면의 머리 */
 export function PassLockMedia({ where }: { where?: string }) {
@@ -44,6 +46,10 @@ interface PassLockSheetProps {
   title?: string;
   /** false 면 참여코드 칸 없음 (체험을 이미 쓴 학생, P14-16) */
   showCode?: boolean;
+  /** 잠금 자리 (분석 `pass_lock_view`, P14-19). 만료 카드처럼 잠금이 아닌 시트는 주지 않음 */
+  view?: PanelProps['view'];
+  /** 보호자님께 보내는 이용 안내 주소의 출처 (기본 lock) */
+  from?: PanelProps['from'];
 }
 
 /**
@@ -57,6 +63,8 @@ export function PassLockSheet({
   finalFocus,
   title = PASS_LOCK_TITLE,
   showCode,
+  view,
+  from,
 }: PassLockSheetProps) {
   return (
     <Sheet
@@ -72,6 +80,8 @@ export function PassLockSheet({
       <PassLockPanel
         onUnlocked={() => onOpenChange(false)}
         showCode={showCode}
+        view={view}
+        from={from}
       />
     </Sheet>
   );
@@ -80,10 +90,12 @@ export function PassLockSheet({
 /** 누르면 잠금 시트를 여는 버튼 (서버 컴포넌트 화면 — 잠긴 책 안내 등 — 에서 쓰는 클라이언트 조각) */
 export function PassLockButton({
   where,
+  view,
   children,
   ...button
 }: Omit<ButtonProps, 'onClick' | 'children'> & {
   where?: string;
+  view?: PanelProps['view'];
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -92,7 +104,12 @@ export function PassLockButton({
       <Button {...button} onClick={() => setOpen(true)}>
         {children}
       </Button>
-      <PassLockSheet open={open} onOpenChange={setOpen} where={where} />
+      <PassLockSheet
+        open={open}
+        onOpenChange={setOpen}
+        where={where}
+        view={view}
+      />
     </>
   );
 }

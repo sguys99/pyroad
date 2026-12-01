@@ -1804,6 +1804,7 @@ export type Database = {
         }[];
       };
       achievement_stats: { Args: { p_user_id: string }; Returns: Json };
+      beta_summary: { Args: never; Returns: Json };
       boss_answer: {
         Args: {
           p_answer: Json;

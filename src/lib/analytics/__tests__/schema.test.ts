@@ -265,7 +265,9 @@ describe('clientBatchSchema — 브라우저가 보낼 수 있는 것 (P1-17)', 
       'landing_cta_click',
       'landing_view',
       'motion_tier_change',
+      'pass_lock_view',
       'phone_quiz_pick',
+      'pricing_view',
       'pwa_install_prompt',
       'pwa_installed',
       'quiz_try_run',
@@ -368,6 +370,77 @@ describe('parseEventProps — 서버 이벤트 속성', () => {
       },
     ],
   ] as const)('%s %j → null', (name, props) => {
+    expect(parseEventProps(name, props)).toBeNull();
+  });
+});
+
+describe('이용권 이벤트 (P14-19) — 범주값만, 개인정보·코드 값은 거부', () => {
+  it('브라우저: 잠금 안내(책·스테이지 번호)·이용 안내(출처)를 받는다', () => {
+    expect(
+      clientBatchSchema.safeParse(
+        batch([
+          { name: 'pass_lock_view', props: { world: 1, stage: 4 } },
+          { name: 'pass_lock_view', props: { world: 2, stage: 0 } },
+          { name: 'pricing_view', props: { from: 'qr' }, path: '/pricing' },
+        ]),
+      ).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ['pass_lock_view', { world: 1, stage: 4, nickname: '철수' }],
+    ['pass_lock_view', { world: 1, stage: 'a1000000' }],
+    ['pass_lock_view', { world: 0, stage: 4 }],
+    ['pricing_view', { from: 'kakao-chat' }],
+    ['pricing_view', { from: 'lock', code: 'ABCDEFGH' }],
+    // 서버만 기록하는 이벤트는 브라우저가 보낼 수 없음
+    ['access_code_submit', { result: 'ok' }],
+    ['beta_feedback_submit', { role: 'guardian', satisfaction: 5 }],
+    ['pass_expired_view', { kind: 'trial' }],
+  ])('%s %j 는 거부', (name, props) => {
+    expect(clientBatchSchema.safeParse(batch([{ name, props }])).success).toBe(
+      false,
+    );
+  });
+
+  it('서버: 참여코드 결과·만료·설문 범주값', () => {
+    expect(
+      parseEventProps('access_code_submit', { result: 'used_up' }),
+    ).toEqual({ result: 'used_up' });
+    expect(parseEventProps('pass_expired_view', { kind: 'pass' })).toEqual({
+      kind: 'pass',
+    });
+    expect(
+      parseEventProps('beta_feedback_submit', {
+        role: 'guardian',
+        satisfaction: 4,
+        willingness: '12m',
+      }),
+    ).not.toBeNull();
+    expect(
+      parseEventProps('beta_feedback_submit', {
+        role: 'student',
+        satisfaction: 5,
+      }),
+    ).not.toBeNull();
+  });
+
+  it.each([
+    ['access_code_submit', { result: 'ok', code: 'ABCDEFGH' }],
+    ['access_code_submit', { result: 'ABCDEFGH' }],
+    [
+      'beta_feedback_submit',
+      {
+        role: 'guardian',
+        satisfaction: 4,
+        willingness: 'none',
+        comment: '좋아요',
+      },
+    ],
+    ['beta_feedback_submit', { role: 'guardian', satisfaction: 4, token: SID }],
+    ['beta_feedback_submit', { role: 'student', satisfaction: 6 }],
+    ['pass_expired_view', { kind: 'trial', ends_at: '2026-12-01' }],
+  ] as const)('서버 %s %j 는 기록하지 않음', (name, props) => {
     expect(parseEventProps(name, props)).toBeNull();
   });
 });

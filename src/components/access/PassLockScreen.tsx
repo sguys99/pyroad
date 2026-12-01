@@ -16,6 +16,8 @@ interface PassLockProps {
   backHref: string;
   /** 제목 단계: 화면은 h1, 카탈로그 견본은 h3 */
   heading?: 'h1' | 'h3';
+  /** 잠금 자리 (분석 `pass_lock_view`, P14-19) */
+  view?: { world: number; stage: number };
 }
 
 /** 잠금 안내 카드 한 장: 파이뱀 말 + `PassLockPanel` + 지도로 돌아가기 (화면·카탈로그가 같이 씀) */
@@ -23,6 +25,7 @@ export function PassLockCard({
   where,
   backHref,
   heading: H = 'h1',
+  view,
 }: PassLockProps) {
   return (
     <Card
@@ -39,7 +42,7 @@ export function PassLockCard({
         </H>
         <p className="pl-keep">{PASS_LOCK_KEEP}</p>
       </div>
-      <PassLockPanel />
+      <PassLockPanel view={view} />
       <div className="pl-screen-foot">
         <Button
           href={backHref}

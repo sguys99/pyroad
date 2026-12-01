@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   redeem: { data: null, error: null } as { data: unknown; error: unknown },
   rpc: vi.fn(),
   revalidatePath: vi.fn(),
+  track: vi.fn(),
 }));
 
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
@@ -20,6 +21,8 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({ rpc: mocks.rpc }),
 }));
+
+vi.mock('@/lib/analytics/server', () => ({ trackServerEvent: mocks.track }));
 
 import { POST } from '../route';
 
@@ -53,6 +56,7 @@ beforeEach(() => {
         : mocks.redeem,
     );
   mocks.revalidatePath.mockReset();
+  mocks.track.mockReset();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -62,6 +66,7 @@ describe('POST /api/access-pass/redeem (P14-14)', () => {
     const res = await post({ code: 'ABCD-EFGH' });
     expect(res.status).toBe(401);
     expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(mocks.track).not.toHaveBeenCalled();
   });
 
   it('성공: 로그인 id·정규화한 코드로 RPC, endsAt 응답, 월드맵 무효화', async () => {
@@ -84,6 +89,15 @@ describe('POST /api/access-pass/redeem (P14-14)', () => {
       p_code: 'ABCDEFGH',
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/world', 'layout');
+    // 분석 (P14-19): 결과만, 코드 값 없음
+    expect(mocks.track).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'u1',
+        name: 'access_code_submit',
+        props: { result: 'ok' },
+      }),
+    );
+    expect(JSON.stringify(mocks.track.mock.calls)).not.toMatch(/ABCD|abcd/);
   });
 
   it.each([
@@ -121,6 +135,7 @@ describe('POST /api/access-pass/redeem (P14-14)', () => {
     expect(res.status).toBe(422);
     expect(await res.json()).toEqual({ ok: false, result, message });
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
+    expect(mocks.track.mock.calls[0][0].props).toEqual({ result });
   });
 
   it('한도를 넘으면 429 + Retry-After, 형식 검사·RPC 전에', async () => {
@@ -130,6 +145,9 @@ describe('POST /api/access-pass/redeem (P14-14)', () => {
     expect(res.headers.get('Retry-After')).toBe('42');
     expect((await res.json()).message).toBe('잠깐 쉬었다가 다시 해 볼까요?');
     expect(calls('redeem_access_code')).toHaveLength(0);
+    expect(mocks.track.mock.calls[0][0].props).toEqual({
+      result: 'rate_limited',
+    });
   });
 
   it('RPC 오류는 500 일반 문구, DB 메시지를 내보내지 않음', async () => {

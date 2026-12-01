@@ -235,7 +235,7 @@ describe('이용권 플래그 (B막)', () => {
 
   it('켜면 /pricing 을 가리키는 말만 더함 (값·상품은 여기 없음)', async () => {
     const on = await render(true);
-    expect(on).toContain('href="/pricing"');
+    expect(on).toContain('href="/pricing?from=parents"');
     const added = textOf(on).replace(copy.CLOSING.pricing, '');
     expect(added).not.toMatch(PRICE);
     // 이용권이 생겨도 거짓이 되지 않는 말만

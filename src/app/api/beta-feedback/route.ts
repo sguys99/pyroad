@@ -13,6 +13,7 @@ import {
   type BetaRole,
 } from '@/lib/access/betaFeedback';
 import { loadBetaSurvey } from '@/lib/access/betaFeedbackServer';
+import { trackServerEvent } from '@/lib/analytics/server';
 
 /**
  * 베타 설문 받기 (P14-18, 계획서 B막 "베타 피드백·지표"). `POST { role, satisfaction, … }`
@@ -23,7 +24,8 @@ import { loadBetaSurvey } from '@/lib/access/betaFeedbackServer';
  * - 받는 때: 체험 10일째부터·이용권 만료 뒤(`loadBetaSurvey().open`, 리포트 화면과 같은 판단). 학생도 같은 규칙(만료 카드에서만 보임)
  * - 한 줄 의견은 게시판 금칙어 필터(`moderateText`) — 개인정보·연락처는 따로 안내. 하루 1회 = 00066 unique(23505) → 409
  * - 응답 `{ ok: true }` 또는 `{ ok: false, code, message }`. DB 오류 메시지·의견 글은 기록·응답에 넣지 않음.
- *   제한 모드(보호자 동의 전) 학생도 받음: 남에게 보이는 쓰기가 아님. 분석 이벤트(`beta_feedback_submit`)는 P14-19
+ *   제한 모드(보호자 동의 전) 학생도 받음: 남에게 보이는 쓰기가 아님.
+ * - 분석 이벤트 `beta_feedback_submit`(P14-19): 저장된 뒤 역할·만족도·(보호자) 지불 의향만. 의견 글·토큰은 넣지 않음
  */
 
 const RATE_LIMIT = { perMinute: 3, perDay: 10 };
@@ -117,6 +119,17 @@ export async function POST(request: Request) {
     reportServerError(error, { area: 'beta-feedback', op: 'insert' });
     return fail(role, 'server', 500);
   }
+  trackServerEvent({
+    headers: request.headers,
+    userId,
+    name: 'beta_feedback_submit',
+    props: {
+      role,
+      satisfaction: input.satisfaction,
+      ...(input.role === 'guardian' && { willingness: input.willingness }),
+    },
+    path: role === 'guardian' ? '/guardian/[id]' : '/world',
+  });
   return NextResponse.json(
     { ok: true },
     { headers: { 'Cache-Control': 'no-store' } },

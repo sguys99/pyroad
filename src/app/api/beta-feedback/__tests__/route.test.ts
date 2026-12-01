@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   insertError: null as { code: string; message: string } | null,
   rpc: vi.fn(),
   insert: vi.fn(),
+  track: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -34,6 +35,8 @@ vi.mock('@/lib/access/betaFeedbackServer', () => ({
   loadBetaSurvey: async () =>
     mocks.survey && { status: { kind: 'free' }, ...mocks.survey },
 }));
+
+vi.mock('@/lib/analytics/server', () => ({ trackServerEvent: mocks.track }));
 
 import { POST } from '../route';
 
@@ -66,6 +69,7 @@ beforeEach(() => {
   mocks.insert
     .mockReset()
     .mockImplementation(async () => ({ error: mocks.insertError }));
+  mocks.track.mockReset();
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -85,6 +89,29 @@ describe('POST /api/beta-feedback (P14-18)', () => {
       willingness: '3m',
       comment: null,
     });
+  });
+
+  it('분석 (P14-19): 저장된 뒤 역할·만족도·지불 의향만 — 의견 글·토큰 없음', async () => {
+    await guardian({ comment: '아이가 좋아해요' });
+    expect(mocks.track).toHaveBeenCalledTimes(1);
+    const ev = mocks.track.mock.calls[0][0];
+    expect(ev).toMatchObject({
+      userId: 'kid',
+      name: 'beta_feedback_submit',
+      props: { role: 'guardian', satisfaction: 4, willingness: '3m' },
+    });
+    expect(JSON.stringify(ev.props)).not.toMatch(/좋아해요|AbCdEf/);
+    mocks.track.mockReset();
+    await post({ role: 'student', satisfaction: 5 });
+    expect(mocks.track.mock.calls[0][0].props).toEqual({
+      role: 'student',
+      satisfaction: 5,
+    });
+    // 저장하지 못하면 남기지 않음
+    mocks.track.mockReset();
+    mocks.survey = { open: true, sentToday: true };
+    await guardian();
+    expect(mocks.track).not.toHaveBeenCalled();
   });
 
   it('보호자: 의견은 앞뒤 공백을 지우고 저장', async () => {
