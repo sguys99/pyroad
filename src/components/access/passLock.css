@@ -46,12 +46,15 @@
   /* ───────────── 몸통 */
   .pl {
     display: grid;
+    /* 열 너비를 부모에 맞춤(.pl·.pl-sec·.ps): auto 열이면 입력창 기본 너비 + 버튼이 최소 폭이 되어 360px 설정 카드 밖으로 버튼이 밀림 (P14-22) */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     /* 가운데 정렬 카드(실력 확인 안내 등) 안에서도 입력·설명은 왼쪽부터 */
     text-align: start;
   }
   .pl-sec {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     min-width: 0;
   }
@@ -197,6 +200,7 @@
 @layer components {
   .ps {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
   .ps-now {

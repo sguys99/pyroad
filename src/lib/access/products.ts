@@ -18,7 +18,7 @@ export const PASS_PRODUCTS: readonly PassProduct[] = [
 /** 참여코드 체험 (학생 한 명당 한 번) */
 export const TRIAL_DAYS = 14;
 
-/** 이용권 전 가입자에게 공지일부터 그대로 열어 두는 날수 (`legacy` 이용권) */
+/** 약관 시행일 전 가입자에게 시행일부터 그대로 열어 두는 날수 (`legacy` 이용권, 시행일 = 공지일 + 30일 §12-Q105) */
 export const LEGACY_GRACE_DAYS = 30;
 
 /** 한 달로 나눈 값. 실제보다 싸 보이지 않게 10원 단위로 올림 */

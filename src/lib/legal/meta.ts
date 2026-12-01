@@ -21,12 +21,13 @@ export const LEGAL_OPERATOR = {
 // 그때도 다시 동의는 받지 않았다(기존 동의 기록은 예전 버전 그대로, 새 가입·보호자 동의부터 새 버전으로 기록).
 
 // v1.4 이용권 개정(P14-21, §12-Q97): 약관 제11조(무료 범위·이용권·참여코드 체험)·부칙(기존 이용자 30일 유예)과
-// 처리방침(이용권·참여코드 사용 기록·베타 의견). 시행일 = 공지일 = v1.4 배포일(v0.9부터의 방식, §12-Q77) — 두 문서가 같은 날.
+// 처리방침(이용권·참여코드 사용 기록·베타 의견). 공지 먼저, 30일 뒤 배포(§12-Q105): 개정 공지일 N, 시행일 = v1.4 배포일 = N + 30일
+// — 두 문서가 같은 날. 기존 회원 legacy 이용권은 시행일 + 30일(LEGACY_PASS_END_DATE) 0시 KST까지.
 // 다시 동의는 받지 않는다(판단 근거와 질문: docs/legal/v1.0-review-questions.md F절).
-// TODO(P14-22 v1.4 런북, 배포 전): 아래 날짜를 실제 공지·배포일로 바꾸고 PASS_TERMS_DATE_CONFIRMED = true 로.
-//   같은 날을 `legacy` 이용권 SQL(ends_at = 이 날 + LEGACY_GRACE_DAYS)과 docs/release/v1.4-notice.md 의 날짜에도 쓴다.
-//   확정 전에는 Vercel Production 빌드가 실패한다(postbuild `scripts/release/check-legal-date.ts`)
-/** v1.4 개정 시행일 (YYYY-MM-DD). 지금 값은 자리표시 */
+// TODO(v1.4 런북 1절, 공지일에): 아래 날짜를 시행일(공지일 + 30일)로 바꾸고 PASS_TERMS_DATE_CONFIRMED = true 로.
+//   legacy 이용권 SQL 은 운영 묶음을 만들 때 이 값을 그대로 읽고(scripts/release/build-release-sql.mjs), 공지 문안
+//   docs/release/v1.4-notice.md 의 날짜는 손으로 맞춘다. 확정 전에는 Vercel Production 빌드가 실패한다(postbuild `scripts/release/check-legal-date.ts`)
+/** v1.4 개정 시행일 = 배포일 (YYYY-MM-DD). 지금 값은 자리표시. 이 줄 형식을 바꾸면 build-release-sql.mjs passTermsDate 도 */
 export const PASS_TERMS_DATE = '2026-12-08';
 /** 위 날짜를 실제 배포일로 확정했는지 */
 export const PASS_TERMS_DATE_CONFIRMED: boolean = false;

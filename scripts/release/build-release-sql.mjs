@@ -24,6 +24,22 @@ import { fileURLToPath } from 'node:url';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const MIG = join(REPO, 'supabase/migrations');
 const SEED = join(REPO, 'supabase/seed.sql');
+// v1.4 기존 회원 legacy 이용권 (P14-22). 날짜는 약관 시행일 한 곳(meta.ts PASS_TERMS_DATE)에서
+const LEGACY = join(REPO, 'scripts/release/v1.4-legacy-passes.sql');
+const META = join(REPO, 'src/lib/legal/meta.ts');
+/** 마이그레이션이 아닌 묶음 부품 */
+const EXTRA_PARTS = ['seed', 'legacy'];
+
+/** meta.ts 의 약관 시행일·확정 여부 (TS 를 실행하지 않고 읽음) */
+export function passTermsDate(text = readFileSync(META, 'utf8')) {
+  const date = /export const PASS_TERMS_DATE = '(\d{4}-\d{2}-\d{2})';/.exec(
+    text,
+  )?.[1];
+  if (!date)
+    throw new Error('src/lib/legal/meta.ts 에서 PASS_TERMS_DATE 를 찾지 못함');
+  const confirmed = /PASS_TERMS_DATE_CONFIRMED: boolean = true;/.test(text);
+  return { date, confirmed };
+}
 
 /**
  * 운영 적용 순서대로. `dir` 은 출력 폴더 아래 하위 폴더('' = 바로 아래, v0.4 가 처음 쓰던 자리라 그대로 둠).
@@ -267,13 +283,14 @@ export const RELEASES = [
         file: '1_먼저실행.sql',
         stage: 1,
         head: [
-          '-- pyRoad v1.4 (Phase 14 B막 이용권 병합) 운영 적용: ① 추가형 마이그레이션 (00063 무료 범위 stages.is_free · 00064 이용권·참여코드, 스테이지 잠금 확장 · 00065 만료 카드 본 기록 설정 키 · 00066 베타 설문 · 00067 베타 지표 집계 함수) + 콘텐츠 seed (무료 스테이지 표시)',
-          '-- feat/access-pass 병합(앱 배포) 전에 실행. 실패하면 전체가 되돌려집니다. docs/release/v1.4-runbook.md',
+          '-- pyRoad v1.4 (Phase 14 B막 이용권 병합) 운영 적용: ① 추가형 마이그레이션 (00063 무료 범위 stages.is_free · 00064 이용권·참여코드, 스테이지 잠금 확장 · 00065 만료 카드 본 기록 설정 키 · 00066 베타 설문 · 00067 베타 지표 집계 함수) + 콘텐츠 seed (무료 스테이지 표시) + 기존 회원 legacy 이용권 (시행일 + 30일)',
+          '-- 시행일 당일, feat/access-pass 병합(앱 배포) 전에 실행. 실패하면 전체가 되돌려집니다. docs/release/v1.4-runbook.md 3절',
         ],
         // B132: ALTER TABLE stages 가 잠금을 기다리는 동안 학생 요청이 막히지 않게 10초 안에 못 얻으면 전체를 되돌림
         setup: ["SET LOCAL lock_timeout = '10s';"],
-        // seed 는 00063 뒤 (stages.is_free 열이 생긴 뒤에 값을 넣음). 00064 는 seed 앞이어도 한 트랜잭션이라 잠깐도 잠기지 않음
-        parts: ['00063', '00064', '00065', '00066', '00067', 'seed'],
+        // seed 는 00063 뒤 (stages.is_free 열이 생긴 뒤에 값을 넣음). 00064 는 seed 앞이어도 한 트랜잭션이라 잠깐도 잠기지 않음.
+        // legacy = 기존 회원 30일 이용권(scripts/release/v1.4-legacy-passes.sql, 00064 뒤) — 같은 트랜잭션이라 잠금 확장과 함께 들어감
+        parts: ['00063', '00064', '00065', '00066', '00067', 'seed', 'legacy'],
       },
     ],
   },
@@ -315,7 +332,7 @@ export function assertReleases(files, releases = RELEASES) {
   if (dupName.length) throw new Error(`릴리즈 이름이 겹침: ${dupName}`);
   const listed = releases
     .flatMap((r) => r.bundles.flatMap((b) => b.parts))
-    .filter((p) => p !== 'seed');
+    .filter((p) => !EXTRA_PARTS.includes(p));
   const dup = listed.filter((p, i) => listed.indexOf(p) !== i);
   if (dup.length) throw new Error(`묶음에 두 번 들어간 마이그레이션: ${dup}`);
   const missing = [...files.keys()].filter(
@@ -328,7 +345,7 @@ export function assertReleases(files, releases = RELEASES) {
   for (const r of releases)
     for (const b of r.bundles)
       for (const p of b.parts) {
-        if (p === 'seed') continue;
+        if (EXTRA_PARTS.includes(p)) continue;
         if (!files.has(p)) throw new Error(`마이그레이션 파일 없음: ${p}`);
         const tagged3 = /^-- 릴리즈 단계: ③/m.test(
           readFileSync(files.get(p), 'utf8'),
@@ -354,10 +371,26 @@ export function seedBundle(releases = RELEASES) {
 /** 묶음 하나의 SQL (LF) */
 export function bundleText(bundle, files) {
   const out = [...bundle.head, 'BEGIN;', ...(bundle.setup ?? []), ''];
+  // 시행일이 자리표시면 파일 맨 위에도 (950KB 끝의 legacy 머리만으로는 안 보임)
+  if (bundle.parts.includes('legacy') && !passTermsDate().confirmed)
+    out.unshift(
+      `-- ⚠ 약관 시행일 ${passTermsDate().date} 은 자리표시입니다 (meta.ts PASS_TERMS_DATE_CONFIRMED = false). 운영에 붙여 넣지 마세요 — v1.4 런북 1절`,
+    );
   for (const p of bundle.parts) {
     if (p === 'seed' && bundle !== seedBundle()) {
       out.push(
         '-- ===== content seed: 이 묶음은 이미 운영에 적용됨. 지금 seed.sql 은 최신 스키마용이라 마지막 릴리즈 묶음에서만 넣음 (B76) =====',
+        '',
+      );
+      continue;
+    }
+    if (p === 'legacy') {
+      const { date, confirmed } = passTermsDate();
+      out.push(
+        `-- ===== legacy 이용권: 약관 시행일 ${date}${confirmed ? '' : ' (⚠ 자리표시 — meta.ts PASS_TERMS_DATE_CONFIRMED = false, 운영에 붙여 넣지 말 것)'} =====`,
+        readFileSync(LEGACY, 'utf8')
+          .replace(/\s+$/, '')
+          .replaceAll(":'terms_date'", `'${date}'`),
         '',
       );
       continue;

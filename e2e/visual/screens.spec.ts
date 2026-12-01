@@ -29,14 +29,20 @@ const NICK = '시각용';
 const MOTION = { tier: 'full', reduced: 'on' } as const;
 
 type Cookies = { name: string; value: string }[];
-const users: Record<'progress' | 'newbie' | 'celeb', Cookies> = {
+const users: Record<
+  'progress' | 'newbie' | 'celeb' | 'free' | 'trial',
+  Cookies
+> = {
   progress: [],
   newbie: [],
   celeb: [],
+  free: [],
+  trial: [],
 };
 let newbieId = '';
 let celebId = '';
 let shareId = '';
+let trialCodeId = '';
 
 const s1 = stage(1);
 const quizStage = stages().find((s) => s.quizzes.length > 0)!;
@@ -81,8 +87,63 @@ test.beforeAll(async () => {
   celebId = celeb.id;
   await completeQuests(celeb.id, s1.quests.slice(0, -1), { withBoss: false });
   users.celeb = await celeb.signIn();
+
+  // 이용권 화면 (P14-22). createSocialUser 가 주는 1년 이용권을 지우고 B막 규칙으로:
+  // 무료 범위(1~3단계)를 다 깬 이용권 없는 학생 · 참여코드 체험이 KST 기준 사흘 남은 학생(HUD "D-2"가 시각과 무관하게)
+  const free = await make(true, `${NICK}4`);
+  await db.from('entitlements').delete().eq('user_id', free.id);
+  await completeQuests(
+    free.id,
+    stages().flatMap((s) => (s.order <= 3 ? s.quests : [])),
+  );
+  users.free = await free.signIn();
+
+  const trial = await make(true, `${NICK}5`);
+  const { data: code, error: codeError } = await db
+    .from('access_codes')
+    .insert({
+      code: `VS${Date.now().toString(36).toUpperCase().slice(-6)}`
+        .replace(/[01ILO]/g, 'Z')
+        .slice(0, 8),
+      label: 'e2e 시각 회귀',
+      max_redemptions: 1,
+      redeem_until: new Date(Date.now() + 864e5).toISOString(),
+    })
+    .select('id')
+    .single();
+  if (codeError) throw new Error(codeError.message);
+  trialCodeId = code.id;
+  const k = new Date(Date.now() + 9 * 3600e3);
+  const kstMidnightIn3Days = Date.UTC(
+    k.getUTCFullYear(),
+    k.getUTCMonth(),
+    k.getUTCDate() + 3,
+  );
+  await db.from('entitlements').delete().eq('user_id', trial.id);
+  for (const [table, row] of [
+    ['access_code_redemptions', { code_id: code.id, user_id: trial.id }],
+    [
+      'entitlements',
+      {
+        user_id: trial.id,
+        source: 'access_code',
+        access_code_id: code.id,
+        starts_at: new Date(Date.now() - 11 * 864e5).toISOString(),
+        ends_at: new Date(kstMidnightIn3Days - 9 * 3600e3).toISOString(),
+      },
+    ],
+  ] as const) {
+    const { error: e } = await db.from(table).insert(row);
+    if (e) throw new Error(`${table}: ${e.message}`);
+  }
+  users.trial = await trial.signIn();
 });
-test.afterAll(deleteSocialUsers);
+test.afterAll(async () => {
+  // 코드 FK 가 RESTRICT 라 사용자(이용권·사용 기록 CASCADE)를 먼저
+  await deleteSocialUsers();
+  if (trialCodeId)
+    await adminClient().from('access_codes').delete().eq('id', trialCodeId);
+});
 
 /** 결정적으로: 동작 줄이기 사본·폰 퀴즈 쪽지 본 것·Math.random 씨앗 */
 async function open(
@@ -158,6 +219,7 @@ const dynamic = (page: Page) => [
   page.getByTestId('learning-calendar'), // 프로필 학습 달력 (이달·오늘)
   page.locator('.pf-medals'), // 최근 업적 (같은 시각에 받은 것끼리 순서가 바뀜·받은 날)
   page.getByText(/^\d{4}년 \d{1,2}월 \d{1,2}일$/), // 게시판 글 쓴 날
+  page.locator('.ps-now .pl-p'), // 설정 > 이용권 상태 설명 (이용권 마지막 날, P14-16)
 ];
 
 async function shoot(page: Page, name: string, width: number) {
@@ -493,5 +555,43 @@ test('공유 페이지 (비로그인)', async ({ browser, baseURL, request }) =>
           .evaluate((el: HTMLImageElement) => el.naturalWidth),
       )
       .toBe(1200);
+  });
+});
+
+// 이용권 (P14-22): 4단계 잠금 시트 · 설정 > 이용권(코드 칸·보호자님께) · 체험 D-n HUD · 책장의 "이용권" 책
+test('이용권 잠금 시트 (무료 범위를 깬 뒤 4단계)', async ({
+  browser,
+  baseURL,
+}) => {
+  await screen(browser, baseURL!, 'pass-lock-sheet', 'free', async (page) => {
+    await page.goto('/world');
+    await settle(page);
+    // 잠김 표시(aria-disabled)라 Playwright 는 비활성으로 봄 → force
+    await page
+      .locator(`[data-stage-id="${stage(4).id}"] .wn-hit`)
+      .click({ force: true });
+    await expect(page.getByTestId('pass-lock-sheet')).toBeVisible();
+  });
+});
+
+test('설정 이용권 (이용권 없음)', async ({ browser, baseURL }) => {
+  await screen(browser, baseURL!, 'settings-pass', 'free', async (page) => {
+    await page.goto('/settings#pass');
+    await expect(page.getByTestId('pass-code-input')).toBeVisible();
+  });
+});
+
+test('월드맵 체험 D-n (HUD)', async ({ browser, baseURL }) => {
+  await screen(browser, baseURL!, 'hud-trial', 'trial', async (page) => {
+    await page.goto('/world');
+    // 스트리밍 중엔 숨은 사본(S:n)이 하나 더 있음 → 내용만 확인 (settle 이 사본이 사라질 때까지 기다림)
+    await expect(page.getByTestId('hud-trial').first()).toHaveText('D-2');
+  });
+});
+
+test('책장 (이용권 책)', async ({ browser, baseURL }) => {
+  await screen(browser, baseURL!, 'worlds-pass', 'free', async (page) => {
+    await page.goto('/worlds');
+    await expect(page.getByTestId('book-pass').first()).toBeVisible();
   });
 });
