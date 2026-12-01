@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { isValidElement, type ReactElement } from 'react';
+import { PassLockScreenLazy } from '@/components/access/PassLockScreenLazy';
 
 // 퀘스트 페이지의 스테이지 잠금 가드 (B38)
 
@@ -206,7 +207,7 @@ describe('퀘스트 페이지: 스테이지 잠금 (B38)', () => {
     mocks.entitlements.current = [];
     const el = (await render()) as ReactElement<Record<string, unknown>>;
     expect(mocks.redirect).not.toHaveBeenCalled();
-    expect((el.type as { name: string }).name).toBe('PassLockScreen');
+    expect(el.type).toBe(PassLockScreenLazy);
     expect(el.props).toMatchObject({
       where: '2단계 갈림길',
       backHref: '/world',

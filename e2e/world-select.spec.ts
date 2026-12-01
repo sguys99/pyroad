@@ -190,6 +190,8 @@ test.describe('월드 선택 (P5-01)', () => {
         solution: '',
       })),
     );
+    // 느린 러너에서는 실측이 minimal 로 내려 배경음악을 끈다(budget.bgm, P14-22) → 단계를 고정해 곡 전환만 본다
+    await setTier(e2eUser.id, 'full');
     // 배경음악 켬 (기본 꺼짐). 기기 값이 서버 값보다 늦게 바뀐 것으로
     await page.addInitScript(() => {
       localStorage.setItem(
@@ -234,6 +236,7 @@ test.describe('월드 선택 (P5-01)', () => {
     await page.waitForTimeout(300);
     await expect(html).toHaveAttribute('data-bgm', 'world2');
     await expect(html).toHaveAttribute('data-bgm-playing', 'world2');
+    await setTier(e2eUser.id, 'auto');
   });
 
   // 스크린샷 (보고용): E2E_SHOTS=<폴더> 일 때만. 360·768·1280 × full·minimal

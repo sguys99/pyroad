@@ -15,7 +15,7 @@ import { serverWorlds } from '@/lib/world/serverWorlds';
 import { worldPath } from '@/lib/world/worldBook';
 import { lastFreeStageId } from '@/lib/world/stageOrder';
 import { getPassStatus } from '@/lib/access/status';
-import { PassLockScreen } from '@/components/access/PassLockScreen';
+import { PassLockScreenLazy as PassLockScreen } from '@/components/access/PassLockScreenLazy';
 import type { QuestWithStage, UserProgress } from '@/lib/types/database';
 
 interface Props {
