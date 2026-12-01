@@ -48,6 +48,11 @@ describe('FAQ 데이터', () => {
     expect(free).toMatch(/이용권.*베타라 참여코드로 체험/);
     expect(free).not.toMatch(/\d\s*원|₩/);
     expect(FAQ.map((f) => f.a).join(' ')).not.toMatch(/모두 무료|평생|언제나/);
+    // 더보기 = 보호자용 이용 안내(출처 faq, P14-21). 꺼지면 약관
+    expect(FAQ.find((f) => f.id === 'free')!.more).toEqual({
+      href: '/pricing?from=faq',
+      label: '이용 안내',
+    });
   });
 
   it('AI 답은 운영과 같다: 준비한 답, 본인 키를 등록한 때만 전송 (§12-Q80·P9-17)', () => {

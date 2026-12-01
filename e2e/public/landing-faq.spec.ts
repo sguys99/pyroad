@@ -38,7 +38,7 @@ async function contentTransition(page: Page): Promise<string> {
 }
 
 test.describe('랜딩 FAQ (P4-08)', () => {
-  test('키보드로 질문을 열고 닫으며, 답과 약관 링크가 보인다', async ({
+  test('키보드로 질문을 열고 닫으며, 답과 이용 안내 링크가 보인다', async ({
     page,
   }) => {
     await page.goto('/');
@@ -50,9 +50,10 @@ test.describe('랜딩 FAQ (P4-08)', () => {
     await page.keyboard.press('Enter');
     await expect(item).toHaveAttribute('open', '');
     await expect(item.getByText(/1권 1~3단계는 무료/)).toBeVisible();
+    // 이용권을 켠 B막(P14-21): 보호자용 이용 안내로 (출처 faq)
     await expect(
-      item.getByRole('link', { name: '이용약관 보기' }),
-    ).toHaveAttribute('href', '/terms');
+      item.getByRole('link', { name: '이용 안내 보기' }),
+    ).toHaveAttribute('href', '/pricing?from=faq');
     await page.keyboard.press('Space');
     await expect(item).not.toHaveAttribute('open', '');
   });

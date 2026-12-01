@@ -177,7 +177,8 @@ export interface AnalyticsEventProps {
 
 /**
  * `/pricing?from=` 출처 (P14-19). lock = 잠금 시트·안내 화면의 보호자님께 보내기, qr = 그 QR, settings = 설정·`/redeem`의 이용권 상태,
- * expired = 만료 카드, report = 보호자 리포트, parents = 보호자 안내 `/parents`, direct = 그 밖(검색·주소 직접)
+ * expired = 만료 카드, report = 보호자 리포트, parents = 보호자 안내 `/parents`, faq = 랜딩 FAQ "무료인가요?"(P14-21),
+ * direct = 그 밖(검색·주소 직접)
  */
 export const PRICING_FROM = [
   'lock',
@@ -186,6 +187,7 @@ export const PRICING_FROM = [
   'expired',
   'report',
   'parents',
+  'faq',
   'direct',
 ] as const;
 export type PricingFrom = (typeof PRICING_FROM)[number];

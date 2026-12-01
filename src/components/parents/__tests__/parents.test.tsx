@@ -134,8 +134,10 @@ describe('보호자 안내 /parents (P14-06)', () => {
   it('법적 고지에 같은 사실이 있음 (바뀌면 여기 문구도 고친다)', () => {
     const terms = JSON.stringify(TERMS);
     const privacy = JSON.stringify(PRIVACY);
+    // "아이 화면에는 결제하는 곳이 없고, 확률형 뽑기도 없어요" = 약관 제11조 (P14-21 개정)
+    expect(terms).toContain('유료 아이템과 확률형 뽑기를 제공하지 않습니다');
     expect(terms).toContain(
-      '결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다',
+      '아동 이용자가 보는 학습 화면에는 결제 기능과 가격을 두지 않습니다',
     );
     expect(terms).toContain('학습 기능만 이용할 수 있으며');
     expect(terms).toContain('정해진 스티커로만 반응할 수 있으며');

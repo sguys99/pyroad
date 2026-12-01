@@ -1,4 +1,5 @@
 import { PASS_ENABLED } from '@/lib/access/flags';
+import { pricingPath } from '@/lib/analytics/events';
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/seo/site';
 import type { JsonLd } from '@/lib/seo/structuredData';
 
@@ -11,7 +12,7 @@ export interface FaqItem {
   q: string;
   a: string;
   /** 답 뒤에 붙는 자세히 보기 링크 (같은 사이트 공개 페이지만) */
-  more?: { href: '/terms' | '/privacy'; label: string };
+  more?: { href: string; label: string };
 }
 
 export const FAQ: readonly FaqItem[] = [
@@ -29,13 +30,16 @@ export const FAQ: readonly FaqItem[] = [
   },
   {
     // 이용권 켬(P14-20): 무료 범위 = stage.yaml `free`(1권 1~3단계, §12-Q96, 테스트가 콘텐츠와 대조 — 랜딩 글꼴 서브셋 때문에
-    // 커리큘럼 생성물을 import하지 않고 글자로), 베타 = 참여코드 체험·판매 전(§12-Q91). 꺼지면 A막 문구(약관 제11조 "서비스는 무료")
+    // 커리큘럼 생성물을 import하지 않고 글자로), 베타 = 참여코드 체험·판매 전(§12-Q91). 꺼지면 A막 문구(A막 약관 제11조 "서비스는 무료")
+    // 더보기: 켜면 보호자용 이용 안내(약관 제11조와 같은 사실, P14-21), 꺼지면 /pricing 이 404 라 약관
     id: 'free',
     q: '무료인가요?',
     a: PASS_ENABLED
       ? '1권 1~3단계는 무료이고, 그다음은 이용권으로 이어 가요. 지금은 베타라 참여코드로 체험해요.'
       : '네, 지금은 무료예요. 아이 화면에는 결제하는 곳도 확률형 뽑기도 없어요.',
-    more: { href: '/terms', label: '이용약관' },
+    more: PASS_ENABLED
+      ? { href: pricingPath('faq'), label: '이용 안내' }
+      : { href: '/terms', label: '이용약관' },
   },
   {
     // Pyodide 자체 호스팅 + Web Worker: 파이썬이 브라우저 안에서 실행된다

@@ -85,7 +85,7 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102, 되돌릴 때)', () => {
     expect(p.disallow.join()).not.toContain('pricing');
   });
 
-  it('주소·값은 정해 둔 파일에만: 학생 화면(`(protected)` 등)과 랜딩은 링크하지 않고 클라이언트 컴포넌트는 값을 읽지 않음', () => {
+  it('주소·값은 정해 둔 파일에만: 학생 화면(`(protected)`·로그인·온보딩)은 링크하지 않고 클라이언트 컴포넌트는 값을 읽지 않음', () => {
     const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
       .filter((f) => /\.(ts|tsx|css)$/.test(f) && !f.includes('__tests__'))
       .map((f) => [f, readFileSync(join(SRC, f), 'utf8')] as const);
@@ -103,10 +103,28 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102, 되돌릴 때)', () => {
       'components/pricing/copy.ts', // 주석
       'lib/access/products.ts', // 주석
       'lib/analytics/events.ts', // pricingPath(출처) — 주소만 (P14-19)
+      'lib/legal/terms.ts', // 약관 제11조 무료 범위 안내 링크 (P14-21)
       'lib/security/csp.ts',
       'lib/seo/site.ts',
       'lib/seo/structuredData.ts', // 랜딩 WebApplication Offer 의 url (P14-20)
     ]);
+    // pricingPath(출처 붙은 주소)를 쓰는 곳: 보호자 쪽 화면 + 학생 잠금 시트 + 랜딩 FAQ "무료인가요?"(P14-21, 이용권을 켠 때만)
+    expect(having(/\bpricingPath\(/)).toEqual([
+      'app/pricing/qr.svg/route.ts',
+      'components/access/PassLockPanel.tsx',
+      'components/guardian-report/GuardianReportView.tsx',
+      'components/landing/sections/faq/faq.ts',
+      'components/parents/ParentsGuide.tsx',
+      'lib/analytics/events.ts',
+    ]);
+    // 학생 로그인·온보딩 화면은 이용 안내를 링크하지 않는다 (A막부터 그대로)
+    expect(
+      having(/pricing/).filter((f) =>
+        /^(components\/auth|app\/auth|app\/onboarding|components\/onboarding)\//.test(
+          f,
+        ),
+      ),
+    ).toEqual([]);
     // 값·문구 모듈은 서버 파일만 import 한다
     const readers = having(/(access\/products|pricing\/copy|\.\/copy)'/).filter(
       (f) => f.includes('pricing'),
