@@ -6,6 +6,8 @@ import {
   TileGrid,
 } from '@/components/monitoring/MonitoringParts';
 import { sampleSummary } from '@/lib/monitoring/sample';
+import { CodeList, IssueCodeForm, type AdminCodeRow } from '@/components/access/AdminCodes';
+import { codeNotice } from '@/lib/access/adminCodes';
 import { Demo, Section } from './ui';
 
 /** 운영 지표 (P12-09): 관리자 `/admin` 조각과 견본 값으로 그린 전체 화면 (실제 데이터 아님) */
@@ -49,6 +51,26 @@ export function MonitoringSection() {
       <Demo label="전체 화면 (견본 7일)" data-testid="monitoring-demo">
         <MonitoringDashboard data={sampleSummary()} sentryUrl={null} basePath="/dev/design" />
       </Demo>
+      <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        <Demo label="참여코드 발급 (P14-17)" note="/admin/codes · 서버가 코드 생성" surface="card">
+          <IssueCodeForm today="2026-12-01" defaultUntil="2026-12-31" maxUntil="2027-12-02" />
+        </Demo>
+        <Demo label="참여코드 목록" note="받는 중 · 다 씀 · 마감 지남 · 꺼짐 — 사용 수만, 학생 목록 없음" surface="card">
+          <CodeList rows={CODE_SAMPLES} readOnly />
+        </Demo>
+      </div>
     </Section>
   );
 }
+
+const CODE_SAMPLES: AdminCodeRow[] = (
+  [
+    ['ABCDEFGH', 'OO맘카페 12월', 14, 50, 12, '2026-12-31T14:59:59Z', true, false],
+    ['KMNP2345', '방과후 교실 시범', 30, 20, 20, '2026-12-20T14:59:59Z', true, false],
+    ['QRST6789', '11월 체험단', 14, 30, 27, '2026-11-30T14:59:59Z', true, true],
+    ['WXYZ2389', '잘못 만든 코드', 14, 10, 0, '2026-12-31T14:59:59Z', false, false],
+  ] as const
+).map(([code, label, duration_days, max_redemptions, redeemed_count, redeem_until, active, expired]) => {
+  const row = { id: code, code, label, duration_days, max_redemptions, redeemed_count, redeem_until, active, expired };
+  return { ...row, notice: codeNotice(row) };
+});

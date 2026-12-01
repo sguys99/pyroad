@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { BackLink } from '@/components/ui/back-link';
+import { Button } from '@/components/ui/button';
 import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard';
 import { isAdminUser } from '@/lib/admin';
 import { parseRange } from '@/lib/monitoring/metrics';
@@ -23,8 +24,11 @@ export default async function AdminPage({
 
   return (
     <div className="mx-auto grid max-w-lg content-start gap-4 px-4 py-4 sm:py-6 md:max-w-6xl">
-      <div className="flex min-h-touch items-center">
+      <div className="flex min-h-touch items-center justify-between gap-3">
         <BackLink href="/world">월드맵</BackLink>
+        <Button href="/admin/codes" variant="secondary" size="sm">
+          참여코드
+        </Button>
       </div>
       {result.ok ? (
         <MonitoringDashboard data={result.data} sentryUrl={sentryIssuesUrl()} />
