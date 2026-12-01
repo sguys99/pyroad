@@ -123,8 +123,8 @@ test.describe('퀘스트 전체 플로우', () => {
       '내 글자 틀린 글자',
     );
 
-    // 대사창 글자가 나오는 동안 블립 (2~3글자마다)
-    expect(await sfx()).toContain('blip');
+    // 대사창 글자가 나오는 동안 블립 (2~3글자마다). 느린 러너에서는 채점 대사가 늦게 치기 시작하므로 기다림 (P14-22)
+    await expect.poll(sfx).toContain('blip');
 
     // 에러: 'bug'는 결과 쪽지에 버그버그가 들어올 때 (세션이 채점 직후 따로 울리지 않음)
     await clearSfx();
