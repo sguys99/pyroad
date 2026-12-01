@@ -13,6 +13,7 @@ import {
   Shield,
   Store,
   TrendingUp,
+  Ticket,
 } from 'lucide-react';
 
 import { Button, IconButton } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import { Toast, ToastRegion } from '@/components/ui/toast';
 import { MyAvatar } from '@/components/profile/MyLook';
 import { LogoutButton } from '@/components/LogoutButton';
 import { SoundToggle } from '@/components/sound/SoundToggle';
+import { dDayLabel } from '@/components/access/copy';
 import { getXPProgress } from '@/lib/quest/xp';
 import type { Streak } from '@/lib/time/streak';
 
@@ -54,6 +56,8 @@ export interface WorldHudProps {
   missions?: ReactNode;
   /** 코인을 안 받은 업적 수 (P8-10) → 메뉴 버튼·"업적 도감" 줄에 금색 점 */
   achievementsReady?: number;
+  /** 체험 남은 날(`daysLeft`, 오늘 포함) — 끝이 가까울 때만 값(`trialHudDays`, P14-16). 없으면 칩 없음 */
+  trialDays?: number | null;
   /** 관리자(`isAdminUser`, 서버가 판별)면 메뉴 맨 아래에 "운영 지표" (P12-09). 학생 화면에는 그리지 않음 */
   admin?: boolean;
 }
@@ -156,6 +160,7 @@ export function WorldHud({
   missions,
   achievementsReady = 0,
   admin = false,
+  trialDays = null,
 }: WorldHudProps) {
   const soon = missions ? [] : SOON;
   const soonName = soon.map((s) => s.label).join('·');
@@ -242,6 +247,25 @@ export function WorldHud({
         </Link>
 
         {missions}
+
+        {/* 체험 D-n (P14-16): 끝이 가까울 때만 작은 칩 → 설정 > 이용권. 금색 아님(보상이 아님) */}
+        {trialDays !== null && (
+          <Link
+            href="/settings#pass"
+            className="wh-chip wh-trial focus-ring"
+            aria-label={
+              trialDays <= 1
+                ? '체험은 오늘까지예요, 이용권 보기'
+                : `체험 마지막 날까지 ${trialDays - 1}일 남았어요, 이용권 보기`
+            }
+            data-testid="hud-trial"
+          >
+            <Ticket aria-hidden />
+            <span aria-hidden className="wh-trial-l font-display">
+              {dDayLabel(trialDays)}
+            </span>
+          </Link>
+        )}
 
         {soon.length > 0 && (
           <>

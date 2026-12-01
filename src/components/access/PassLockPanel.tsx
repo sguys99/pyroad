@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Link2, Share2 } from 'lucide-react';
 
@@ -46,16 +53,28 @@ type Tone = 'good' | 'warn';
  */
 export function PassLockPanel({
   onUnlocked,
+  initialCode = '',
+  showCode = true,
+  showGuardian = true,
+  doneAction,
 }: {
   /** 코드가 통과해 화면을 새로 받기 직전 (시트를 닫는 등) */
   onUnlocked?: () => void;
+  /** 미리 채울 코드 (§12-Q104 ① `/redeem?code=`, P14-16). 채우기만 하고 자동 제출하지 않음 */
+  initialCode?: string;
+  /** false 면 참여코드 묶음 없음 (이미 체험을 쓴 학생 — 설정·만료 카드, P14-16) */
+  showCode?: boolean;
+  /** false 면 보호자님께 묶음 없음 (이용권이 넉넉히 남은 학생 — 설정, P14-16) */
+  showGuardian?: boolean;
+  /** 코드가 통과한 뒤 결과 문구 아래 버튼 (`/redeem`의 "모험 지도로", P14-16) */
+  doneAction?: ReactNode;
 }) {
   const router = useRouter();
   const play = useSfx();
   const { budget } = useMotionTier();
   const inputId = useId();
   const msgId = useId();
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(initialCode);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [msg, setMsg] = useState<{ text: string; tone: Tone } | null>(null);
@@ -128,59 +147,63 @@ export function PassLockPanel({
 
   return (
     <div className="pl">
-      <section className="pl-sec" aria-labelledby={`${inputId}-t`}>
-        <h3 id={`${inputId}-t`} className="pl-h font-display">
-          참여코드가 있나요?
-        </h3>
-        <p className="pl-p">
-          선생님이나 보호자님께 받은 8글자 코드를 넣으면 바로 열려요.
-        </p>
-        <form className="pl-form" onSubmit={(e) => void submit(e)} noValidate>
-          <label htmlFor={inputId} className="sr-only">
-            참여코드 8글자
-          </label>
-          <input
-            id={inputId}
-            className="pl-input font-display"
-            value={code}
-            onChange={(e) => {
-              setCode(formatAccessCodeInput(e.target.value));
-              if (msg?.tone === 'warn') setMsg(null);
-            }}
-            placeholder="ABCD-EFGH"
-            autoComplete="off"
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="done"
-            maxLength={9}
-            readOnly={done}
-            aria-invalid={msg?.tone === 'warn' || undefined}
-            aria-describedby={msgId}
-            data-testid="pass-code-input"
-          />
-          <Button
-            type="submit"
-            loading={busy}
-            disabled={done}
-            icon={done ? <Check aria-hidden /> : undefined}
-            data-testid="pass-code-submit"
+      {/* 통과한 뒤 화면을 새로 받아 showCode 가 false(체험 씀)가 돼도 결과 문구는 남김 */}
+      {(showCode || done) && (
+        <section className="pl-sec" aria-labelledby={`${inputId}-t`}>
+          <h3 id={`${inputId}-t`} className="pl-h font-display">
+            참여코드가 있나요?
+          </h3>
+          <p className="pl-p">
+            선생님이나 보호자님께 받은 8글자 코드를 넣으면 바로 열려요.
+          </p>
+          <form className="pl-form" onSubmit={(e) => void submit(e)} noValidate>
+            <label htmlFor={inputId} className="sr-only">
+              참여코드 8글자
+            </label>
+            <input
+              id={inputId}
+              className="pl-input font-display"
+              value={code}
+              onChange={(e) => {
+                setCode(formatAccessCodeInput(e.target.value));
+                if (msg?.tone === 'warn') setMsg(null);
+              }}
+              placeholder="ABCD-EFGH"
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="done"
+              maxLength={9}
+              readOnly={done}
+              aria-invalid={msg?.tone === 'warn' || undefined}
+              aria-describedby={msgId}
+              data-testid="pass-code-input"
+            />
+            <Button
+              type="submit"
+              loading={busy}
+              disabled={done}
+              icon={done ? <Check aria-hidden /> : undefined}
+              data-testid="pass-code-submit"
+            >
+              {done ? '열렸어요' : '코드 넣기'}
+            </Button>
+          </form>
+          <p
+            id={msgId}
+            role="status"
+            className="pl-msg"
+            data-tone={msg?.tone}
+            data-testid="pass-code-message"
           >
-            {done ? '열렸어요' : '코드 넣기'}
-          </Button>
-        </form>
-        <p
-          id={msgId}
-          role="status"
-          className="pl-msg"
-          data-tone={msg?.tone}
-          data-testid="pass-code-message"
-        >
-          {msg?.text}
-        </p>
-      </section>
+            {msg?.text}
+          </p>
+          {done && doneAction}
+        </section>
+      )}
 
-      <GuardianShare />
+      {showGuardian && <GuardianShare />}
     </div>
   );
 }

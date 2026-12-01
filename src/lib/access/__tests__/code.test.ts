@@ -66,3 +66,16 @@ describe('입력 중 자동 하이픈 (P14-15)', () => {
     expect(formatAccessCodeInput('ABCD-'.slice(0, -1))).toBe('ABCD');
   });
 });
+
+describe('/redeem 코드 채우기 (P14-16, §12-Q104 ①)', () => {
+  it('정규화해 XXXX-XXXX, 없으면 빈 값, 틀리면 null', async () => {
+    const { redeemInitialCode } = await import('../codeFormat');
+    expect(redeemInitialCode('py7km2qr')).toBe('PY7K-M2QR');
+    expect(redeemInitialCode(' PY7K-M2QR ')).toBe('PY7K-M2QR');
+    expect(redeemInitialCode(['ABCD-EFGH', 'ZZZZ-ZZZZ'])).toBe('ABCD-EFGH');
+    expect(redeemInitialCode(undefined)).toBe('');
+    expect(redeemInitialCode('')).toBe('');
+    expect(redeemInitialCode('ABCD-EFG0')).toBeNull();
+    expect(redeemInitialCode(`ABCDEFGH${'x'.repeat(100)}`)).toBeNull();
+  });
+});

@@ -40,6 +40,10 @@ interface PassLockSheetProps {
   /** 누른 곳 (예: "4단계 반복의 숲", "그림책 2권 코드 바다") */
   where?: string;
   finalFocus?: () => HTMLElement | null;
+  /** 제목 (기본 파이뱀 말 "여기부터는…". 만료 카드는 다른 말, P14-16) */
+  title?: string;
+  /** false 면 참여코드 칸 없음 (체험을 이미 쓴 학생, P14-16) */
+  showCode?: boolean;
 }
 
 /**
@@ -51,19 +55,24 @@ export function PassLockSheet({
   onOpenChange,
   where,
   finalFocus,
+  title = PASS_LOCK_TITLE,
+  showCode,
 }: PassLockSheetProps) {
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={PASS_LOCK_TITLE}
+      title={title}
       description={PASS_LOCK_KEEP}
       media={<PassLockMedia where={where} />}
       align="center"
       finalFocus={finalFocus}
       data-testid="pass-lock-sheet"
     >
-      <PassLockPanel onUnlocked={() => onOpenChange(false)} />
+      <PassLockPanel
+        onUnlocked={() => onOpenChange(false)}
+        showCode={showCode}
+      />
     </Sheet>
   );
 }

@@ -20,6 +20,9 @@ import { WORLDS } from '@/lib/world/worlds';
 import { isStageOpen, type WorldWithStatus } from '@/lib/world/getStageStatuses';
 import { PassLockSheet } from '@/components/access/PassLockSheet';
 import { PassLockCard } from '@/components/access/PassLockScreen';
+import { PassStatusPanel } from '@/components/access/PassStatusPanel';
+import { PassExpiredCard } from '@/components/access/PassExpiredCard';
+import type { PassStatus } from '@/lib/access/status';
 import { LockedBook } from '@/components/world/book/LockedBook';
 import { WorldBook } from '@/components/world/book/WorldBook';
 import { WorldMapHead } from '@/components/world/book/WorldMapHead';
@@ -622,6 +625,49 @@ function RetroDemo() {
   );
 }
 
+// 설정 > 이용권 (P14-16): 무료(코드 칸) · 체험을 쓴 무료(안내) · 체험 D-n · 이용권(곧 끝남). 기준 시각 고정
+const PASS_NOW = new Date('2026-12-01T01:00:00Z');
+const PASS_BASE = { endsAt: null, daysLeft: null, usedTrial: false, ended: null };
+const PASS_STATES: [label: string, status: PassStatus][] = [
+  ['무료 (참여코드 칸)', { ...PASS_BASE, kind: 'free' }],
+  ['무료 · 체험을 이미 씀 (코드 칸 대신 안내)', { ...PASS_BASE, kind: 'free', usedTrial: true }],
+  ['체험 D-5', { ...PASS_BASE, kind: 'trial', usedTrial: true, endsAt: '2026-12-06T15:00:00Z', daysLeft: 6 }],
+  ['이용권 · 곧 끝남 (코드 칸 + 보호자님께)', { ...PASS_BASE, kind: 'pass', endsAt: '2026-12-05T15:00:00Z', daysLeft: 5 }],
+];
+
+function PassStatusDemo() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      {PASS_STATES.map(([label, status]) => (
+        <figure key={label} className="grid content-start gap-1" data-testid="pass-status-demo">
+          <figcaption className="text-caption text-text-muted">{label}</figcaption>
+          <div className="rounded-2xl bg-card p-4 shadow-card" data-surface="raised">
+            <PassStatusPanel status={status} now={PASS_NOW} />
+          </div>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+function PassExpiredDemo() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      {(
+        [
+          ['체험이 끝남 (체험을 씀 → 보호자님께)', { kind: 'trial', endsAt: '2026-11-30T15:00:00Z' }, true],
+          ['이용권(유예)이 끝남 · 체험 안 씀 → 참여코드', { kind: 'pass', endsAt: '2026-11-30T15:00:00Z' }, false],
+        ] as const
+      ).map(([label, ended, usedTrial]) => (
+        <figure key={label} className="grid content-start gap-1" data-testid="pass-expired-demo">
+          <figcaption className="text-caption text-text-muted">{label}</figcaption>
+          <PassExpiredCard ended={ended} usedTrial={usedTrial} onSeen={() => {}} />
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 // 월드맵 HUD (P5-07): 스트릭 0 · 1(오늘) · 7(오늘 아직) · 긴 닉네임 · 최고 레벨. 코인 0 · 45 · 1,280 · 12.3만(640px 미만 줄여 씀, P8-04)
 const HUDS: [string, WorldHudProps][] = [
   ['스트릭 0일 (꺼진 불꽃) · Lv 1', { name: '파이', totalXp: 40, level: 1, coins: 0, streak: { days: 0, today: false } }],
@@ -631,6 +677,9 @@ const HUDS: [string, WorldHudProps][] = [
   ['오늘의 미션 1/3 (P8-07)', { name: '파이', totalXp: 280, level: 2, coins: 45, streak: { days: 1, today: true }, missions: <MissionHudButton state={{ day: '2026-11-11', missions: [MISSION('quest_2', '퀘스트 2개 클리어', 'quest_clear', 2, 2, 1), MISSION('review_1', '복습 도전 1개 끝내기', 'review', 2, 1, 1, true), MISSION('no_hint_1', '힌트 없이 퀘스트 1개 클리어', 'no_hint', 2, 1, 0)], pending: [] }} /> }],
   ['받을 보상 있음 (금색 점)', { name: '코딩왕', totalXp: 1000, level: 4, coins: 1280, streak: { days: 7, today: false }, missions: <MissionHudButton state={MISSION_SAMPLES[0][1]} /> }],
   ['스트릭 방패 2개 · 어제를 방패가 지킴 (P8-08, 불꽃을 누르면 쪽지)', { name: '파이', totalXp: 280, level: 2, coins: 45, streak: { days: 5, today: false }, shields: 2, shieldSaved: true }],
+  // 체험 D-n (P14-16): 체험이고 마지막 날까지 3일 이하일 때만. 미션 칸과 함께(좁은 폭에서 가장 붐비는 줄)
+  ['체험 D-3 (P14-16)', { name: '코딩왕', totalXp: 1000, level: 4, coins: 1280, streak: { days: 7, today: false }, trialDays: 4, missions: <MissionHudButton state={MISSION_SAMPLES[0][1]} /> }],
+  ['체험 오늘까지 (P14-16)', { name: '파이', totalXp: 280, level: 2, coins: 45, streak: { days: 1, today: true }, trialDays: 1 }],
   ['미션 읽는 중 (자리만)', { name: '파이', totalXp: 40, level: 1, coins: 0, streak: { days: 0, today: false }, missions: <MissionHudPlaceholder /> }],
 ];
 
@@ -754,6 +803,20 @@ export function WorldMapSection() {
         data-testid="pass-lock-demo"
       >
         <PassLockDemo />
+      </Demo>
+      <Demo
+        label="설정 > 이용권 (P14-16)"
+        note="상태 줄(무료 / 체험 D-n 알약 / 이용권 ~마지막 날, KST) 아래에 잠금 시트 몸통을 그대로. 체험은 평생 한 번이라 체험을 쓴 학생은 코드 칸 대신 안내(본인 entitlements 의 참여코드 줄로 판단, 막는 것은 RPC). 보호자님께는 이용권이 없거나 7일 안에 끝날 때만. /redeem?code= 바로가기도 같은 몸통(코드를 채워 두기만, 버튼으로 확인 → 통과하면 ‘모험 지도로 가기’). D-n = 마지막 날까지 남은 날, 마지막 날은 ‘오늘까지’. 초록 알약(금색 아님)"
+        data-testid="pass-status-demo-section"
+      >
+        <PassStatusDemo />
+      </Demo>
+      <Demo
+        label="만료 첫 방문 카드 (P14-16)"
+        note="체험·이용권이 끝난 다음 첫 방문에 한 번, 월드맵 맨 위. 보인 순간 서버에 본 기록(users.settings.pass, 기기와 무관), 이 방문 동안은 남음. 그동안 모은 것은 그대로 + 무료 스테이지는 계속. 체험을 썼으면 ‘보호자님께 보여 주기’, 안 썼으면 ‘참여코드 넣기’ → 잠금 시트. 출석 카드 쪽지와 같은 등장 한 번(연출 단계별, 동작 줄이기 없음). 학생 피드백(만족도 + 이모지)은 P14-18 에서 이 카드에"
+        data-testid="pass-expired-demo-section"
+      >
+        <PassExpiredDemo />
       </Demo>
       {sea?.map && (
         <Demo

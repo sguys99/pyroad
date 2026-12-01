@@ -12,6 +12,7 @@ import { currentStreak } from '@/lib/time/streak';
 import { shieldSavedYesterday } from '@/lib/world/attendance';
 import { AttendanceMenuSection } from '@/components/world/AttendanceCard';
 import { isAdmin } from '@/lib/admin';
+import { trialHudDays } from '@/components/access/copy';
 
 /**
  * HUD 미션 칸 (P8-07): 서버 RPC `daily_missions_today`(service_role, 확인한 사용자 id)로 오늘 미션·진행을 읽고,
@@ -59,6 +60,7 @@ export async function WorldHudBar({ data }: { data: WorldMapData }) {
       shields={s?.shields ?? 0}
       achievementsReady={data.achievementsReady}
       admin={admin}
+      trialDays={trialHudDays(data.pass)}
       shieldSaved={!!s && shieldSavedYesterday(s, dailyStatus.attendance.today)}
       attendance={
         dailyStatus && (

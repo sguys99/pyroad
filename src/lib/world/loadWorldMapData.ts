@@ -7,7 +7,8 @@ import { loadUserApiKeys } from '@/lib/tutor/apiKeys';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { worldDailyStatusRpc } from '@/lib/quest/rewardRpc';
 import { kstStartOfDay, kstToday } from '@/lib/time/kst';
-import { getPassStatus } from '@/lib/access/status';
+import { expiredNotice, getPassStatus } from '@/lib/access/status';
+import { loadOwnUserRow } from '@/lib/supabase/ownUserRow';
 
 import { toWorldMapData, type WorldMapData } from './mapData';
 import { serverWorlds } from './serverWorlds';
@@ -61,6 +62,7 @@ export async function loadWorldMapData(): Promise<WorldMapData | null> {
     retro,
     skillChecks,
     pass,
+    ownRow,
   ] = await Promise.all([
     getAuthUser(),
     // 본인 API 키는 service_role 전용 테이블에 있어 확인한 id 로만 (B13)
@@ -117,11 +119,13 @@ export async function loadWorldMapData(): Promise<WorldMapData | null> {
     getAuthUser().then(({ user }) =>
       user ? getPassStatus(supabase, user.id) : null,
     ),
+    // 만료 카드 본 기록 settings.pass (P14-16, 00065). 로그인 레이아웃이 이미 읽은 값(React cache)
+    loadOwnUserRow(),
     // 뱃지는 월드맵에 보이지 않아(옛 ProfileSummary 를 HUD 가 대신함, P5-07) 읽지 않는다. 프로필 화면이 따로 읽음
   ]);
   if (!user) return null;
 
-  return toWorldMapData(
+  const data = toWorldMapData(
     user.id,
     {
       stages: stages.data ?? [],
@@ -142,4 +146,6 @@ export async function loadWorldMapData(): Promise<WorldMapData | null> {
     serverWorlds(),
     today,
   );
+  // 이용권 표시 (P14-16): HUD 체험 D-n·만료 카드. 판단은 서버 SQL 이라 표시용
+  return { ...data, pass, passExpired: expiredNotice(pass, ownRow?.settings) };
 }

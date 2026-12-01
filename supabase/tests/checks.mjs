@@ -3651,7 +3651,7 @@ async function groupRpc(u) {
     group: 'rpc',
     id: 'SET-2',
     role: 'service_role',
-    op: 'patch_user_settings (P2-14, 00020): motion·sound 를 동시에 바꿔도 둘 다 남음 · 다른 키 400 · 없는 사용자 false',
+    op: 'patch_user_settings (P2-14 00020, P14-16 00065): motion·sound 를 동시에 바꿔도 둘 다 남음 · pass 키(만료 카드 본 기록) 허용 · 다른 키 400 · 없는 사용자 false',
     deny: ['mismatch', 'error'],
     allow: ['ok'],
     run: async () => {
@@ -3673,6 +3673,10 @@ async function groupRpc(u) {
       ]);
       if (a.status !== 200 || b.status !== 200 || a.json !== true || b.json !== true)
         return { actual: 'error', detail: `${a.status}/${b.status} ${errMsg(a)} ${errMsg(b)}` };
+      // 만료 카드 본 기록 (P14-16, 00065)
+      const pass = { expiredSeen: '2026-12-01T00:00:00.000Z' };
+      const p = await rpc('patch_user_settings', { p_user_id: x.id, p_patch: { pass } });
+      if (p.status !== 200 || p.json !== true) return { actual: 'error', detail: `pass ${p.status} ${errMsg(p)}` };
       const bad = await rpc('patch_user_settings', { p_user_id: x.id, p_patch: { theme: { dark: true } } });
       const notObj = await rpc('patch_user_settings', { p_user_id: x.id, p_patch: { sound: 1 } });
       const missing = await rpc('patch_user_settings', {
@@ -3681,7 +3685,7 @@ async function groupRpc(u) {
       });
       // jsonb 는 키 순서를 바꾸므로 DB 에서 jsonb 로 비교
       const same = one(
-        `select settings = ${sqlStr(JSON.stringify({ motion, sound }))}::jsonb from public.users where id = '${x.id}'`,
+        `select settings = ${sqlStr(JSON.stringify({ motion, sound, pass }))}::jsonb from public.users where id = '${x.id}'`,
       );
       return (
         (same === 't'
@@ -3694,7 +3698,7 @@ async function groupRpc(u) {
           '거부',
           { bad: 400, badMsg: 'invalid_settings_key', notObj: 400, missing: false },
           { bad: bad.status, badMsg: errMsg(bad), notObj: notObj.status, missing: missing.json },
-        ) || { actual: 'ok', detail: 'motion·sound 둘 다 남음, 다른 키·객체 아닌 값 거부' }
+        ) || { actual: 'ok', detail: 'motion·sound·pass 모두 남음, 다른 키·객체 아닌 값 거부' }
       );
     },
   });
