@@ -219,6 +219,12 @@ test('보호자 리포트: 이용권 상태 + 만료 뒤 베타 설문 → 감�
     await expect(page.getByTestId('guardian-pass')).toContainText(
       '이용권 기간이 끝났습니다',
     );
+    // 이용 안내는 보호자 화면에서만, 출처 report (P14-20)
+    await expect(
+      page
+        .getByTestId('guardian-pass')
+        .getByRole('link', { name: '이용권 값과 참여코드 안내 보기' }),
+    ).toHaveAttribute('href', '/pricing?from=report');
     const survey = page.getByTestId('guardian-survey');
     await expect(survey).toContainText('개인정보는 적지 말아');
     // 금액은 상품 값에서

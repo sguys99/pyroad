@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PASS_ENABLED } from '@/lib/access/flags';
+import { ISSUE_LIMITS } from '@/lib/access/adminCodes';
 import { PASS_PRODUCTS, TRIAL_DAYS, monthlyPrice } from '@/lib/access/products';
 import { findLeaks, secretNeedles } from '@/lib/content/leakScan';
 import { loadContent } from '@/lib/content/load';
@@ -63,9 +64,10 @@ const textOf = (html: string) =>
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ');
 
-describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
-  it('지금은 꺼져 있음', () => {
-    expect(PASS_ENABLED).toBe(false);
+describe('이용 안내 /pricing 꺼짐 (§12-Q102, 되돌릴 때)', () => {
+  it('지금은 켜져 있음 (P14-20). 참여코드 기본 날수 = 안내하는 체험 날수', () => {
+    expect(PASS_ENABLED).toBe(true);
+    expect(ISSUE_LIMITS.durationDays.default).toBe(TRIAL_DAYS);
   });
 
   it('404: 요청마다 렌더하고 제목·설명도 없음, sitemap·정적 CSP 목록에 없음', async () => {
@@ -103,6 +105,7 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
       'lib/analytics/events.ts', // pricingPath(출처) — 주소만 (P14-19)
       'lib/security/csp.ts',
       'lib/seo/site.ts',
+      'lib/seo/structuredData.ts', // 랜딩 WebApplication Offer 의 url (P14-20)
     ]);
     // 값·문구 모듈은 서버 파일만 import 한다
     const readers = having(/(access\/products|pricing\/copy|\.\/copy)'/).filter(
@@ -114,7 +117,12 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
       'components/pricing/copy.ts',
     ]);
     // + 보호자 베타 설문의 지불 의향 글자(P14-18, 보호자 리포트·관리자 목록만, server-only)
-    const priced = [...readers, 'lib/access/betaFeedbackServer.ts'].sort();
+    // + 랜딩 WebApplication Offer(P14-20, 서버 컴포넌트 StructuredData 만)
+    const priced = [
+      ...readers,
+      'lib/access/betaFeedbackServer.ts',
+      'lib/seo/structuredData.ts',
+    ].sort();
     expect(having(/access\/products'|components\/pricing\//)).toEqual(priced);
     expect(
       priced.filter((f) => having(/['"]use client['"]/).includes(f)),
@@ -174,6 +182,13 @@ describe('이용 안내 /pricing 켜짐 (B막)', () => {
     expect(html.match(/<h1\b/g)).toHaveLength(1);
   });
 
+  it('참여코드는 운영자가 나눠 줌 + 문의는 약관과 같은 메일 (P14-20)', async () => {
+    const { html, text } = await render();
+    expect(text).toContain('운영자가 코드를 나눠 드리고 있어요');
+    const { LEGAL_OPERATOR } = await import('@/lib/legal/meta');
+    expect(html).toContain(`href="mailto:${LEGAL_OPERATOR.email}"`);
+  });
+
   it('무료 범위는 1권 1~3단계 33퀘스트 (§12-Q96), 나머지와 더하면 전체', async () => {
     const { text } = await render();
     expect(copy.FREE_QUESTS).toBe(33);
@@ -224,6 +239,7 @@ describe('이용 안내 /pricing 켜짐 (B막)', () => {
       copy.RANGE.order,
       copy.RANGE.always,
       copy.BETA.lead,
+      copy.BETA.ask,
       ...copy.BETA.steps.map((x) => x.body),
       ...copy.PRICING_FAQ.map((f) => f.a),
       copy.CLOSING.body,

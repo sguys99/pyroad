@@ -173,7 +173,6 @@ describe('공개 커리큘럼 페이지 (P14-05)', () => {
       expect(nodeOf(html, 'Course')).toMatchObject({
         description: worldCopy(w.slug).description,
         provider: { '@type': 'Organization', name: 'pyRoad' },
-        isAccessibleForFree: true,
       });
       const crumbs = nodeOf(html, 'BreadcrumbList').itemListElement as {
         name: string;
@@ -205,9 +204,16 @@ describe('공개 커리큘럼 페이지 (P14-05)', () => {
 });
 
 describe('이용권 플래그 (B막)', () => {
-  it('지금은 꺼져 있고 이용권·가격·무료 범위를 말하지 않음 ("무료로 시작"만)', async () => {
-    expect(PASS_ENABLED).toBe(false);
-    for (const html of pages) {
+  it('지금은 켜져 있음 (P14-20)', () => {
+    expect(PASS_ENABLED).toBe(true);
+  });
+
+  it('끄면(되돌릴 때) 이용권·가격·무료 범위를 말하지 않고, 무료 강의 구조화 데이터 ("무료로 시작"만)', async () => {
+    const off = await renderAll(false);
+    expect(nodeOf(off[1], 'Course')).toMatchObject({
+      isAccessibleForFree: true,
+    });
+    for (const html of off) {
       expect(textOf(html)).not.toMatch(PRICE);
       expect(html).toContain('무료로 시작하기');
     }

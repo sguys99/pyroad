@@ -8,6 +8,7 @@ import { WorldCoverArt } from '@/components/landing/sections/worlds/WorldCoverAr
 import { Card } from '@/components/ui/card';
 import { PASS_PRODUCTS, monthlyPrice, won } from '@/lib/access/products';
 import { curriculumPath } from '@/lib/curriculum/curriculum';
+import { LEGAL_OPERATOR } from '@/lib/legal/meta';
 import { breadcrumbList, type Crumb } from '@/lib/seo/curriculumStructuredData';
 import { SITE_NAME, resolveSiteUrl } from '@/lib/seo/site';
 import { worldTint } from '@/lib/world/worldBook';
@@ -40,7 +41,7 @@ export function PricingGuide() {
       crumbs={CRUMBS}
       jsonLd={{
         '@context': 'https://schema.org',
-        // 이용권 Offer 는 살 수 있게 된 뒤(C막)에
+        // 상품 Offer 는 랜딩 WebApplication 한 곳(structuredData.ts, 같은 상품을 두 번 적지 않음)
         '@graph': [
           breadcrumbList(CRUMBS, siteUrl),
           buildFaqStructuredData(PRICING_FAQ),
@@ -155,6 +156,15 @@ export function PricingGuide() {
             {BETA.heading}
           </h2>
           <p>{BETA.lead}</p>
+          <p>
+            {BETA.ask}{' '}
+            <a
+              href={`mailto:${LEGAL_OPERATOR.email}`}
+              className="cu-more focus-ring"
+            >
+              {LEGAL_OPERATOR.email}
+            </a>
+          </p>
         </div>
         <ol className="pg-steps" role="list">
           {BETA.steps.map((s, i) => (

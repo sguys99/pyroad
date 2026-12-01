@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GRADE_LEVEL } from '@/lib/curriculum/copy';
+import { CURRICULUM } from '@/lib/curriculum/curriculum';
 import { LEGAL_OPERATOR } from '@/lib/legal/meta';
 import { buildFaqStructuredData, FAQ } from '../sections/faq/faq';
 import { FaqSection } from '../sections/FaqSection';
@@ -37,10 +38,15 @@ describe('FAQ 데이터', () => {
     expect(FAQ.find((f) => f.id === 'age')!.a).toContain(GRADE_LEVEL);
   });
 
-  it('무료는 지금의 사실만, 약속처럼 쓰지 않는다 (§12-Q91)', () => {
+  it('무료는 사실만: 무료 범위(콘텐츠 free)·이용권·베타 체험, 약속처럼 쓰지 않는다 (§12-Q91·Q96, P14-20)', () => {
     const free = FAQ.find((f) => f.id === 'free')!.a;
-    expect(free).toContain('지금은 무료');
-    expect(free).toContain('아이 화면에는 결제');
+    const last = CURRICULUM.flatMap((w) =>
+      w.stages.filter((s) => s.free).map((s) => [w.order, s.order]),
+    ).at(-1)!;
+    // 무료는 맨 앞에 이어짐(content:build 검사)이라 마지막 무료 스테이지로 범위가 정해짐
+    expect(free).toContain(`${last[0]}권 1~${last[1]}단계는 무료`);
+    expect(free).toMatch(/이용권.*베타라 참여코드로 체험/);
+    expect(free).not.toMatch(/\d\s*원|₩/);
     expect(FAQ.map((f) => f.a).join(' ')).not.toMatch(/모두 무료|평생|언제나/);
   });
 

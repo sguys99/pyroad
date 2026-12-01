@@ -17,6 +17,8 @@ import { guardianPassCopy } from '@/components/access/copy';
 import { PybaemStatic } from '@/components/characters/rig';
 import { UserAvatar } from '@/components/profile/UserAvatar';
 import { cn } from '@/lib/utils';
+import { PASS_ENABLED } from '@/lib/access/flags';
+import { pricingPath } from '@/lib/analytics/events';
 import type { PassStatus } from '@/lib/access/status';
 import type { Willingness } from '@/lib/access/betaFeedback';
 import {
@@ -26,6 +28,10 @@ import {
 } from '@/lib/guardian-report/report';
 import { DailyBars } from './DailyBars';
 import { GuardianReportActions } from './GuardianReportActions';
+
+/** 보호자 안내·이용 안내로 가는 글자 링크 */
+const FOOT_LINK =
+  'inline-flex min-h-touch w-fit items-center rounded-md text-small font-bold text-primary-text underline underline-offset-4 focus-ring';
 
 /** 로고 줄 (공유 페이지와 같은 모양) */
 function ReportHeader() {
@@ -340,7 +346,6 @@ export function GuardianReportView({
           </div>
         </Panel>
 
-        {/* 이용 안내 페이지 링크는 P14-20 (B막 플래그와 함께) */}
         {pass && (
           <Panel title="이용권" icon={<Ticket />} testId="guardian-pass">
             <div className="grid gap-1">
@@ -350,6 +355,16 @@ export function GuardianReportView({
               <p className="m-0 text-small text-pretty text-muted-foreground">
                 {pass.detail}
               </p>
+              {/* 값·참여코드는 이용 안내 한 곳에 (P14-20, 출처 report) */}
+              {PASS_ENABLED && (
+                <Link
+                  href={pricingPath('report')}
+                  prefetch={false}
+                  className={`${FOOT_LINK} print:hidden`}
+                >
+                  이용권 값과 참여코드 안내 보기
+                </Link>
+              )}
             </div>
           </Panel>
         )}
@@ -380,7 +395,7 @@ export function GuardianReportView({
           <Link
             href="/parents"
             prefetch={false}
-            className="inline-flex min-h-touch w-fit items-center rounded-md text-small font-bold text-primary-text underline underline-offset-4 focus-ring print:hidden"
+            className={`${FOOT_LINK} print:hidden`}
           >
             pyRoad 보호자 안내 보기
           </Link>

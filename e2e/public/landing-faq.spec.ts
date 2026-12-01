@@ -49,7 +49,7 @@ test.describe('랜딩 FAQ (P4-08)', () => {
     await summary.focus();
     await page.keyboard.press('Enter');
     await expect(item).toHaveAttribute('open', '');
-    await expect(item.getByText(/지금은 무료예요/)).toBeVisible();
+    await expect(item.getByText(/1권 1~3단계는 무료/)).toBeVisible();
     await expect(
       item.getByRole('link', { name: '이용약관 보기' }),
     ).toHaveAttribute('href', '/terms');

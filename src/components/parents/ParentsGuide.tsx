@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PybaemStatic } from '@/components/characters/rig';
+import { freeRangeText } from '@/components/curriculum/AccessNote';
 import { CurriculumMap } from '@/components/curriculum/CurriculumMap';
 import { ShotFigure } from '@/components/curriculum/CurriculumWorldPage';
 import { PublicShell, StartButton } from '@/components/curriculum/PublicShell';
@@ -19,6 +20,7 @@ import { breadcrumbList, type Crumb } from '@/lib/seo/curriculumStructuredData';
 import { SITE_NAME, resolveSiteUrl } from '@/lib/seo/site';
 import { worldTint } from '@/lib/world/worldBook';
 import {
+  ACCESS,
   CLOSING,
   DAY,
   HERO,
@@ -309,6 +311,26 @@ export function ParentsGuide() {
                 <li key={l}>{l}</li>
               ))}
             </ul>
+            {PASS_ENABLED && (
+              <>
+                <h3 className="pg-h3 font-display">{ACCESS.heading}</h3>
+                <ul className="pg-rules">
+                  <li>{freeRangeText()}</li>
+                  {ACCESS.rules.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+                <p>
+                  <Link
+                    href={pricingPath('parents')}
+                    prefetch={false}
+                    className="cu-more focus-ring"
+                  >
+                    {ACCESS.link}
+                  </Link>
+                </p>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -330,18 +352,6 @@ export function ParentsGuide() {
             <LegalLink href="/terms">이용약관</LegalLink>과{' '}
             <LegalLink href="/privacy">개인정보처리방침</LegalLink>에 있어요.
           </p>
-          {PASS_ENABLED && (
-            <p>
-              {CLOSING.pricing}{' '}
-              <Link
-                href={pricingPath('parents')}
-                prefetch={false}
-                className="cu-more focus-ring"
-              >
-                이용 안내
-              </Link>
-            </p>
-          )}
           <StartButton size="lg" />
         </div>
       </section>
