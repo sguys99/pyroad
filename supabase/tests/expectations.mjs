@@ -803,6 +803,25 @@ export const EXPECT = {
     activateIn: 'P14-13',
     note: '코드 행 FOR UPDATE + users 잠금: 동시 입력에도 max_redemptions·1인 1회를 넘지 않음',
   },
+  // ── 베타 설문 (P14-18, ① 00066) ──
+  'BF-1': {
+    expect: 'deny',
+    requires: 'public.beta_feedback',
+    activateIn: 'P14-18',
+    note: '비로그인·학생은 의견을 못 읽음 — 관리자 목록도 service_role(/admin/feedback)',
+  },
+  'BF-2': {
+    expect: 'deny',
+    requires: 'public.beta_feedback',
+    activateIn: 'P14-18',
+    note: '쓰기는 /api/beta-feedback(service_role: 토큰·로그인, 받는 때, 요청 한도, 금칙어)만 — 직접 INSERT·고치기·지우기 불가',
+  },
+  'BF-3': {
+    expect: 'allow',
+    requires: 'public.beta_feedback',
+    activateIn: 'P14-18',
+    note: '00066 표 규칙: 하루 1회(user·role·KST 날짜 unique), 학생은 만족도만·보호자는 지불 의향 필수, 만족도 1~5, 의견 ≤ 500자, users ON DELETE CASCADE',
+  },
   // ── 실력 확인 퀴즈 (P10-03, ① 00052) ──
   'SKC-1': {
     expect: 'deny',

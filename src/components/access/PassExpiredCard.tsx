@@ -25,7 +25,7 @@ interface PassExpiredCardProps {
   usedTrial: boolean;
   /** 본 기록 (기본 `/api/access-pass/expired-seen`. 카탈로그·테스트용) */
   onSeen?: () => Promise<void> | void;
-  /** 학생 피드백(만족도 + 이모지) 자리 — P14-18 에서 채움 */
+  /** 학생 의견(이모지 = 만족도, `StudentFeedbackPick`, P14-18) */
   feedback?: ReactNode;
 }
 

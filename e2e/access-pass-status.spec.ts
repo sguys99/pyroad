@@ -1,4 +1,5 @@
 // 이용권 상태 화면 (P14-16): /redeem 바로가기(코드 채우기만·로그인 너머 쿠키), 설정 > 이용권, HUD 체험 D-n, 만료 카드 한 번.
+// 베타 설문 (P14-18): 만료 카드 학생 이모지, 보호자 리포트 이용권 상태·설문(하루 1회).
 // 테스트 사용자는 auth.setup 이 준 1년 admin 이용권이 있어 테스트마다 이용권 행을 바꾸고 끝나면 되돌린다
 
 import { test, expect } from './support/test';
@@ -33,6 +34,7 @@ async function clearPass(userId: string) {
   const db = adminClient();
   await db.from('entitlements').delete().eq('user_id', userId);
   await db.from('access_code_redemptions').delete().eq('user_id', userId);
+  await db.from('beta_feedback').delete().eq('user_id', userId);
 }
 
 test.afterEach(async ({ e2eUser }) => {
@@ -170,7 +172,98 @@ test('만료 첫 방문 카드: 한 번 보이고 다시 오면 없음', async (
   await card.scrollIntoViewIfNeeded();
   expect((await seen).status()).toBe(200);
   await expect(page.getByTestId('hud-trial')).toHaveCount(0);
+  // 학생 의견 (P14-18): 이모지를 고르면 바로 보냄 → 감사 한 줄, 만족도만 저장
+  const sent = page.waitForResponse('**/api/beta-feedback');
+  await card.getByRole('button', { name: '재미있었어요', exact: true }).click();
+  expect((await sent).status()).toBe(200);
+  await expect(card.getByTestId('student-feedback')).toContainText('고마워요');
+  const { data: fb } = await db
+    .from('beta_feedback')
+    .select('role, satisfaction, willingness, comment')
+    .eq('user_id', e2eUser.id);
+  expect(fb).toEqual([
+    { role: 'student', satisfaction: 4, willingness: null, comment: null },
+  ]);
   await page.reload();
   await expect(page.getByTestId('world-hud')).toBeVisible();
   await expect(page.getByTestId('pass-expired')).toHaveCount(0);
+});
+
+test('보호자 리포트: 이용권 상태 + 만료 뒤 베타 설문 → 감사 · 하루 1회', async ({
+  e2eUser,
+  browser,
+  baseURL,
+}, testInfo) => {
+  await clearPass(e2eUser.id);
+  const db = adminClient();
+  // 유예 이용권이 끝남 → 만료 뒤라 설문을 받음
+  await db.from('entitlements').insert({
+    user_id: e2eUser.id,
+    source: 'legacy',
+    starts_at: new Date(Date.now() - 30 * DAY).toISOString(),
+    ends_at: new Date(Date.now() - 2 * DAY).toISOString(),
+  });
+  const { data: link } = await db.rpc('guardian_report_link', {
+    p_user_id: e2eUser.id,
+    p_action: 'create',
+  });
+  const token = (link as { token: string }).token;
+  const anon = await browser.newContext({
+    baseURL,
+    storageState: { cookies: [], origins: [] },
+  });
+  try {
+    const page = await anon.newPage();
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/guardian/${token}`);
+    await expect(page.getByTestId('guardian-pass')).toContainText(
+      '이용권 기간이 끝났습니다',
+    );
+    const survey = page.getByTestId('guardian-survey');
+    await expect(survey).toContainText('개인정보는 적지 말아');
+    // 금액은 상품 값에서
+    await expect(survey).toContainText('29,000원');
+    // 숫자 칸의 라디오는 화면에서 숨김(sr-only) → 사람처럼 칸(label)을 누름
+    const pick = (name: RegExp) =>
+      survey
+        .locator('label')
+        .filter({ has: page.getByRole('radio', { name }) })
+        .click();
+    await pick(/매우 만족/);
+    await pick(/12개월/);
+    await expect(
+      survey.getByRole('radio', { name: /매우 만족/ }),
+    ).toBeChecked();
+    await survey.getByTestId('beta-survey-comment').fill('아이가 좋아해요');
+    await expect(survey).toContainText('8/500');
+    await survey.screenshot({ path: testInfo.outputPath('survey-360.png') });
+    await survey.getByTestId('beta-survey-submit').click();
+    await expect(survey.getByTestId('beta-survey-done')).toBeVisible();
+    const { data: fb } = await db
+      .from('beta_feedback')
+      .select('role, satisfaction, willingness, comment')
+      .eq('user_id', e2eUser.id);
+    expect(fb).toEqual([
+      {
+        role: 'guardian',
+        satisfaction: 5,
+        willingness: '12m',
+        comment: '아이가 좋아해요',
+      },
+    ]);
+    // 다시 열면 감사 상태, API 로 또 보내면 409
+    await page.reload();
+    await expect(page.getByTestId('beta-survey-done')).toBeVisible();
+    const again = await page.request.post('/api/beta-feedback', {
+      data: { role: 'guardian', token, satisfaction: 1, willingness: 'none' },
+    });
+    expect(again.status()).toBe(409);
+  } finally {
+    // 링크를 먼저 끔: 남으면 guardian-report.spec 의 "만들기"가 없어 연달아 실패
+    await db.rpc('guardian_report_link', {
+      p_user_id: e2eUser.id,
+      p_action: 'off',
+    });
+    await anon.close();
+  }
 });

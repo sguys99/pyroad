@@ -14,6 +14,7 @@ import { DailyQuizCard } from '@/components/world/DailyQuizCard';
 import { AttendanceCard } from '@/components/world/AttendanceCard';
 import { RetroWelcomeCard } from '@/components/world/RetroWelcomeCard';
 import { PassExpiredCard } from '@/components/access/PassExpiredCard';
+import { StudentFeedbackPick } from '@/components/access/StudentFeedbackPick';
 import { shieldSavedYesterday } from '@/lib/world/attendance';
 import { cn } from '@/lib/utils';
 import type { WorldWithStatus } from '@/lib/world/getStageStatuses';
@@ -75,6 +76,7 @@ export function WorldMapScreen({ data, entry, notice }: WorldMapScreenProps) {
         <PassExpiredCard
           ended={data.passExpired ?? null}
           usedTrial={data.pass?.usedTrial ?? true}
+          feedback={<StudentFeedbackPick />}
         />
 
         {/* 그동안의 모험 보상 (P8-11): 소급 보상을 받은 사용자에게 한 번, 닫으면 다시 안 나옴 */}

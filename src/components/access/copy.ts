@@ -71,3 +71,26 @@ export function passStatusCopy(
 export function passEndedTitle(kind: 'trial' | 'pass'): string {
   return kind === 'trial' ? '체험이 끝났어요' : '이용권 기간이 끝났어요';
 }
+
+/** 보호자 리포트의 이용권 상태 (P14-18, 계획서 B막 "보호자 주간 리포트": 이용권 상태·남은 날). 어른께 하는 존댓말 */
+export function guardianPassCopy(
+  s: Pick<PassStatus, 'kind' | 'endsAt' | 'daysLeft' | 'ended'>,
+  now: Date = new Date(),
+): { title: string; detail: string } {
+  if (s.kind === 'free' || !s.endsAt) {
+    if (!s.ended)
+      return {
+        title: '무료 범위를 이용하고 있습니다',
+        detail:
+          '무료 스테이지는 기간 제한 없이 할 수 있습니다. 이용권이 있으면 그다음 스테이지도 이어서 배울 수 있습니다.',
+      };
+    return {
+      title: `${s.ended.kind === 'trial' ? '참여코드 체험' : '이용권 기간'}이 끝났습니다`,
+      detail: `${lastDayLabel(s.ended.endsAt, now)}까지 이용했습니다. 그동안의 진도와 기록은 그대로 남아 있고, 무료 스테이지는 계속 할 수 있습니다.`,
+    };
+  }
+  const left = `${lastDayLabel(s.endsAt, now)}까지, 오늘을 포함해 ${s.daysLeft ?? 1}일 남았습니다.`;
+  return s.kind === 'trial'
+    ? { title: '참여코드로 체험하고 있습니다', detail: left }
+    : { title: '이용권을 쓰고 있습니다', detail: left };
+}

@@ -427,6 +427,145 @@ const seedQuestCount = (type) =>
   readFileSync(join(HERE, '..', 'seed.sql'), 'utf8').match(new RegExp(`^  '${type}',\\r?$`, 'gm'))?.length ?? 0;
 
 // ── 공유 카드 (P9-07, ① 00043) ──
+// ── 베타 설문 (P14-18, ① 00066) ──
+async function groupBetaFeedback(u) {
+  const T = 'public.beta_feedback';
+  if (requirementMet(T))
+    one(`insert into public.beta_feedback (user_id, role, satisfaction) values ('${u.bob.id}', 'student', 4)`);
+  await check({
+    group: 'beta_feedback',
+    id: 'BF-1',
+    role: 'anon·authenticated',
+    op: 'GET /beta_feedback (행 있음: 남의 의견·만족도)',
+    requires: T,
+    ...READ,
+    run: async () => {
+      for (const as of ['anon', u.alice]) {
+        const c = classifyRead(await rest('GET', '/rest/v1/beta_feedback?select=*', { as }));
+        if (c.actual === 'allowed') return { ...c, detail: `${as === 'anon' ? 'anon' : 'alice'} ${c.detail}` };
+      }
+      return { actual: 'denied', detail: '모두 거부' };
+    },
+  });
+  await check({
+    group: 'beta_feedback',
+    id: 'BF-2',
+    role: 'anon·authenticated',
+    op: '쓰기: 의견 직접 INSERT(하루 1회·받는 때·금칙어 우회) · 남의 의견 고치기·지우기',
+    requires: T,
+    ...WRITE,
+    run: async () => {
+      const writes = [
+        [
+          'alice INSERT',
+          rest('POST', '/rest/v1/beta_feedback', {
+            as: u.alice,
+            body: { user_id: u.alice.id, role: 'guardian', satisfaction: 5, willingness: '12m' },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.beta_feedback where user_id = '${u.alice.id}')`,
+        ],
+        [
+          'anon INSERT',
+          rest('POST', '/rest/v1/beta_feedback', {
+            as: 'anon',
+            body: { user_id: u.alice.id, role: 'guardian', satisfaction: 5, willingness: '12m' },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.beta_feedback where user_id = '${u.alice.id}')`,
+        ],
+        [
+          'alice UPDATE (bob)',
+          rest('PATCH', `/rest/v1/beta_feedback?user_id=eq.${u.bob.id}`, {
+            as: u.alice,
+            body: { satisfaction: 1 },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.beta_feedback where user_id = '${u.bob.id}' and satisfaction = 1)`,
+        ],
+        [
+          'alice DELETE (bob)',
+          rest('DELETE', `/rest/v1/beta_feedback?user_id=eq.${u.bob.id}`, { as: u.alice, prefer: 'return=minimal' }),
+          `select not exists (select 1 from public.beta_feedback where user_id = '${u.bob.id}')`,
+        ],
+      ];
+      const out = [];
+      for (const [label, req, verify] of writes) {
+        const c = await classifyWrite(req, verify);
+        if (c.actual === 'written') return { actual: 'written', detail: `${label} ${c.detail}` };
+        out.push(`${label} ${c.actual}`);
+      }
+      return { actual: 'denied', detail: out.join(', ') };
+    },
+  });
+  await check({
+    group: 'beta_feedback',
+    id: 'BF-3',
+    role: 'postgres',
+    op: '하루 1회(user·role·KST 날짜) · 역할별 칸(학생은 만족도만, 보호자는 지불 의향 필수) · 만족도 1~5 · 의견 500자 · 탈퇴 cascade',
+    requires: T,
+    ...OK,
+    run: () =>
+      sqlCheck(`DO $$
+        DECLARE v UUID := '${u.carol.id}';
+        BEGIN
+          DELETE FROM public.beta_feedback WHERE user_id = v;
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, comment) VALUES (v, 'guardian', 4, '3m', repeat('가', 500));
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'student', 5);
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness) VALUES (v, 'guardian', 2, 'none');
+            RAISE EXCEPTION '같은 날 두 번째 보호자 의견이 들어감';
+          EXCEPTION WHEN unique_violation THEN NULL;
+          END;
+          -- KST 자정 경계: 어제 23:59 KST 는 다른 날
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, created_at)
+            VALUES (v, 'guardian', 3, 'other', (public.kst_today()::timestamp - interval '1 minute') AT TIME ZONE 'Asia/Seoul');
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, created_at)
+              VALUES (v, 'guardian', 3, 'other', public.kst_today()::timestamp AT TIME ZONE 'Asia/Seoul');
+            RAISE EXCEPTION 'KST 오늘 00:00 의견이 오늘 것과 겹치지 않음';
+          EXCEPTION WHEN unique_violation THEN NULL;
+          END;
+          DELETE FROM public.beta_feedback WHERE user_id = v;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, comment) VALUES (v, 'student', 3, 'x');
+            RAISE EXCEPTION '학생 의견에 자유 글이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness) VALUES (v, 'student', 3, 'none');
+            RAISE EXCEPTION '학생 의견에 지불 의향이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'guardian', 3);
+            RAISE EXCEPTION '지불 의향 없는 보호자 의견이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'student', 6);
+            RAISE EXCEPTION '만족도 6 이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, comment) VALUES (v, 'guardian', 3, 'none', repeat('가', 501));
+            RAISE EXCEPTION '501자 의견이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness) VALUES (v, 'guardian', 3, '6m');
+            RAISE EXCEPTION '없는 지불 의향이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'student', 3);
+          DELETE FROM public.users WHERE id = v;
+          IF EXISTS (SELECT 1 FROM public.beta_feedback WHERE user_id = v) THEN
+            RAISE EXCEPTION '탈퇴 뒤 의견이 남음';
+          END IF;
+        END $$;`),
+  });
+}
+
 // ── 보스 배틀 (P9-12, ① 00046) ──
 const Q_BOSS = 'b1000000-0000-0000-0000-000000000201'; // 1-11 출력 대장 버그버그
 /** 라운드 kind 별로 모양은 맞지만 틀린 답 (없는 id 는 오답으로 채점) */
@@ -10018,6 +10157,7 @@ async function main() {
   await groupBoss(u);
   await groupSkillCheck(u);
   await groupAccessPass(u);
+  await groupBetaFeedback(u);
   await groupSchema(u);
   await groupAuthTriggers(u);
   await groupBoard(u);

@@ -22,6 +22,7 @@ import { PassLockSheet } from '@/components/access/PassLockSheet';
 import { PassLockCard } from '@/components/access/PassLockScreen';
 import { PassStatusPanel } from '@/components/access/PassStatusPanel';
 import { PassExpiredCard } from '@/components/access/PassExpiredCard';
+import { StudentFeedbackPick } from '@/components/access/StudentFeedbackPick';
 import type { PassStatus } from '@/lib/access/status';
 import { LockedBook } from '@/components/world/book/LockedBook';
 import { WorldBook } from '@/components/world/book/WorldBook';
@@ -661,7 +662,13 @@ function PassExpiredDemo() {
       ).map(([label, ended, usedTrial]) => (
         <figure key={label} className="grid content-start gap-1" data-testid="pass-expired-demo">
           <figcaption className="text-caption text-text-muted">{label}</figcaption>
-          <PassExpiredCard ended={ended} usedTrial={usedTrial} onSeen={() => {}} />
+          <PassExpiredCard
+            ended={ended}
+            usedTrial={usedTrial}
+            onSeen={() => {}}
+            // 학생 의견 (P14-18): 이모지 = 만족도, 고르면 바로 보냄 (견본은 요청 없이 0.4초 뒤 성공)
+            feedback={<StudentFeedbackPick send={() => new Promise((r) => setTimeout(() => r({ ok: true }), 400))} />}
+          />
         </figure>
       ))}
     </div>

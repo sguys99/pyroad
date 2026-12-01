@@ -236,6 +236,44 @@ export type Database = {
           },
         ];
       };
+      beta_feedback: {
+        Row: {
+          comment: string | null;
+          created_at: string;
+          id: string;
+          role: string;
+          satisfaction: number;
+          user_id: string;
+          willingness: string | null;
+        };
+        Insert: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          role: string;
+          satisfaction: number;
+          user_id: string;
+          willingness?: string | null;
+        };
+        Update: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          role?: string;
+          satisfaction?: number;
+          user_id?: string;
+          willingness?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'beta_feedback_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       board_comments: {
         Row: {
           content: string;

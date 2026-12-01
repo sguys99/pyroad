@@ -112,10 +112,17 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
       'components/pricing/PricingGuide.tsx',
       'components/pricing/copy.ts',
     ]);
-    expect(having(/access\/products'|components\/pricing\//)).toEqual(readers);
+    // + 보호자 베타 설문의 지불 의향 글자(P14-18, 보호자 리포트·관리자 목록만, server-only)
+    const priced = [...readers, 'lib/access/betaFeedbackServer.ts'].sort();
+    expect(having(/access\/products'|components\/pricing\//)).toEqual(priced);
     expect(
-      readers.filter((f) => having(/['"]use client['"]/).includes(f)),
+      priced.filter((f) => having(/['"]use client['"]/).includes(f)),
     ).toEqual([]);
+    expect(having(/access\/betaFeedbackServer'/)).toEqual([
+      'app/admin/feedback/page.tsx',
+      'app/api/beta-feedback/route.ts',
+      'app/guardian/[token]/page.tsx',
+    ]);
   });
 });
 

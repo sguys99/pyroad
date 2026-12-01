@@ -5,14 +5,20 @@ import {
   Flame,
   Lightbulb,
   Map as MapIcon,
+  MessageSquareText,
   Star,
   Swords,
+  Ticket,
   Trophy,
   Zap,
 } from 'lucide-react';
+import { BetaSurvey, type BetaSend } from '@/components/access/BetaSurvey';
+import { guardianPassCopy } from '@/components/access/copy';
 import { PybaemStatic } from '@/components/characters/rig';
 import { UserAvatar } from '@/components/profile/UserAvatar';
 import { cn } from '@/lib/utils';
+import type { PassStatus } from '@/lib/access/status';
+import type { Willingness } from '@/lib/access/betaFeedback';
 import {
   reportSummary,
   weekRange,
@@ -135,6 +141,16 @@ function WeekTabs({ token, offset }: { token: string; offset: 0 | 1 }) {
   );
 }
 
+/** 이용권 상태·베타 설문 (P14-18). 읽지 못하면 넘기지 않음 → 두 칸 모두 숨김 */
+export interface GuardianAccess {
+  status: PassStatus;
+  /** open: 받는 때(체험 10일째부터·만료 뒤) · sent: 오늘 이미 보냄 · null: 받지 않음 */
+  survey: 'open' | 'sent' | null;
+  options: readonly { value: Willingness; label: string }[];
+  /** 카탈로그용 (기본 `/api/beta-feedback`) */
+  send?: BetaSend;
+}
+
 /**
  * 보호자 주간 리포트 본문 (P9-15). 어른에게 하는 존댓말(아이 화면과 말투를 나눔), 학습 기록의 집계만.
  * 360: 한 줄로 쌓음 · 768+: 숫자 4칸·두 열. 인쇄하면 주 고르기·버튼은 숨고 카드 그림자 대신 테두리
@@ -142,12 +158,18 @@ function WeekTabs({ token, offset }: { token: string; offset: 0 | 1 }) {
 export function GuardianReportView({
   report,
   token,
+  access,
+  now,
 }: {
   report: GuardianReport;
   token: string;
+  access?: GuardianAccess | null;
+  /** 카탈로그용 기준 시각 */
+  now?: Date;
 }) {
   const name = report.nickname ?? '모험가';
   const { totals } = report;
+  const pass = access && guardianPassCopy(access.status, now);
   return (
     <div className="min-h-dvh bg-background font-sans print:bg-card">
       <ReportHeader />
@@ -317,6 +339,36 @@ export function GuardianReportView({
             </div>
           </div>
         </Panel>
+
+        {/* 이용 안내 페이지 링크는 P14-20 (B막 플래그와 함께) */}
+        {pass && (
+          <Panel title="이용권" icon={<Ticket />} testId="guardian-pass">
+            <div className="grid gap-1">
+              <p className="m-0 text-body font-bold text-foreground">
+                {pass.title}
+              </p>
+              <p className="m-0 text-small text-pretty text-muted-foreground">
+                {pass.detail}
+              </p>
+            </div>
+          </Panel>
+        )}
+
+        {access?.survey && (
+          <Panel
+            title="베타 설문"
+            icon={<MessageSquareText />}
+            className="print:hidden"
+            testId="guardian-survey"
+          >
+            <BetaSurvey
+              token={token}
+              options={access.options}
+              sent={access.survey === 'sent'}
+              send={access.send}
+            />
+          </Panel>
+        )}
 
         <footer className="grid gap-3 border-t border-line pt-4">
           <p className="text-caption text-pretty text-muted-foreground">

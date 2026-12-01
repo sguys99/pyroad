@@ -26,9 +26,14 @@ export default async function AdminPage({
     <div className="mx-auto grid max-w-lg content-start gap-4 px-4 py-4 sm:py-6 md:max-w-6xl">
       <div className="flex min-h-touch items-center justify-between gap-3">
         <BackLink href="/world">월드맵</BackLink>
-        <Button href="/admin/codes" variant="secondary" size="sm">
-          참여코드
-        </Button>
+        <div className="flex gap-2">
+          <Button href="/admin/feedback" variant="secondary" size="sm">
+            베타 의견
+          </Button>
+          <Button href="/admin/codes" variant="secondary" size="sm">
+            참여코드
+          </Button>
+        </div>
       </div>
       {result.ok ? (
         <MonitoringDashboard data={result.data} sentryUrl={sentryIssuesUrl()} />
