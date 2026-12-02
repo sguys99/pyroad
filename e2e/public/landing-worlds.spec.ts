@@ -217,17 +217,18 @@ test.describe('랜딩 세계관 (P4-04)', () => {
       .locator('#worlds')
       .evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await expect.poll(() => trackProgress(page)).toBeGreaterThan(0.99);
-    await page.getByTestId('world-card-1').hover();
-    await expect
-      .poll(() =>
-        page
-          .getByTestId('world-card-1')
+    // 느린 러너에서 늦게 붙는 섹션 CSS·레이아웃 이동으로 카드가 포인터 밑에서 빠지면 :hover가 풀리므로 다시 올려놓으며 본다 (P14-22)
+    const card = page.getByTestId('world-card-1');
+    await expect(async () => {
+      await card.hover();
+      expect(
+        await card
           .locator('.ld-worlds-face')
           .evaluate(
             (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42,
           ),
-      )
-      .toBeLessThan(-2);
+      ).toBeLessThan(-2);
+    }).toPass({ timeout: 15_000 });
   });
 
   for (const width of [360, 768]) {
