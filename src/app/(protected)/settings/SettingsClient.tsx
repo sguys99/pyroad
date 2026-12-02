@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Bot, Compass, X } from 'lucide-react';
+import { Bot, Compass, UserCog, X } from 'lucide-react';
 import { PageTransition } from '@/components/shared/PageTransition';
 import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
@@ -177,6 +177,28 @@ export function SettingsClient({ pass }: { pass?: ReactNode }) {
       <GuardianConsentStatus />
       {/* 보호자 주간 리포트 비밀 링크 (P9-15) */}
       <GuardianReportSection />
+      {/* 계정 관리 바로 가기 (B150): 탈퇴는 설정에서 먼저 찾으므로 여기서도 닿게. 실제 동작은 프로필의 계정 관리 한 곳
+          (네이버 재인증이 /profile 로 돌아오게 묶여 있음) */}
+      <section
+        aria-labelledby="account-title"
+        className="mb-6 rounded-2xl bg-card p-4 shadow-card"
+        data-surface="raised"
+        data-testid="settings-account"
+      >
+        <h2
+          id="account-title"
+          className="mb-1 flex items-center gap-2 text-lg font-bold text-foreground"
+        >
+          <UserCog aria-hidden className="h-5 w-5 text-foreground" />
+          계정 관리
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          진행 기록 지우기와 탈퇴하기는 프로필의 계정 관리에서 할 수 있어요.
+        </p>
+        <Button href="/profile#account" variant="secondary" size="sm">
+          계정 관리 열기
+        </Button>
+      </section>
     </>
   );
 

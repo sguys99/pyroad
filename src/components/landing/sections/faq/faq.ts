@@ -66,10 +66,10 @@ export const FAQ: readonly FaqItem[] = [
     a: '지금은 미리 준비한 힌트와 답으로 도와요. 본인 AI 키를 등록해야 코드와 질문이 AI 회사로 가요.',
   },
   {
-    // AccountManagementSection(프로필 화면 "회원 탈퇴") · 처리방침 "탈퇴하면 바로 삭제"
+    // 설정 → 계정 관리 열기 → AccountManagementSection "탈퇴하기"(B150) · 처리방침 "탈퇴하면 바로 삭제"
     id: 'leave',
     q: '탈퇴하면 기록은 어떻게 되나요?',
-    a: '프로필 화면의 “회원 탈퇴”에서 할 수 있어요. 내 정보와 기록은 바로 지워져요.',
+    a: '설정의 “계정 관리”에서 탈퇴할 수 있어요. 내 정보와 기록은 바로 지워져요.',
     more: { href: '/privacy', label: '개인정보처리방침' },
   },
 ];
