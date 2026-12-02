@@ -27,10 +27,10 @@ export const LEGAL_OPERATOR = {
 // TODO(v1.4 런북 1절, 공지일에): 아래 날짜를 시행일(공지일 + 30일)로 바꾸고 PASS_TERMS_DATE_CONFIRMED = true 로.
 //   legacy 이용권 SQL 은 운영 묶음을 만들 때 이 값을 그대로 읽고(scripts/release/build-release-sql.mjs), 공지 문안
 //   docs/release/v1.4-notice.md 의 날짜는 손으로 맞춘다. 확정 전에는 Vercel Production 빌드가 실패한다(postbuild `scripts/release/check-legal-date.ts`)
-/** v1.4 개정 시행일 = 배포일 (YYYY-MM-DD). 지금 값은 자리표시. 이 줄 형식을 바꾸면 build-release-sql.mjs passTermsDate 도 */
-export const PASS_TERMS_DATE = '2026-12-08';
+/** v1.4 개정 시행일 = 배포일 (YYYY-MM-DD). 공지일 2026-12-02, 시행일은 사용자 결정으로 5일 뒤(§12-Q108). 이 줄 형식을 바꾸면 build-release-sql.mjs passTermsDate 도 */
+export const PASS_TERMS_DATE = '2026-12-07';
 /** 위 날짜를 실제 배포일로 확정했는지 */
-export const PASS_TERMS_DATE_CONFIRMED: boolean = false;
+export const PASS_TERMS_DATE_CONFIRMED: boolean = true;
 
 /** 이용약관 버전 (동의 기록에 남음) */
 export const TERMS_VERSION = PASS_TERMS_DATE;
