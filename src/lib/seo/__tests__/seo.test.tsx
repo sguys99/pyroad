@@ -299,6 +299,7 @@ describe('robots.txt · sitemap.xml', () => {
       '/curriculum/code-sea',
       '/curriculum/maker-city',
       '/parents',
+      '/pricing',
     ])
       expect(urls).toContain(`${DEFAULT_SITE_URL}${p}`);
     expect(urls).toEqual([
@@ -306,6 +307,7 @@ describe('robots.txt · sitemap.xml', () => {
       `${DEFAULT_SITE_URL}/curriculum`,
       ...CURRICULUM.map((w) => `${DEFAULT_SITE_URL}/curriculum/${w.slug}`),
       `${DEFAULT_SITE_URL}/parents`,
+      `${DEFAULT_SITE_URL}/pricing`,
       `${DEFAULT_SITE_URL}/notice`,
       `${DEFAULT_SITE_URL}/terms`,
       `${DEFAULT_SITE_URL}/privacy`,
@@ -378,14 +380,34 @@ describe('구조화 데이터 (JSON-LD)', () => {
     expect(PWA_MANIFEST_ICONS[file]?.size).toBeGreaterThanOrEqual(112);
   });
 
-  it('무료·대상(초등학생)·교육 앱', () => {
+  it('값(무료 범위 0원 + 이용권 2종, 판매 전이라 availability 없음)·대상(초등학생)·교육 앱', () => {
     const app = byType('WebApplication');
-    expect(app.isAccessibleForFree).toBe(true);
-    expect(app.offers).toEqual({
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'KRW',
-    });
+    // 일부만 무료라 참/거짓 하나로 말하지 않음 (P14-20)
+    expect(app).not.toHaveProperty('isAccessibleForFree');
+    const pricing = 'https://pyroad.vercel.app/pricing';
+    expect(app.offers).toEqual([
+      {
+        '@type': 'Offer',
+        name: '무료 범위',
+        price: '0',
+        priceCurrency: 'KRW',
+        url: pricing,
+      },
+      {
+        '@type': 'Offer',
+        name: '3개월 이용권',
+        price: '29000',
+        priceCurrency: 'KRW',
+        url: pricing,
+      },
+      {
+        '@type': 'Offer',
+        name: '12개월 이용권',
+        price: '79000',
+        priceCurrency: 'KRW',
+        url: pricing,
+      },
+    ]);
     expect(app.applicationCategory).toBe('EducationalApplication');
     expect(app.audience).toMatchObject({
       '@type': 'EducationalAudience',

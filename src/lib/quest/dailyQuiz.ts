@@ -1,7 +1,7 @@
 /**
  * 오늘의 퀴즈 (P7-10, §2.3·§12-Q60 3). 하루 최대 3문제, 저장 없이 계산한다 — 순수 함수라 단위 테스트 (`__tests__/dailyQuiz.test.ts`).
  *
- * 고르기: 열린 스테이지(퀴즈 보너스 규칙의 잠금 기준)의 퀴즈를 ① 복습 도전(별 3개 미만, 판정일 < 오늘 KST)
+ * 고르기: 열린 스테이지(퀴즈 보너스 규칙의 잠금 기준)의 퀴즈와 이용권 잠금 스테이지의 이미 판정한 퀴즈(복습, P14-15)를 ① 복습 도전(별 3개 미만, 판정일 < 오늘 KST)
  * ② 아직 판정 안 함 ③ 나머지 순으로, 같은 칸 안은 (사용자, KST 날짜, 퀘스트) 해시 순 — 같은 날 다시 열어도 같은 문제.
  * 오늘 판정한 퀴즈는 "오늘 아침 칸"으로 되돌려 센다(처음 완료가 오늘이면 ②, 아니면 ①). 그래서 풀어도 목록이 바뀌지 않는다.
  * 고정(§12-Q61, P8-07): 그날 처음 고른 목록을 데일리 미션 배정(`user_daily_missions.quiz_ids`)과 함께 저장하고, 그 뒤엔 `fixed`로 받아
@@ -86,7 +86,10 @@ export function pickDailyQuizzes({
     .filter((s) => s.status !== 'locked')
     .flatMap((s) =>
       (questsByStage[s.id] ?? []).flatMap((q) =>
-        q.quest_type === 'quiz' && isQuizKind(q.quiz_kind)
+        q.quest_type === 'quiz' &&
+        isQuizKind(q.quiz_kind) &&
+        // 이용권 잠금 스테이지(P14-15)는 이미 판정한 퀴즈(복습)만 — submit_quiz_answer 가 그것만 이용권 없이 받음 (00064)
+        (s.status !== 'pass_required' || !!q.stars_judged_on)
           ? [
               {
                 pick: {

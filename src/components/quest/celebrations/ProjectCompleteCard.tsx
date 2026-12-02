@@ -20,7 +20,7 @@ interface ProjectCompleteCardProps {
   stage: StageClearInfo | null;
   budget: MotionBudget;
   settled: boolean;
-  worldHref: string;
+  worldHref?: string;
   onNext: () => void;
 }
 

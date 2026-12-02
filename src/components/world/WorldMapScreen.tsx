@@ -13,6 +13,8 @@ import { PhoneQuizPick } from '@/components/world/PhoneQuizPick';
 import { DailyQuizCard } from '@/components/world/DailyQuizCard';
 import { AttendanceCard } from '@/components/world/AttendanceCard';
 import { RetroWelcomeCard } from '@/components/world/RetroWelcomeCard';
+import { PassExpiredCard } from '@/components/access/PassExpiredCard';
+import { StudentFeedbackPick } from '@/components/access/StudentFeedbackPick';
 import { shieldSavedYesterday } from '@/lib/world/attendance';
 import { cn } from '@/lib/utils';
 import type { WorldWithStatus } from '@/lib/world/getStageStatuses';
@@ -70,6 +72,13 @@ export function WorldMapScreen({ data, entry, notice }: WorldMapScreenProps) {
           </div>
         )}
 
+        {/* 체험·이용권이 끝난 다음 첫 방문에 한 번 (P14-16). 첫 값을 붙잡아야 해서 조건 없이 둠(null 이면 안 그림) */}
+        <PassExpiredCard
+          ended={data.passExpired ?? null}
+          usedTrial={data.pass?.usedTrial ?? true}
+          feedback={<StudentFeedbackPick />}
+        />
+
         {/* 그동안의 모험 보상 (P8-11): 소급 보상을 받은 사용자에게 한 번, 닫으면 다시 안 나옴 */}
         {data.retroWelcome && (
           <RetroWelcomeCard
@@ -114,6 +123,7 @@ export function WorldMapScreen({ data, entry, notice }: WorldMapScreenProps) {
               map={map}
               theme={entry.world.theme}
               world={worldTint(entry.world.order)}
+              no={no}
               questsByStage={data.questsByStage}
               unlocks={data.unlocks}
               scrollToCurrent

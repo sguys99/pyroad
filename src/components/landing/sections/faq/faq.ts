@@ -1,3 +1,5 @@
+import { PASS_ENABLED } from '@/lib/access/flags';
+import { pricingPath } from '@/lib/analytics/events';
 import { DEFAULT_LOCALE, LOCALES } from '@/lib/seo/site';
 import type { JsonLd } from '@/lib/seo/structuredData';
 
@@ -10,7 +12,7 @@ export interface FaqItem {
   q: string;
   a: string;
   /** 답 뒤에 붙는 자세히 보기 링크 (같은 사이트 공개 페이지만) */
-  more?: { href: '/terms' | '/privacy'; label: string };
+  more?: { href: string; label: string };
 }
 
 export const FAQ: readonly FaqItem[] = [
@@ -27,12 +29,17 @@ export const FAQ: readonly FaqItem[] = [
     a: '초등학교 4~6학년 눈높이예요. 더 어린 아이도 할 수 있고, 만 14세 미만은 보호자 동의가 필요해요.',
   },
   {
-    // 약관 제11조 "서비스는 무료이며 결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다". 이용권이 생긴 뒤의 말은 P14-20에서 바꾸므로
-    // "지금은"으로 쓰고, 결제 약속은 그때도 맞는 "아이 화면에는"까지만 (§12-Q91)
+    // 이용권 켬(P14-20): 무료 범위 = stage.yaml `free`(1권 1~3단계, §12-Q96, 테스트가 콘텐츠와 대조 — 랜딩 글꼴 서브셋 때문에
+    // 커리큘럼 생성물을 import하지 않고 글자로), 베타 = 참여코드 체험·판매 전(§12-Q91). 꺼지면 A막 문구(A막 약관 제11조 "서비스는 무료")
+    // 더보기: 켜면 보호자용 이용 안내(약관 제11조와 같은 사실, P14-21), 꺼지면 /pricing 이 404 라 약관
     id: 'free',
     q: '무료인가요?',
-    a: '네, 지금은 무료예요. 아이 화면에는 결제하는 곳도 확률형 뽑기도 없어요.',
-    more: { href: '/terms', label: '이용약관' },
+    a: PASS_ENABLED
+      ? '1권 1~3단계는 무료이고, 그다음은 이용권으로 이어 가요. 지금은 베타라 참여코드로 체험해요.'
+      : '네, 지금은 무료예요. 아이 화면에는 결제하는 곳도 확률형 뽑기도 없어요.',
+    more: PASS_ENABLED
+      ? { href: pricingPath('faq'), label: '이용 안내' }
+      : { href: '/terms', label: '이용약관' },
   },
   {
     // Pyodide 자체 호스팅 + Web Worker: 파이썬이 브라우저 안에서 실행된다

@@ -4,12 +4,15 @@
  * 사실만 적는다:
  * - `WebSite` + `WebApplication`(웹 브라우저에서 쓰는 학습 앱). 회사·학교가 아니므로 `EducationalOrganization`은 쓰지 않는다
  * - `Organization`: 검색엔진이 서비스 이름·로고·공식 주소를 알아보게 하는 브랜드 정보라 이름·로고·주소만 적는다 (P14-04)
- * - 무료: 약관 제11조("결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다") → `isAccessibleForFree` + 가격 0 `Offer`.
- *   B막에서 이용권을 더한다(신청 받기 전이라 그때도 `availability`는 적지 않음)
+ * - 값: 이용권을 켜면(B막, `PASS_ENABLED`) 무료 범위(0원) + 이용권 2종(`products.ts`) `Offer`. 아직 팔지 않아 `availability`는
+ *   적지 않는다(C막에서). 일부만 무료라 `isAccessibleForFree`(참/거짓 하나)는 빼고 0원 Offer 로 말한다.
+ *   꺼져 있으면 A막 그대로: 약관 제11조("서비스는 무료") → `isAccessibleForFree` + 가격 0 `Offer`
  * - 대상: 초등학생(온보딩 학년 1~6). 나이는 한국 초등학교 1~6학년 만 나이 대략 7~12세
  * - 운영자는 개인 개발자(§12-Q37)지만 **실명·이메일은 넣지 않는다**: 공개 정보 원칙(§2.6)과 검색 노출 범위를 줄이려고.
  *   운영자 정보는 약관·처리방침 화면에만 있다
  */
+import { PASS_ENABLED } from '@/lib/access/flags';
+import { PASS_PRODUCTS } from '@/lib/access/products';
 import {
   DEFAULT_LOCALE,
   LOCALES,
@@ -72,8 +75,26 @@ export function buildStructuredData(siteUrl: string): JsonLd {
           height: 630,
           caption: OG_IMAGE_ALT,
         },
-        isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+        ...(PASS_ENABLED
+          ? {
+              offers: [
+                { name: '무료 범위', price: 0 },
+                ...PASS_PRODUCTS.map((p) => ({
+                  name: `${p.months}개월 이용권`,
+                  price: p.price,
+                })),
+              ].map(({ name, price }) => ({
+                '@type': 'Offer',
+                name,
+                price: String(price),
+                priceCurrency: 'KRW',
+                url: absoluteUrl('/pricing', siteUrl),
+              })),
+            }
+          : {
+              isAccessibleForFree: true,
+              offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+            }),
         teaches: '파이썬 프로그래밍 기초',
         audience: {
           '@type': 'EducationalAudience',

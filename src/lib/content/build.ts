@@ -56,6 +56,8 @@ export interface StageRow {
   theme_name: string;
   description: string;
   is_final: boolean;
+  /** stage.yaml `free` (없으면 false, P14-12) */
+  is_free: boolean;
 }
 
 export interface PublicStep {
@@ -222,6 +224,7 @@ export function buildRows(
         theme_name: stage.theme_name,
         description: stage.description,
         is_final: stage.is_final,
+        is_free: stage.free ?? false,
       });
 
       for (const { quest, file } of [...quests].sort(
@@ -269,6 +272,17 @@ export function buildRows(
       }
     }
   }
+
+  // 무료 범위 (P14-12): 스테이지는 순서대로 열리므로 무료는 전체 순서의 맨 앞에 이어져야 함(유료 뒤 무료는 닿을 수 없음)
+  const firstPaid = rows.stages.findIndex((s) => !s.is_free);
+  const strayFree =
+    firstPaid < 0
+      ? undefined
+      : rows.stages.slice(firstPaid).find((s) => s.is_free);
+  if (strayFree)
+    throw new Error(
+      `${strayFree.world} 스테이지 ${strayFree.order}: free 스테이지는 맨 앞 스테이지부터 이어져야 해요 (앞에 free 가 아닌 스테이지가 있어요)`,
+    );
 
   // 실력 확인 퀴즈 (P10-03): 복습 퀘스트는 앞 월드의 퀘스트여야 함 (틀리면 "더 연습하면 좋은 단계"로 보냄)
   const questWorld = new Map<string, number>();
@@ -689,7 +703,7 @@ export function toSeedSql(rows: ContentRows, options: SeedSqlOptions): string {
     '--',
     '-- 적용: supabase db reset 이 migrations 다음에 실행합니다. 운영은 SQL Editor 에서 BEGIN; … COMMIT; 으로',
     '--       감싸 실행하고, 00005(③) 뒤에 적용합니다 (docs/release/v0.4-runbook.md "콘텐츠 seed 적용").',
-    '--       worlds·stages.world_id·quests.quest_type 을 쓰므로 00012(P1-08) 이후의 스키마가 필요합니다.',
+    '--       worlds·stages.world_id·quests.quest_type 을 쓰므로 00012(P1-08), stages.is_free 를 쓰므로 00063(P14-12) 이후의 스키마가 필요합니다.',
     '-- ============================================================',
     '',
   );
@@ -729,17 +743,18 @@ export function toSeedSql(rows: ContentRows, options: SeedSqlOptions): string {
     '-- ------------------------------------------------------------',
     '-- 3. 스테이지 (world_id 는 월드 slug 로 찾음. 월드가 없으면 NOT NULL 위반으로 전체 실패)',
     '-- ------------------------------------------------------------',
-    'INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final)',
+    'INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final, is_free)',
     'VALUES',
     rows.stages
       .map(
         (s) =>
-          `  (${[sqlText(s.id), worldIdOf(s.world), String(s.order), sqlText(s.title), sqlText(s.theme_name), sqlText(s.description), s.is_final ? 'TRUE' : 'FALSE'].join(', ')})`,
+          `  (${[sqlText(s.id), worldIdOf(s.world), String(s.order), sqlText(s.title), sqlText(s.theme_name), sqlText(s.description), s.is_final ? 'TRUE' : 'FALSE', s.is_free ? 'TRUE' : 'FALSE'].join(', ')})`,
       )
       .join(',\n'),
     'ON CONFLICT (id) DO UPDATE SET',
     '  world_id = EXCLUDED.world_id, "order" = EXCLUDED."order", title = EXCLUDED.title,',
-    '  theme_name = EXCLUDED.theme_name, description = EXCLUDED.description, is_final = EXCLUDED.is_final;',
+    '  theme_name = EXCLUDED.theme_name, description = EXCLUDED.description, is_final = EXCLUDED.is_final,',
+    '  is_free = EXCLUDED.is_free;',
     '',
   );
 
@@ -1121,6 +1136,7 @@ export function toCurriculum(tree: ContentTree): CurriculumWorld[] {
             description: stage.description,
             theme: stage.theme_name,
             isFinal: stage.is_final,
+            free: stage.free ?? false,
             concepts: [
               ...new Set(
                 sorted

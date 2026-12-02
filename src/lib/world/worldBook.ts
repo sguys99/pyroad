@@ -55,7 +55,8 @@ export function skillCheckOfferOf(
   index: number,
 ): SkillCheckOfferInfo | null {
   const w = worlds[index];
-  if (!w?.skillCheck) return null;
+  // 이용권 범위 책은 실력 확인 퀴즈도 이용권이 있어야 도전(00064 pass_required) → 권하지 않음, 표지 "이용권"이 대신 알림 (P14-15)
+  if (!w?.skillCheck || w.needsPass) return null;
   return {
     slug: w.world.slug,
     prevTitle: unlockAfter(worlds, index)?.world.title ?? '앞 월드',
@@ -85,6 +86,8 @@ export interface BookSummary {
   totalStages: number;
   completedQuests: number;
   totalQuests: number;
+  /** 이용권 범위 책이고 지금 이용권이 없음 (P14-15, 표지 "이용권" 표시) */
+  needsPass: boolean;
 }
 
 export function toBook(w: WorldWithStatus): BookSummary {
@@ -97,5 +100,6 @@ export function toBook(w: WorldWithStatus): BookSummary {
     totalStages: w.stages.length,
     completedQuests: w.completedQuestCount,
     totalQuests: w.totalQuestCount,
+    needsPass: w.needsPass,
   };
 }

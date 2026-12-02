@@ -16,6 +16,7 @@ const base: StageWithStatus = {
   theme_name: 'condition_crossroad',
   description: '',
   is_final: false,
+  is_free: true,
   created_at: '',
   status: 'in_progress',
   quests: [],
@@ -87,6 +88,25 @@ describe('StageNode (P5-04)', () => {
     expect(btn.getAttribute('aria-label')).toBe('3단계 조건의 갈림길, 잠김');
     fireEvent.click(btn);
     expect(onOpen).toHaveBeenCalledWith(locked);
+  });
+
+  it('이용권 잠금(P14-15): 진도 잠김과 다른 상태·글자 "이용권이 필요해요", 누르면 onOpen (잠금 시트는 WorldMap)', () => {
+    const onOpen = vi.fn();
+    const pass = { ...base, status: 'pass_required' as const, is_free: false };
+    const { container } = render(<StageNode stage={pass} onOpen={onOpen} />);
+    const btn = screen.getByRole('button');
+    expect(container.querySelector('.wn')?.getAttribute('data-state')).toBe(
+      'pass',
+    );
+    expect(btn.getAttribute('aria-disabled')).toBe('true');
+    expect(btn.getAttribute('aria-label')).toBe(
+      '3단계 조건의 갈림길, 잠김, 이용권이 필요해요',
+    );
+    expect(screen.getByTestId('stage-node-pass').textContent).toBe(
+      '이용권이 필요해요',
+    );
+    fireEvent.click(btn);
+    expect(onOpen).toHaveBeenCalledWith(pass);
   });
 
   it('보스: is_final 이면 data-boss + 이름에 보스', () => {

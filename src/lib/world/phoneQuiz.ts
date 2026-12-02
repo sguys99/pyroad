@@ -9,6 +9,7 @@ import { starReviewOpen } from '@/lib/quest/starReview';
 import type { StageWithStatus } from '@/lib/types/database';
 
 import type { StageQuestItem } from './mapData';
+import { isStageOpen } from './getStageStatuses';
 
 /** 퀴즈 종류 이름 (퀴즈 입력 컴포넌트의 `label`과 같은 말. 그 컴포넌트를 월드맵에 싣지 않으려고 따로 둠) */
 export const QUIZ_KIND_LABEL: Record<QuizKind, string> = {
@@ -55,7 +56,7 @@ export function pickPhoneQuiz({
   today = kstToday(),
 }: PickInput): PhoneQuizPick | null {
   if (!phone || !continueQuestId) return null;
-  const open = stages.filter((s) => s.status !== 'locked');
+  const open = stages.filter(isStageOpen);
   const here = open.find((s) =>
     questsByStage[s.id]?.some((q) => q.id === continueQuestId),
   );

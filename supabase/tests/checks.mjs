@@ -382,7 +382,7 @@ function snapshot(name, sql) {
 // ── 테스트 사용자 ─────────────────────────────────────────
 // 로그인(토큰 발급)은 alice 한 명만 합니다. Auth 로그인 rate limit(5분 30회)을 아끼기 위해서입니다.
 const RUN = Date.now().toString(36);
-async function createUser(name, fullName, { signIn = false } = {}) {
+async function createUser(name, fullName, { signIn = false, pass = true } = {}) {
   const email = `${name}.${scenario}.${RUN}@example.com`.replace(/_/g, '-');
   const password = `pw-${RUN}-${name}-Aa1!`;
   const c = await rest('POST', '/auth/v1/admin/users', {
@@ -399,6 +399,9 @@ async function createUser(name, fullName, { signIn = false } = {}) {
       `create user ${name}: ${c.status} ${JSON.stringify(c.json)}`,
     );
   const u = { name, id: c.json.id };
+  // 이용권 (P14-13, 00064): 기존 점검은 진도 규칙만으로 짠 것이라 기본으로 1년 이용권을 줌. 이용권 잠금 점검(AP-*)은 pass: false
+  if (pass && requirementMet('public.entitlements'))
+    one(`insert into public.entitlements (user_id, source, ends_at) values ('${u.id}', 'admin', now() + interval '1 year')`);
   if (!signIn) return u;
   const t = await fetch(`${API}/auth/v1/token?grant_type=password`, {
     method: 'POST',
@@ -424,6 +427,145 @@ const seedQuestCount = (type) =>
   readFileSync(join(HERE, '..', 'seed.sql'), 'utf8').match(new RegExp(`^  '${type}',\\r?$`, 'gm'))?.length ?? 0;
 
 // ── 공유 카드 (P9-07, ① 00043) ──
+// ── 베타 설문 (P14-18, ① 00066) ──
+async function groupBetaFeedback(u) {
+  const T = 'public.beta_feedback';
+  if (requirementMet(T))
+    one(`insert into public.beta_feedback (user_id, role, satisfaction) values ('${u.bob.id}', 'student', 4)`);
+  await check({
+    group: 'beta_feedback',
+    id: 'BF-1',
+    role: 'anon·authenticated',
+    op: 'GET /beta_feedback (행 있음: 남의 의견·만족도)',
+    requires: T,
+    ...READ,
+    run: async () => {
+      for (const as of ['anon', u.alice]) {
+        const c = classifyRead(await rest('GET', '/rest/v1/beta_feedback?select=*', { as }));
+        if (c.actual === 'allowed') return { ...c, detail: `${as === 'anon' ? 'anon' : 'alice'} ${c.detail}` };
+      }
+      return { actual: 'denied', detail: '모두 거부' };
+    },
+  });
+  await check({
+    group: 'beta_feedback',
+    id: 'BF-2',
+    role: 'anon·authenticated',
+    op: '쓰기: 의견 직접 INSERT(하루 1회·받는 때·금칙어 우회) · 남의 의견 고치기·지우기',
+    requires: T,
+    ...WRITE,
+    run: async () => {
+      const writes = [
+        [
+          'alice INSERT',
+          rest('POST', '/rest/v1/beta_feedback', {
+            as: u.alice,
+            body: { user_id: u.alice.id, role: 'guardian', satisfaction: 5, willingness: '12m' },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.beta_feedback where user_id = '${u.alice.id}')`,
+        ],
+        [
+          'anon INSERT',
+          rest('POST', '/rest/v1/beta_feedback', {
+            as: 'anon',
+            body: { user_id: u.alice.id, role: 'guardian', satisfaction: 5, willingness: '12m' },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.beta_feedback where user_id = '${u.alice.id}')`,
+        ],
+        [
+          'alice UPDATE (bob)',
+          rest('PATCH', `/rest/v1/beta_feedback?user_id=eq.${u.bob.id}`, {
+            as: u.alice,
+            body: { satisfaction: 1 },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.beta_feedback where user_id = '${u.bob.id}' and satisfaction = 1)`,
+        ],
+        [
+          'alice DELETE (bob)',
+          rest('DELETE', `/rest/v1/beta_feedback?user_id=eq.${u.bob.id}`, { as: u.alice, prefer: 'return=minimal' }),
+          `select not exists (select 1 from public.beta_feedback where user_id = '${u.bob.id}')`,
+        ],
+      ];
+      const out = [];
+      for (const [label, req, verify] of writes) {
+        const c = await classifyWrite(req, verify);
+        if (c.actual === 'written') return { actual: 'written', detail: `${label} ${c.detail}` };
+        out.push(`${label} ${c.actual}`);
+      }
+      return { actual: 'denied', detail: out.join(', ') };
+    },
+  });
+  await check({
+    group: 'beta_feedback',
+    id: 'BF-3',
+    role: 'postgres',
+    op: '하루 1회(user·role·KST 날짜) · 역할별 칸(학생은 만족도만, 보호자는 지불 의향 필수) · 만족도 1~5 · 의견 500자 · 탈퇴 cascade',
+    requires: T,
+    ...OK,
+    run: () =>
+      sqlCheck(`DO $$
+        DECLARE v UUID := '${u.carol.id}';
+        BEGIN
+          DELETE FROM public.beta_feedback WHERE user_id = v;
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, comment) VALUES (v, 'guardian', 4, '3m', repeat('가', 500));
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'student', 5);
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness) VALUES (v, 'guardian', 2, 'none');
+            RAISE EXCEPTION '같은 날 두 번째 보호자 의견이 들어감';
+          EXCEPTION WHEN unique_violation THEN NULL;
+          END;
+          -- KST 자정 경계: 어제 23:59 KST 는 다른 날
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, created_at)
+            VALUES (v, 'guardian', 3, 'other', (public.kst_today()::timestamp - interval '1 minute') AT TIME ZONE 'Asia/Seoul');
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, created_at)
+              VALUES (v, 'guardian', 3, 'other', public.kst_today()::timestamp AT TIME ZONE 'Asia/Seoul');
+            RAISE EXCEPTION 'KST 오늘 00:00 의견이 오늘 것과 겹치지 않음';
+          EXCEPTION WHEN unique_violation THEN NULL;
+          END;
+          DELETE FROM public.beta_feedback WHERE user_id = v;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, comment) VALUES (v, 'student', 3, 'x');
+            RAISE EXCEPTION '학생 의견에 자유 글이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness) VALUES (v, 'student', 3, 'none');
+            RAISE EXCEPTION '학생 의견에 지불 의향이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'guardian', 3);
+            RAISE EXCEPTION '지불 의향 없는 보호자 의견이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'student', 6);
+            RAISE EXCEPTION '만족도 6 이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, comment) VALUES (v, 'guardian', 3, 'none', repeat('가', 501));
+            RAISE EXCEPTION '501자 의견이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          BEGIN
+            INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness) VALUES (v, 'guardian', 3, '6m');
+            RAISE EXCEPTION '없는 지불 의향이 들어감';
+          EXCEPTION WHEN check_violation THEN NULL;
+          END;
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES (v, 'student', 3);
+          DELETE FROM public.users WHERE id = v;
+          IF EXISTS (SELECT 1 FROM public.beta_feedback WHERE user_id = v) THEN
+            RAISE EXCEPTION '탈퇴 뒤 의견이 남음';
+          END IF;
+        END $$;`),
+  });
+}
+
 // ── 보스 배틀 (P9-12, ① 00046) ──
 const Q_BOSS = 'b1000000-0000-0000-0000-000000000201'; // 1-11 출력 대장 버그버그
 /** 라운드 kind 별로 모양은 맞지만 틀린 답 (없는 id 는 오답으로 채점) */
@@ -587,6 +729,417 @@ async function groupSkillCheck(u) {
             IF SQLERRM <> 'skill_check_missing' THEN RAISE EXCEPTION '문제 없는 월드 거부 사유: %', SQLERRM; END IF;
           END;
         END $$;`),
+  });
+}
+
+// ── 이용권·참여코드 (P14-13, ① 00064) ──
+async function groupAccessPass(u) {
+  const ready = requirementMet('public.entitlements');
+  // 픽스처: bob 이 쓴 코드 하나 (bob·alice 는 createUser 기본 이용권이 있음)
+  const fixtureCode = ready
+    ? one(`insert into public.access_codes (code, label, max_redemptions, redeemed_count, redeem_until)
+           values ('APFXBB22', 'rls 픽스처', 5, 1, now() + interval '7 days') on conflict (code) do update set label = excluded.label returning id`)
+    : null;
+  if (ready)
+    one(`insert into public.access_code_redemptions (user_id, code_id) values ('${u.bob.id}', '${fixtureCode}') on conflict do nothing`);
+  const anyAllowed = (label, results) => {
+    const hit = results.find(([, c]) => c.actual === 'allowed');
+    return hit
+      ? { actual: 'allowed', detail: `${label} ${hit[0]} ${hit[1].detail}` }
+      : { actual: 'denied', detail: results.map(([t, c]) => `${t} ${c.actual}`).join(', ') };
+  };
+
+  await check({
+    group: 'access_pass',
+    id: 'AP-1',
+    role: 'anon',
+    op: 'GET /access_codes · /access_code_redemptions · /entitlements (행 있음)',
+    ...READ,
+    run: async () =>
+      anyAllowed(
+        'anon',
+        await Promise.all(
+          ['access_codes', 'access_code_redemptions', 'entitlements'].map(async (t) => [
+            t,
+            classifyRead(await rest('GET', `/rest/v1/${t}?select=*`)),
+          ]),
+        ),
+      ),
+  });
+
+  await check({
+    group: 'access_pass',
+    id: 'AP-2',
+    role: 'authenticated',
+    op: 'GET /access_codes · /access_code_redemptions · 남의(bob) /entitlements',
+    ...READ,
+    run: async () =>
+      anyAllowed('alice', [
+        ['access_codes', classifyRead(await rest('GET', '/rest/v1/access_codes?select=*', { as: u.alice }))],
+        [
+          'access_code_redemptions',
+          classifyRead(await rest('GET', '/rest/v1/access_code_redemptions?select=*', { as: u.alice })),
+        ],
+        [
+          'bob entitlements',
+          classifyRead(await rest('GET', `/rest/v1/entitlements?select=*&user_id=eq.${u.bob.id}`, { as: u.alice })),
+        ],
+      ]),
+  });
+
+  await check({
+    group: 'access_pass',
+    id: 'AP-3',
+    role: 'authenticated',
+    op: 'GET /entitlements: 본인 행만 보임 (설정 > 이용권·HUD)',
+    deny: ['empty', 'denied', 'leak'],
+    allow: ['allowed'],
+    run: async () => {
+      const r = await rest('GET', '/rest/v1/entitlements?select=user_id,source,ends_at', { as: u.alice });
+      const c = classifyRead(r);
+      if (c.actual !== 'allowed') return c;
+      const others = r.json.filter((e) => e.user_id !== u.alice.id).length;
+      return others
+        ? { actual: 'leak', detail: `남의 이용권 ${others}행` }
+        : { actual: 'allowed', detail: `본인 ${r.json.length}행` };
+    },
+  });
+
+  await check({
+    group: 'access_pass',
+    id: 'AP-4',
+    role: 'authenticated',
+    op: '쓰기: 이용권 셀프 발급·연장·삭제, 코드 만들기·카운트 되돌리기, 사용 기록 지우기',
+    ...WRITE,
+    run: async () => {
+      const writes = [
+        [
+          'entitlements INSERT',
+          rest('POST', '/rest/v1/entitlements', {
+            as: u.alice,
+            body: { user_id: u.alice.id, source: 'admin', ends_at: '2099-01-01T00:00:00Z' },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.entitlements where user_id = '${u.alice.id}' and ends_at >= '2099-01-01')`,
+        ],
+        [
+          'entitlements UPDATE',
+          rest('PATCH', `/rest/v1/entitlements?user_id=eq.${u.alice.id}`, {
+            as: u.alice,
+            body: { ends_at: '2098-01-01T00:00:00Z' },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.entitlements where user_id = '${u.alice.id}' and ends_at >= '2098-01-01')`,
+        ],
+        [
+          'entitlements DELETE (bob)',
+          rest('DELETE', `/rest/v1/entitlements?user_id=eq.${u.bob.id}`, { as: u.alice, prefer: 'return=minimal' }),
+          `select not exists (select 1 from public.entitlements where user_id = '${u.bob.id}')`,
+        ],
+        [
+          'access_codes INSERT',
+          rest('POST', '/rest/v1/access_codes', {
+            as: u.alice,
+            body: { code: 'APHACK22', label: 'x', max_redemptions: 99, redeem_until: '2099-01-01T00:00:00Z' },
+            prefer: 'return=minimal',
+          }),
+          `select exists (select 1 from public.access_codes where code = 'APHACK22')`,
+        ],
+        [
+          'access_codes UPDATE',
+          rest('PATCH', '/rest/v1/access_codes?code=eq.APFXBB22', {
+            as: u.alice,
+            body: { redeemed_count: 0 },
+            prefer: 'return=minimal',
+          }),
+          `select redeemed_count = 0 from public.access_codes where code = 'APFXBB22'`,
+        ],
+        [
+          'access_code_redemptions DELETE',
+          rest('DELETE', `/rest/v1/access_code_redemptions?user_id=eq.${u.bob.id}`, { as: u.alice, prefer: 'return=minimal' }),
+          `select not exists (select 1 from public.access_code_redemptions where user_id = '${u.bob.id}')`,
+        ],
+      ];
+      const out = [];
+      for (const [label, req, verify] of writes) {
+        const c = await classifyWrite(req, verify);
+        if (c.actual === 'written') return { actual: 'written', detail: `${label} ${c.detail}` };
+        out.push(`${label} ${c.actual}`);
+      }
+      return { actual: 'denied', detail: out.join(', ') };
+    },
+  });
+
+  for (const [id, as, fn, body] of [
+    ['AP-4b', u.alice, 'has_full_access', { p_user_id: u.bob.id }],
+    ['AP-4c', u.alice, 'redeem_access_code', { p_user_id: u.alice.id, p_code: 'APFXBB22' }],
+    ['AP-4d', 'anon', 'redeem_access_code', { p_user_id: u.alice.id, p_code: 'APFXBB22' }],
+  ]) {
+    await check({
+      group: 'access_pass',
+      id,
+      role: as === 'anon' ? 'anon' : 'authenticated',
+      op: `POST /rpc/${fn} (남의 이용권 여부·코드 입력은 서버만)`,
+      deny: ['denied'],
+      allow: ['allowed', 'empty'],
+      run: async () => classifyRead(await rest('POST', `/rest/v1/rpc/${fn}`, { as, body })),
+    });
+  }
+
+  const a = await createUser('ap5a', '코드학생', { pass: false });
+  const b = await createUser('ap5b', '이어붙임', { pass: false });
+  const c = await createUser('ap5c', '만료뒤', { pass: false });
+  await check({
+    group: 'access_pass',
+    id: 'AP-5',
+    role: 'postgres',
+    op: 'redeem_access_code: 형식·없는·꺼진 코드 invalid · 마감 expired · 인원 다 참 used_up · 정규화(소문자·하이픈·공백) ok 14일 · 두 번째 코드 already_used · 유효한 이용권 끝부터 이어 붙임 · 끝난 이용권은 지금부터 · 인자 오류',
+    ...OK,
+    run: () =>
+      sqlCheck(`
+        DO $$
+        DECLARE
+          v_a UUID := '${a.id}';
+          v_b UUID := '${b.id}';
+          v_c UUID := '${c.id}';
+          v_r JSONB;
+          v_code UUID;
+          v_err TEXT;
+        BEGIN
+          INSERT INTO public.access_codes (code, label, duration_days, max_redemptions, redeemed_count, redeem_until, active) VALUES
+            ('APTEST22', '점검', 14, 5, 0, now() + interval '7 days', true),
+            ('APTWX222', '둘째', 14, 5, 0, now() + interval '7 days', true),
+            ('APXFF222', '꺼짐', 14, 5, 0, now() + interval '7 days', false),
+            ('APPAST22', '마감', 14, 5, 0, now() - interval '1 second', true),
+            ('APFUUU22', '다참', 14, 1, 1, now() + interval '7 days', true);
+          SELECT id INTO v_code FROM public.access_codes WHERE code = 'APTEST22';
+
+          IF public.redeem_access_code(v_a, 'not-a-code')->>'result' <> 'invalid' THEN RAISE EXCEPTION '형식 틀린 코드'; END IF;
+          IF public.redeem_access_code(v_a, 'APTEST2O')->>'result' <> 'invalid' THEN RAISE EXCEPTION 'O 든 코드'; END IF;
+          IF public.redeem_access_code(v_a, NULL)->>'result' <> 'invalid' THEN RAISE EXCEPTION 'NULL 코드'; END IF;
+          IF public.redeem_access_code(v_a, 'ZZZZZZZZ')->>'result' <> 'invalid' THEN RAISE EXCEPTION '없는 코드'; END IF;
+          IF public.redeem_access_code(v_a, 'apxf-f222')->>'result' <> 'invalid' THEN RAISE EXCEPTION '꺼진 코드'; END IF;
+          IF public.redeem_access_code(v_a, 'APPAST22')->>'result' <> 'expired' THEN RAISE EXCEPTION '마감 지난 코드'; END IF;
+          IF public.redeem_access_code(v_a, 'APFUUU22')->>'result' <> 'used_up' THEN RAISE EXCEPTION '다 찬 코드'; END IF;
+          IF public.has_full_access(v_a) OR EXISTS (SELECT 1 FROM public.access_code_redemptions WHERE user_id = v_a) THEN
+            RAISE EXCEPTION '실패한 입력이 이용권·기록을 남김';
+          END IF;
+
+          v_r := public.redeem_access_code(v_a, ' aptest-22 ');
+          IF v_r->>'result' <> 'ok' OR (v_r->>'starts_at')::timestamptz <> now()
+             OR (v_r->>'ends_at')::timestamptz <> now() + interval '14 days' THEN
+            RAISE EXCEPTION '정규화 입력: %', v_r;
+          END IF;
+          IF NOT public.has_full_access(v_a)
+             OR (SELECT redeemed_count FROM public.access_codes WHERE id = v_code) <> 1
+             OR (SELECT count(*) FROM public.entitlements WHERE user_id = v_a AND source = 'access_code' AND access_code_id = v_code) <> 1
+             OR (SELECT code_id FROM public.access_code_redemptions WHERE user_id = v_a) <> v_code THEN
+            RAISE EXCEPTION 'ok 뒤 이용권·카운트·기록이 맞지 않음';
+          END IF;
+          IF public.redeem_access_code(v_a, 'APTEST22')->>'result' <> 'already_used'
+             OR public.redeem_access_code(v_a, 'APTWX222')->>'result' <> 'already_used' THEN
+            RAISE EXCEPTION '두 번째 체험이 막히지 않음';
+          END IF;
+          IF (SELECT redeemed_count FROM public.access_codes WHERE code = 'APTWX222') <> 0
+             OR (SELECT count(*) FROM public.entitlements WHERE user_id = v_a) <> 1 THEN
+            RAISE EXCEPTION 'already_used 가 카운트·이용권을 바꿈';
+          END IF;
+
+          -- 이어 붙이기: 5일 남은 이용권 + 14일
+          INSERT INTO public.entitlements (user_id, source, ends_at) VALUES (v_b, 'legacy', now() + interval '5 days');
+          v_r := public.redeem_access_code(v_b, 'APTEST22');
+          IF v_r->>'result' <> 'ok' OR (v_r->>'starts_at')::timestamptz <> now() + interval '5 days'
+             OR (v_r->>'ends_at')::timestamptz <> now() + interval '19 days' THEN
+            RAISE EXCEPTION '이어 붙이기: %', v_r;
+          END IF;
+          -- 끝난 이용권은 이어 붙이지 않음
+          INSERT INTO public.entitlements (user_id, source, starts_at, ends_at) VALUES (v_c, 'legacy', now() - interval '30 days', now() - interval '1 day');
+          v_r := public.redeem_access_code(v_c, 'APTEST22');
+          IF v_r->>'result' <> 'ok' OR (v_r->>'starts_at')::timestamptz <> now() THEN
+            RAISE EXCEPTION '만료 뒤 입력: %', v_r;
+          END IF;
+
+          BEGIN
+            PERFORM public.redeem_access_code('00000000-0000-0000-0000-00000000dead', 'APTEST22');
+            RAISE EXCEPTION '없는 사용자가 입력함';
+          EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM <> 'user_not_found' THEN RAISE EXCEPTION '없는 사용자 거부 사유: %', SQLERRM; END IF;
+          END;
+          BEGIN
+            PERFORM public.redeem_access_code(NULL, 'APTEST22');
+            RAISE EXCEPTION 'NULL 사용자가 입력함';
+          EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM <> 'invalid_arguments' THEN RAISE EXCEPTION 'NULL 사용자 거부 사유: %', SQLERRM; END IF;
+          END;
+        END $$;`),
+  });
+
+  const x = await createUser('ap6', '잠금학생', { pass: false });
+  await check({
+    group: 'access_pass',
+    id: 'AP-6',
+    role: 'postgres',
+    op: '잠금: 무료(1~3) 열림·4단계 잠김(진도 다 해도) → complete_quest·use_golden_key·퀴즈 답·boss_answer stage_locked, 실력 확인 pass_required · 이용권 있으면 열림·완료 · 만료되면 다시 잠김(완료 기록이 있어도), 진도·XP 그대로, 판정한 퀴즈 복습만 받음',
+    ...OK,
+    run: () =>
+      sqlCheck(`
+        DO $$
+        DECLARE
+          v_uid    UUID := '${x.id}';
+          v_s1     UUID;
+          v_s3     UUID;
+          v_s4     UUID;
+          v_code4  UUID;
+          v_code4b UUID;
+          v_quiz4  UUID;
+          v_quiz4b UUID;
+          v_boss   UUID;
+          v_sea    UUID;
+          v_ans    JSONB;
+          v_ansb   JSONB;
+          v_r      JSONB;
+          v_xp     INTEGER;
+          v_done   INTEGER;
+          v_fn     TEXT;
+        BEGIN
+          SELECT s.id INTO v_s1 FROM public.stages s JOIN public.worlds w ON w.id = s.world_id WHERE w."order" = 1 AND s."order" = 1;
+          SELECT s.id INTO v_s3 FROM public.stages s JOIN public.worlds w ON w.id = s.world_id WHERE w."order" = 1 AND s."order" = 3;
+          SELECT s.id INTO v_s4 FROM public.stages s JOIN public.worlds w ON w.id = s.world_id WHERE w."order" = 1 AND s."order" = 4;
+          SELECT id INTO v_code4 FROM public.quests WHERE stage_id = v_s4 AND quest_type = 'code' ORDER BY "order" LIMIT 1;
+          SELECT id INTO v_code4b FROM public.quests WHERE stage_id = v_s4 AND quest_type = 'code' ORDER BY "order" OFFSET 1 LIMIT 1;
+          SELECT id INTO v_quiz4 FROM public.quests WHERE stage_id = v_s4 AND quest_type = 'quiz' ORDER BY "order" LIMIT 1;
+          SELECT id INTO v_quiz4b FROM public.quests WHERE stage_id = v_s4 AND quest_type = 'quiz' ORDER BY "order" OFFSET 1 LIMIT 1;
+          SELECT q.id INTO v_boss FROM public.quests q JOIN public.stages s ON s.id = q.stage_id
+           WHERE q.quest_type = 'boss' AND NOT s.is_free ORDER BY s."order" LIMIT 1;
+          SELECT id INTO v_sea FROM public.worlds WHERE slug = 'code-sea';
+          SELECT quiz_answer->'accepted'->0 INTO v_ans FROM public.quest_answer_keys WHERE quest_id = v_quiz4;
+          SELECT quiz_answer->'accepted'->0 INTO v_ansb FROM public.quest_answer_keys WHERE quest_id = v_quiz4b;
+          IF v_s4 IS NULL OR v_code4b IS NULL OR v_quiz4b IS NULL OR v_boss IS NULL OR v_ans IS NULL OR v_ansb IS NULL THEN
+            RAISE EXCEPTION 'seed 에 4단계 코드·퀴즈 2개·보스가 없음';
+          END IF;
+          IF (SELECT is_free FROM public.stages WHERE id = v_s3) IS NOT TRUE OR (SELECT is_free FROM public.stages WHERE id = v_s4) THEN
+            RAISE EXCEPTION 'seed 무료 범위가 1~3 이 아님';
+          END IF;
+
+          -- 1~3단계 진도를 다 깸 (퀴즈 아닌 퀘스트 완료)
+          INSERT INTO public.user_progress (user_id, quest_id, status, completed_at)
+          SELECT v_uid, q.id, 'completed', now()
+            FROM public.quests q JOIN public.stages s ON s.id = q.stage_id JOIN public.worlds w ON w.id = s.world_id
+           WHERE w."order" = 1 AND s."order" <= 3 AND q.quest_type <> 'quiz';
+
+          -- 무료: 열림
+          IF NOT public.is_stage_unlocked(v_uid, v_s1) OR NOT public.is_stage_unlocked(v_uid, v_s3) THEN
+            RAISE EXCEPTION '무료 스테이지가 잠김';
+          END IF;
+          -- 이용권 없음: 진도를 다 해도 4단계 잠김, 보상 RPC 모두 거부
+          IF public.is_stage_unlocked(v_uid, v_s4) THEN RAISE EXCEPTION '이용권 없이 4단계가 열림'; END IF;
+          FOREACH v_fn IN ARRAY ARRAY['complete', 'golden', 'quiz', 'boss'] LOOP
+            BEGIN
+              CASE v_fn
+                WHEN 'complete' THEN PERFORM public.complete_quest(v_uid, v_code4, '{"code": "print(1)", "passed": true}'::jsonb);
+                WHEN 'golden'   THEN PERFORM public.use_golden_key(v_uid, v_code4, NULL);
+                WHEN 'quiz'     THEN PERFORM public.submit_quiz_answer(v_uid, v_quiz4, v_ans);
+                ELSE                 PERFORM public.boss_answer(v_uid, v_boss, 0, NULL);
+              END CASE;
+              RAISE EXCEPTION '이용권 없이 % 됨', v_fn;
+            EXCEPTION WHEN OTHERS THEN
+              IF SQLERRM <> 'stage_locked' THEN RAISE EXCEPTION '% 거부 사유: %', v_fn, SQLERRM; END IF;
+            END;
+          END LOOP;
+          BEGIN
+            PERFORM public.skill_check_start(v_uid, v_sea);
+            RAISE EXCEPTION '이용권 없이 실력 확인 퀴즈 시작';
+          EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM <> 'pass_required' THEN RAISE EXCEPTION '실력 확인 거부 사유: %', SQLERRM; END IF;
+          END;
+          IF EXISTS (SELECT 1 FROM public.user_progress WHERE user_id = v_uid AND quest_id IN (v_code4, v_quiz4))
+             OR EXISTS (SELECT 1 FROM public.skill_check_attempts WHERE user_id = v_uid) THEN
+            RAISE EXCEPTION '거부된 요청이 기록을 남김';
+          END IF;
+
+          -- 이용권 있음: 열림, 완료·퀴즈 판정·실력 확인 시작
+          INSERT INTO public.entitlements (user_id, source, ends_at) VALUES (v_uid, 'admin', now() + interval '1 day');
+          IF NOT public.is_stage_unlocked(v_uid, v_s4) THEN RAISE EXCEPTION '이용권이 있는데 4단계 잠김'; END IF;
+          v_r := public.complete_quest(v_uid, v_code4, '{"code": "print(1)", "passed": true}'::jsonb);
+          v_r := public.submit_quiz_answer(v_uid, v_quiz4, v_ans);
+          IF NOT (v_r->>'correct')::boolean THEN RAISE EXCEPTION '이용권 퀴즈 판정: %', v_r; END IF;
+          IF public.skill_check_start(v_uid, v_sea)->>'status' <> 'ready' THEN RAISE EXCEPTION '이용권 실력 확인 시작이 ready 가 아님'; END IF;
+          SELECT total_xp INTO v_xp FROM public.users WHERE id = v_uid;
+          SELECT count(*) INTO v_done FROM public.user_progress WHERE user_id = v_uid AND status = 'completed';
+
+          -- 만료: 완료 기록이 있어도 다시 잠김, 무료는 그대로, 진도·XP 그대로
+          UPDATE public.entitlements SET starts_at = now() - interval '2 days', ends_at = now() - interval '1 second' WHERE user_id = v_uid;
+          IF public.has_full_access(v_uid) OR public.is_stage_unlocked(v_uid, v_s4) THEN RAISE EXCEPTION '만료됐는데 4단계 열림'; END IF;
+          IF NOT public.is_stage_unlocked(v_uid, v_s3) THEN RAISE EXCEPTION '만료 뒤 무료 스테이지 잠김'; END IF;
+          BEGIN
+            PERFORM public.complete_quest(v_uid, v_code4b, '{"code": "print(1)", "passed": true}'::jsonb);
+            RAISE EXCEPTION '만료 뒤 완료됨';
+          EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM <> 'stage_locked' THEN RAISE EXCEPTION '만료 뒤 완료 거부 사유: %', SQLERRM; END IF;
+          END;
+          BEGIN
+            PERFORM public.submit_quiz_answer(v_uid, v_quiz4b, v_ansb);
+            RAISE EXCEPTION '만료 뒤 처음 푸는 퀴즈가 채점됨';
+          EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM <> 'stage_locked' THEN RAISE EXCEPTION '만료 뒤 새 퀴즈 거부 사유: %', SQLERRM; END IF;
+          END;
+          -- 오늘의 퀴즈: 이미 판정한 퀴즈는 복습 가능 (계획서 "잠그지 않음")
+          v_r := public.submit_quiz_answer(v_uid, v_quiz4, v_ans);
+          IF NOT (v_r->>'correct')::boolean THEN RAISE EXCEPTION '만료 뒤 복습 퀴즈: %', v_r; END IF;
+          IF (SELECT total_xp FROM public.users WHERE id = v_uid) < v_xp
+             OR (SELECT count(*) FROM public.user_progress WHERE user_id = v_uid AND status = 'completed') <> v_done THEN
+            RAISE EXCEPTION '만료로 진도·XP 가 줄어듦';
+          END IF;
+        END $$;`),
+  });
+
+  await check({
+    group: 'access_pass',
+    id: 'AP-7',
+    role: 'service_role',
+    op: '동시 입력: 인원 3 코드에 학생 8명이 한꺼번에 → ok 3 · used_up 5 · 카운트 3 · 기록·이용권 3, 한 학생이 다른 코드를 3번 한꺼번에 → ok 1 · already_used 2',
+    ...OK,
+    run: async () => {
+      const students = await Promise.all(
+        Array.from({ length: 8 }, (_, i) => createUser(`ap7${i}`, '동시입력', { pass: false })),
+      );
+      const one3 = await createUser('ap7x', '연타', { pass: false });
+      const codeId = one(`insert into public.access_codes (code, label, max_redemptions, redeem_until)
+                          values ('APRACE22', '동시', 3, now() + interval '1 day') returning id`);
+      const otherId = one(`insert into public.access_codes (code, label, max_redemptions, redeem_until)
+                           values ('APRACE23', '연타', 10, now() + interval '1 day') returning id`);
+      try {
+        const rs = await Promise.all(
+          students.map((s) => rpc('redeem_access_code', { p_user_id: s.id, p_code: 'APRACE22' })),
+        );
+        const rs2 = await Promise.all(
+          Array.from({ length: 3 }, () => rpc('redeem_access_code', { p_user_id: one3.id, p_code: 'aprace-23' })),
+        );
+        const bad = [...rs, ...rs2].find((r) => r.status !== 200);
+        if (bad) return { actual: 'error', detail: `${bad.status} ${errMsg(bad)}` };
+        const tally = (list) =>
+          Object.fromEntries(
+            Object.entries(
+              list.reduce((m, r) => ({ ...m, [r.json.result]: (m[r.json.result] ?? 0) + 1 }), {}),
+            ).sort(),
+          );
+        const rows = one(`select (select redeemed_count from public.access_codes where id = '${codeId}') || ',' ||
+                                 (select count(*) from public.access_code_redemptions where code_id = '${codeId}') || ',' ||
+                                 (select count(*) from public.entitlements where access_code_id = '${codeId}') || ',' ||
+                                 (select count(*) from public.entitlements where user_id = '${one3.id}')`);
+        return (
+          compare(
+            'AP-7',
+            { race: { ok: 3, used_up: 5 }, same: { already_used: 2, ok: 1 }, rows: '3,3,3,1' },
+            { race: tally(rs), same: tally(rs2), rows },
+          ) ?? { actual: 'ok', detail: '인원·1인 1회 모두 넘지 않음' }
+        );
+      } finally {
+        one(`delete from public.entitlements where access_code_id in ('${codeId}', '${otherId}');
+             delete from public.access_code_redemptions where code_id in ('${codeId}', '${otherId}');
+             delete from public.access_codes where id in ('${codeId}', '${otherId}')`);
+      }
+    },
   });
 }
 
@@ -3237,7 +3790,7 @@ async function groupRpc(u) {
     group: 'rpc',
     id: 'SET-2',
     role: 'service_role',
-    op: 'patch_user_settings (P2-14, 00020): motion·sound 를 동시에 바꿔도 둘 다 남음 · 다른 키 400 · 없는 사용자 false',
+    op: 'patch_user_settings (P2-14 00020, P14-16 00065): motion·sound 를 동시에 바꿔도 둘 다 남음 · pass 키(만료 카드 본 기록) 허용 · 다른 키 400 · 없는 사용자 false',
     deny: ['mismatch', 'error'],
     allow: ['ok'],
     run: async () => {
@@ -3259,6 +3812,10 @@ async function groupRpc(u) {
       ]);
       if (a.status !== 200 || b.status !== 200 || a.json !== true || b.json !== true)
         return { actual: 'error', detail: `${a.status}/${b.status} ${errMsg(a)} ${errMsg(b)}` };
+      // 만료 카드 본 기록 (P14-16, 00065)
+      const pass = { expiredSeen: '2026-12-01T00:00:00.000Z' };
+      const p = await rpc('patch_user_settings', { p_user_id: x.id, p_patch: { pass } });
+      if (p.status !== 200 || p.json !== true) return { actual: 'error', detail: `pass ${p.status} ${errMsg(p)}` };
       const bad = await rpc('patch_user_settings', { p_user_id: x.id, p_patch: { theme: { dark: true } } });
       const notObj = await rpc('patch_user_settings', { p_user_id: x.id, p_patch: { sound: 1 } });
       const missing = await rpc('patch_user_settings', {
@@ -3267,7 +3824,7 @@ async function groupRpc(u) {
       });
       // jsonb 는 키 순서를 바꾸므로 DB 에서 jsonb 로 비교
       const same = one(
-        `select settings = ${sqlStr(JSON.stringify({ motion, sound }))}::jsonb from public.users where id = '${x.id}'`,
+        `select settings = ${sqlStr(JSON.stringify({ motion, sound, pass }))}::jsonb from public.users where id = '${x.id}'`,
       );
       return (
         (same === 't'
@@ -3280,7 +3837,7 @@ async function groupRpc(u) {
           '거부',
           { bad: 400, badMsg: 'invalid_settings_key', notObj: 400, missing: false },
           { bad: bad.status, badMsg: errMsg(bad), notObj: notObj.status, missing: missing.json },
-        ) || { actual: 'ok', detail: 'motion·sound 둘 다 남음, 다른 키·객체 아닌 값 거부' }
+        ) || { actual: 'ok', detail: 'motion·sound·pass 모두 남음, 다른 키·객체 아닌 값 거부' }
       );
     },
   });
@@ -9529,6 +10086,109 @@ async function groupMonitoring(u) {
   });
 }
 
+// ── beta: 베타 지표 집계 (P14-19, ① 00067) ──────────
+async function groupBetaSummary(u) {
+  const FN = 'public.beta_summary()';
+  await check({
+    group: 'beta',
+    id: 'BETA-1',
+    role: 'anon·authenticated',
+    op: 'POST /rpc/beta_summary (베타 지표 훑기)',
+    requires: FN,
+    deny: ['denied'],
+    allow: (a) => a !== 'denied',
+    run: async () => {
+      for (const as of ['anon', u.alice]) {
+        const r = await rest('POST', '/rest/v1/rpc/beta_summary', { as, body: {} });
+        if (r.status < 300) return { actual: 'allowed', detail: `${r.status}` };
+        if (!(r.status === 401 || r.status === 403 || r.status === 404 || errCode(r) === '42501'))
+          return { actual: 'error', detail: `${r.status} ${errCode(r)} ${errMsg(r)}` };
+      }
+      return { actual: 'denied', detail: '모두 거부' };
+    },
+  });
+  await check({
+    group: 'beta',
+    id: 'BETA-2',
+    role: 'service_role',
+    op: 'beta_summary: 샘플 체험자 3·코드 2·설문 → 코드 합계·14일 활동일 중앙값·만료 뒤 7일 재방문·무료 다음 스테이지 진입·최근 설문만',
+    requires: FN,
+    ...OK,
+    run: async () => {
+      const r = await rpc('beta_summary', {});
+      if (r.status >= 300 || typeof r.json?.trial?.households !== 'number')
+        return { actual: 'mismatch', detail: `service_role 호출 ${r.status}` };
+      // 표를 비우고(트랜잭션은 sqlCheck 가 되돌림) A·B 는 14일이 지난 체험자(만료 뒤 7일도 지남), C 는 체험 중, D 는 체험 안 함
+      const [A, B, C, D] = [u.alice.id, u.bob.id, u.carol.id, u.dan.id];
+      return sqlCheck(`DO $$
+        DECLARE
+          t DATE := public.kst_today();
+          c1 UUID; r JSONB; q4 UUID;
+          noon CONSTANT INTERVAL := interval '12 hours';
+        BEGIN
+          DELETE FROM public.beta_feedback;
+          DELETE FROM public.access_code_redemptions;
+          DELETE FROM public.entitlements;
+          DELETE FROM public.access_codes;
+          DELETE FROM public.user_progress WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
+          DELETE FROM public.quiz_attempts WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
+          DELETE FROM public.user_daily_missions WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
+          SELECT q.id INTO q4 FROM public.quests q JOIN public.stages s ON s.id = q.stage_id JOIN public.worlds w ON w.id = s.world_id
+           WHERE w."order" = 1 AND s."order" = 4 ORDER BY q."order" LIMIT 1;
+
+          INSERT INTO public.access_codes (code, label, max_redemptions, redeemed_count, redeem_until)
+            VALUES ('BETAQRST', 'beta test', 10, 3, now() + interval '7 days') RETURNING id INTO c1;
+          INSERT INTO public.access_codes (code, label, max_redemptions, redeemed_count, redeem_until, active)
+            VALUES ('BETAWXYZ', 'beta off', 5, 5, now() + interval '7 days', false);
+
+          INSERT INTO public.access_code_redemptions (user_id, code_id, redeemed_at) VALUES
+            ('${A}', c1, (t - 30)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${B}', c1, (t - 25)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${C}', c1, (t - 3)::timestamp AT TIME ZONE 'Asia/Seoul' + noon);
+          INSERT INTO public.entitlements (user_id, source, access_code_id, starts_at, ends_at) VALUES
+            ('${A}', 'access_code', c1, (t - 30)::timestamp AT TIME ZONE 'Asia/Seoul' + noon, (t - 16)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${B}', 'access_code', c1, (t - 25)::timestamp AT TIME ZONE 'Asia/Seoul' + noon, (t - 11)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${C}', 'access_code', c1, (t - 3)::timestamp AT TIME ZONE 'Asia/Seoul' + noon, (t + 11)::timestamp AT TIME ZONE 'Asia/Seoul' + noon);
+
+          -- A: 14일 안 방문 3일(d0·d0+1·d0+5) + 만료 다음 6일째(t-10) 방문 = 재방문
+          INSERT INTO public.user_daily_missions (user_id, day, mission_ids) VALUES
+            ('${A}', t - 30, '{}'), ('${A}', t - 29, '{}'), ('${A}', t - 25, '{}'), ('${A}', t - 10, '{}'),
+          -- B: d0+2 학습일(스테이지 4 완료)과 같은 날 방문 + d0+3 방문 = 2일, 만료 뒤 없음
+            ('${B}', t - 23, '{}'), ('${B}', t - 22, '{}'),
+            ('${C}', t - 3, '{}'),
+          -- D: 체험 안 함 — 어디에도 안 셈
+            ('${D}', t - 1, '{}');
+          INSERT INTO public.user_progress (user_id, quest_id, status, completed_at) VALUES
+            ('${B}', q4, 'completed', (t - 23)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${C}', q4, 'in_progress', NULL),
+            ('${D}', q4, 'completed', now());
+
+          -- 설문: A 보호자는 어제 none → 오늘 12m(최근 것만), B 3m, C none · 학생 A 5, B 4
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, created_at) VALUES
+            ('${A}', 'guardian', 2, 'none', now() - interval '1 day'),
+            ('${A}', 'guardian', 4, '12m', now()),
+            ('${B}', 'guardian', 5, '3m', now()),
+            ('${C}', 'guardian', 3, 'none', now());
+          INSERT INTO public.beta_feedback (user_id, role, satisfaction) VALUES ('${A}', 'student', 5), ('${B}', 'student', 4);
+
+          r := public.beta_summary();
+          IF r->'codes' <> '{"codes": 2, "receiving": 1, "redeemed": 8, "remaining": 7}'::jsonb THEN
+            RAISE EXCEPTION 'codes %', r->'codes';
+          END IF;
+          IF r->'trial' <> '{"households": 3, "window_done": 2, "active_days_median": 2.5, "expired_cohort": 2, "expired_back": 1}'::jsonb THEN
+            RAISE EXCEPTION 'trial %', r->'trial';
+          END IF;
+          IF (r->'paid_stage'->>'world')::int <> 1 OR (r->'paid_stage'->>'stage')::int <> 4 OR (r->'paid_stage'->>'entered')::int <> 2 THEN
+            RAISE EXCEPTION 'paid_stage %', r->'paid_stage';
+          END IF;
+          IF r->'feedback' <> '{"guardian": {"respondents": 3, "satisfaction_avg": 4.00, "none": 1, "3m": 1, "12m": 1, "other": 0}, "student": {"respondents": 2, "satisfaction_avg": 4.50}}'::jsonb THEN
+            RAISE EXCEPTION 'feedback %', r->'feedback';
+          END IF;
+        END $$;`);
+    },
+  });
+}
+
 // ── 실행 ──────────────────────────────────────────────────
 async function main() {
   console.log(`[${scenario}] ${S.label}`);
@@ -9599,6 +10259,8 @@ async function main() {
   await groupGallery(u);
   await groupBoss(u);
   await groupSkillCheck(u);
+  await groupAccessPass(u);
+  await groupBetaFeedback(u);
   await groupSchema(u);
   await groupAuthTriggers(u);
   await groupBoard(u);
@@ -9609,6 +10271,7 @@ async function main() {
   await groupQuiz(u);
   await groupAnalytics(u);
   await groupMonitoring(u);
+  await groupBetaSummary(u);
   await groupAccount(u);
   await groupApp(u);
   await groupSizeLimits(u);

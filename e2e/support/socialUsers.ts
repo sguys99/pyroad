@@ -4,7 +4,7 @@
 
 import { randomBytes } from 'node:crypto';
 import { createServerClient } from '@supabase/ssr';
-import { adminClient } from './admin';
+import { adminClient, grantFullAccess } from './admin';
 import { requireLocalStack } from './env';
 
 const created: string[] = [];
@@ -33,6 +33,7 @@ export async function createSocialUser({
   if (error || !data.user)
     throw new Error(`[e2e] 사용자 생성 실패: ${error?.message}`);
   created.push(data.user.id);
+  await grantFullAccess(data.user.id);
   if (onboarded) {
     // auth.setup.ts 와 같이: 온보딩 + 나이 확인(만 14세 이상, P3-15)을 끝낸 상태 → 제한 모드·동의 띠 없이 월드맵
     const now = new Date().toISOString();

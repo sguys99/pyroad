@@ -17,6 +17,14 @@ import '@/components/world/map/worldMap.css';
 import type { WorldId } from '@/lib/design/tokens';
 import type { StageWithStatus } from '@/lib/types/database';
 import { WORLDS } from '@/lib/world/worlds';
+import { isStageOpen, type WorldWithStatus } from '@/lib/world/getStageStatuses';
+import { PassLockSheet } from '@/components/access/PassLockSheet';
+import { PassLockCard } from '@/components/access/PassLockScreen';
+import { PassStatusPanel } from '@/components/access/PassStatusPanel';
+import { PassExpiredCard } from '@/components/access/PassExpiredCard';
+import { StudentFeedbackPick } from '@/components/access/StudentFeedbackPick';
+import type { PassStatus } from '@/lib/access/status';
+import { LockedBook } from '@/components/world/book/LockedBook';
 import { WorldBook } from '@/components/world/book/WorldBook';
 import { WorldMapHead } from '@/components/world/book/WorldMapHead';
 import { SkillCheckOffer } from '@/components/world/book/SkillCheckOffer';
@@ -69,8 +77,9 @@ const BOOK = (
   title: string,
   status: BookSummary['status'],
   done: number,
+  needsPass = false,
 ): BookSummary => ({
-  slug: `sample-book-${order}-${status}`,
+  slug: `sample-book-${order}-${status}${needsPass ? '-pass' : ''}`,
   title,
   order,
   status,
@@ -78,6 +87,7 @@ const BOOK = (
   totalStages: 7,
   completedQuests: done * 6,
   totalQuests: 42,
+  needsPass,
 });
 const BOOKS: [
   book: BookSummary,
@@ -88,6 +98,12 @@ const BOOKS: [
   [BOOK(1, '파이썬 섬', 'open', 2), '', true],
   [BOOK(1, '파이썬 섬', 'cleared', 7), ''],
   [BOOK(2, '코드 바다', 'locked', 0), '파이썬 섬을 다 모험하면 열려요'],
+  // 이용권 범위 책 (P14-15): 표지 띠지 "이용권" — 진도 잠김 걸쇠와 함께 / 진도로는 닿았지만 이용권이 끝난 책(펼쳐 보기는 됨)
+  [
+    BOOK(2, '코드 바다', 'locked', 0, true),
+    '파이썬 섬을 다 모험하면 열려요',
+  ],
+  [BOOK(2, '코드 바다', 'open', 3, true), ''],
   // 막 열린 월드 (P5-05): 첫 스테이지 해제 연출을 아직 못 봄
   [BOOK(2, '코드 바다', 'open', 0), '', false, true],
   [BOOK(3, '메이커 시티', 'coming_soon', 0), '코드 바다를 다 모험하면 열려요'],
@@ -112,6 +128,7 @@ const SAMPLE: StageWithStatus[] = STAGES.map(([title, theme], i) => ({
   theme_name: theme,
   description: '',
   is_final: i === STAGES.length - 1,
+  is_free: true,
   created_at: '',
   status: i < 2 ? 'completed' : i === 2 ? 'in_progress' : 'locked',
   quests: [],
@@ -171,6 +188,8 @@ const MAKER_SAMPLE: StageWithStatus[] = MAKER_STAGES.map(
 // 노드 상태 5종 (P5-04): 잠김 · 열림(아직 0개) · 진행 중(링) · 통과(도장) · 보스(큰 랜드마크 + 왕관)
 const NODE_STATES: [label: string, stage: StageWithStatus][] = [
   ['잠김', { ...SAMPLE[3] }],
+  // 이용권 잠금 (P14-15): 진도는 닿았지만 무료가 아니고 이용권 없음 — 누르면 잠금 시트
+  ['이용권 잠금', { ...SAMPLE[3], status: 'pass_required', is_free: false }],
   [
     '열림',
     { ...SAMPLE[3], status: 'in_progress', completedQuestCount: 0, stars: 0 },
@@ -374,6 +393,44 @@ function SheetPreview({
   );
 }
 
+/** 이용권 잠금 견본 (P14-15): 노드 비교 · 시트 열기 · 잠긴 책 안내 · 잠금 안내 화면 카드 */
+function PassLockDemo() {
+  const [open, setOpen] = useState(false);
+  const sea = WORLDS.find((w) => w.slug === 'code-sea') ?? WORLDS[0];
+  const lockedSea = {
+    world: sea,
+    status: 'locked',
+    stages: SAMPLE.slice(0, 7),
+    completedStageCount: 0,
+    completedQuestCount: 0,
+    totalQuestCount: 42,
+    stars: 0,
+    maxStars: 126,
+    currentStage: null,
+    continueQuestId: null,
+    needsPass: true,
+    unlock: { rule: sea.unlock_rule, previousWorld: null, previousCleared: false },
+  } satisfies WorldWithStatus;
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-end gap-4">
+        {NODE_STATES.slice(0, 2).map(([label, stage]) => (
+          <figure key={label} className="grid justify-items-center gap-1">
+            <NodeTile stage={stage} />
+            <figcaption className="text-caption text-text-muted">{label}</figcaption>
+          </figure>
+        ))}
+        <Button onClick={() => setOpen(true)} data-testid="pass-lock-demo-open">
+          잠금 시트 열기
+        </Button>
+        <PassLockSheet open={open} onOpenChange={setOpen} where="4단계 반복의 동굴" />
+      </div>
+      <LockedBook entry={lockedSea} no={2} unlock="파이썬 섬을 다 모험하면 열려요" />
+      <PassLockCard where="4단계 반복의 동굴" backHref="/dev/design" heading="h3" />
+    </div>
+  );
+}
+
 /** 노드 하나 + 그 랜드마크 (지도 대신 작은 종이 한 장). 지도 1단위 = 1px */
 function NodeTile({ stage }: { stage: StageWithStatus }) {
   const boss = stage.is_final;
@@ -395,7 +452,7 @@ function NodeTile({ stage }: { stage: StageWithStatus }) {
             <g transform="translate(100 186)">
               <Landmark
                 theme={stage.theme_name}
-                pencil={stage.status === 'locked'}
+                pencil={!isStageOpen(stage)}
                 boss={boss}
               />
             </g>
@@ -569,6 +626,55 @@ function RetroDemo() {
   );
 }
 
+// 설정 > 이용권 (P14-16): 무료(코드 칸) · 체험을 쓴 무료(안내) · 체험 D-n · 이용권(곧 끝남). 기준 시각 고정
+const PASS_NOW = new Date('2026-12-01T01:00:00Z');
+const PASS_BASE = { endsAt: null, daysLeft: null, usedTrial: false, ended: null };
+const PASS_STATES: [label: string, status: PassStatus][] = [
+  ['무료 (참여코드 칸)', { ...PASS_BASE, kind: 'free' }],
+  ['무료 · 체험을 이미 씀 (코드 칸 대신 안내)', { ...PASS_BASE, kind: 'free', usedTrial: true }],
+  ['체험 D-5', { ...PASS_BASE, kind: 'trial', usedTrial: true, endsAt: '2026-12-06T15:00:00Z', daysLeft: 6 }],
+  ['이용권 · 곧 끝남 (코드 칸 + 보호자님께)', { ...PASS_BASE, kind: 'pass', endsAt: '2026-12-05T15:00:00Z', daysLeft: 5 }],
+];
+
+function PassStatusDemo() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      {PASS_STATES.map(([label, status]) => (
+        <figure key={label} className="grid content-start gap-1" data-testid="pass-status-demo">
+          <figcaption className="text-caption text-text-muted">{label}</figcaption>
+          <div className="rounded-2xl bg-card p-4 shadow-card" data-surface="raised">
+            <PassStatusPanel status={status} now={PASS_NOW} />
+          </div>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+function PassExpiredDemo() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      {(
+        [
+          ['체험이 끝남 (체험을 씀 → 보호자님께)', { kind: 'trial', endsAt: '2026-11-30T15:00:00Z' }, true],
+          ['이용권(유예)이 끝남 · 체험 안 씀 → 참여코드', { kind: 'pass', endsAt: '2026-11-30T15:00:00Z' }, false],
+        ] as const
+      ).map(([label, ended, usedTrial]) => (
+        <figure key={label} className="grid content-start gap-1" data-testid="pass-expired-demo">
+          <figcaption className="text-caption text-text-muted">{label}</figcaption>
+          <PassExpiredCard
+            ended={ended}
+            usedTrial={usedTrial}
+            onSeen={() => {}}
+            // 학생 의견 (P14-18): 이모지 = 만족도, 고르면 바로 보냄 (견본은 요청 없이 0.4초 뒤 성공)
+            feedback={<StudentFeedbackPick send={() => new Promise((r) => setTimeout(() => r({ ok: true }), 400))} />}
+          />
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 // 월드맵 HUD (P5-07): 스트릭 0 · 1(오늘) · 7(오늘 아직) · 긴 닉네임 · 최고 레벨. 코인 0 · 45 · 1,280 · 12.3만(640px 미만 줄여 씀, P8-04)
 const HUDS: [string, WorldHudProps][] = [
   ['스트릭 0일 (꺼진 불꽃) · Lv 1', { name: '파이', totalXp: 40, level: 1, coins: 0, streak: { days: 0, today: false } }],
@@ -578,6 +684,9 @@ const HUDS: [string, WorldHudProps][] = [
   ['오늘의 미션 1/3 (P8-07)', { name: '파이', totalXp: 280, level: 2, coins: 45, streak: { days: 1, today: true }, missions: <MissionHudButton state={{ day: '2026-11-11', missions: [MISSION('quest_2', '퀘스트 2개 클리어', 'quest_clear', 2, 2, 1), MISSION('review_1', '복습 도전 1개 끝내기', 'review', 2, 1, 1, true), MISSION('no_hint_1', '힌트 없이 퀘스트 1개 클리어', 'no_hint', 2, 1, 0)], pending: [] }} /> }],
   ['받을 보상 있음 (금색 점)', { name: '코딩왕', totalXp: 1000, level: 4, coins: 1280, streak: { days: 7, today: false }, missions: <MissionHudButton state={MISSION_SAMPLES[0][1]} /> }],
   ['스트릭 방패 2개 · 어제를 방패가 지킴 (P8-08, 불꽃을 누르면 쪽지)', { name: '파이', totalXp: 280, level: 2, coins: 45, streak: { days: 5, today: false }, shields: 2, shieldSaved: true }],
+  // 체험 D-n (P14-16): 체험이고 마지막 날까지 3일 이하일 때만. 미션 칸과 함께(좁은 폭에서 가장 붐비는 줄)
+  ['체험 D-3 (P14-16)', { name: '코딩왕', totalXp: 1000, level: 4, coins: 1280, streak: { days: 7, today: false }, trialDays: 4, missions: <MissionHudButton state={MISSION_SAMPLES[0][1]} /> }],
+  ['체험 오늘까지 (P14-16)', { name: '파이', totalXp: 280, level: 2, coins: 45, streak: { days: 1, today: true }, trialDays: 1 }],
   ['미션 읽는 중 (자리만)', { name: '파이', totalXp: 40, level: 1, coins: 0, streak: { days: 0, today: false }, missions: <MissionHudPlaceholder /> }],
 ];
 
@@ -694,6 +803,27 @@ export function WorldMapSection() {
             </figure>
           ))}
         </div>
+      </Demo>
+      <Demo
+        label="이용권 잠금 (P14-15)"
+        note="진도는 닿았지만 무료가 아니고 이용권이 없는 스테이지·책. 노드는 흐린 이름표 + 먹색 알약 ‘🔒 이용권이 필요해요’(진도 잠김의 흐린 ‘잠김’과 면 무게·글자가 다름, 금색 아님), 누르면 잠금 시트. 시트: 파이뱀 + ‘여기부터는 이용권이 있으면 갈 수 있어요’ + 참여코드(입력하면서 XXXX-XXXX, 대소문자 무시, 결과 문구, 성공하면 짧은 컨페티 후 화면을 새로 받아 열림) + 보호자님께 보여 주기(/pricing QR — 서버가 빌드 때 만든 SVG, 카카오톡·보내기·주소 복사). 가격·결제 버튼 없음. 퀘스트 주소·실력 확인 퀴즈로 바로 오면 같은 내용의 잠금 안내 화면. 견본의 코드 넣기는 실제 API(로그인 없으면 실패 문구)"
+        data-testid="pass-lock-demo"
+      >
+        <PassLockDemo />
+      </Demo>
+      <Demo
+        label="설정 > 이용권 (P14-16)"
+        note="상태 줄(무료 / 체험 D-n 알약 / 이용권 ~마지막 날, KST) 아래에 잠금 시트 몸통을 그대로. 체험은 평생 한 번이라 체험을 쓴 학생은 코드 칸 대신 안내(본인 entitlements 의 참여코드 줄로 판단, 막는 것은 RPC). 보호자님께는 이용권이 없거나 7일 안에 끝날 때만. /redeem?code= 바로가기도 같은 몸통(코드를 채워 두기만, 버튼으로 확인 → 통과하면 ‘모험 지도로 가기’). D-n = 마지막 날까지 남은 날, 마지막 날은 ‘오늘까지’. 초록 알약(금색 아님)"
+        data-testid="pass-status-demo-section"
+      >
+        <PassStatusDemo />
+      </Demo>
+      <Demo
+        label="만료 첫 방문 카드 (P14-16)"
+        note="체험·이용권이 끝난 다음 첫 방문에 한 번, 월드맵 맨 위. 보인 순간 서버에 본 기록(users.settings.pass, 기기와 무관), 이 방문 동안은 남음. 그동안 모은 것은 그대로 + 무료 스테이지는 계속. 체험을 썼으면 ‘보호자님께 보여 주기’, 안 썼으면 ‘참여코드 넣기’ → 잠금 시트. 출석 카드 쪽지와 같은 등장 한 번(연출 단계별, 동작 줄이기 없음). 학생 피드백(만족도 + 이모지)은 P14-18 에서 이 카드에"
+        data-testid="pass-expired-demo-section"
+      >
+        <PassExpiredDemo />
       </Demo>
       {sea?.map && (
         <Demo
@@ -873,8 +1003,8 @@ export function WorldMapSection() {
         </div>
       </Demo>
       <Demo
-        label="월드 책 표지 5종 · 지도 머리 (P5-01·P5-05)"
-        note="책장(/worlds)·지도 아래 다음 권 미리 보기가 같이 써요. 모험 중(책갈피 = 지금 읽는 책) · 새로 열렸어요(첫 스테이지 해제 연출을 아직 못 본 월드, P5-05) · 다 읽었어요 · 잠김(자물쇠, 채도 낮춘 정지 그림) · 준비 중(모래시계). 열린 책은 카드 전체가 지도 링크: full은 표지가 지도 자리로 펼쳐지는 View Transition, lite는 짧은 페이드, minimal·동작 줄이기·미지원 브라우저는 그냥 이동. 띠 없이 표지 그림이 카드 끝까지 닿아요(P13-05): 640px 미만·다음 권은 가로 카드(그림이 왼쪽 면을 위아래 끝까지), 640px부터 세로 표지(윗면·좌우 끝까지). 권 표기 ‘그림책 N권’은 제목 위 회색 줄 하나(표지 위 권 알약 없음), 상태는 칩 하나"
+        label="월드 책 표지 · 지도 머리 (P5-01·P5-05·P14-15)"
+        note="책장(/worlds)·지도 아래 다음 권 미리 보기가 같이 써요. 모험 중(책갈피 = 지금 읽는 책) · 새로 열렸어요(첫 스테이지 해제 연출을 아직 못 본 월드, P5-05) · 다 읽었어요 · 잠김(자물쇠, 채도 낮춘 정지 그림) · 이용권 범위 책(P14-15: 표지 왼쪽 아래 먹색 띠지 ‘🔒 이용권’, 금색 아님 — 진도 잠김 걸쇠와 따로 보여 둘 다면 둘 다, 실력 확인 퀴즈는 권하지 않음) · 준비 중(모래시계). 열린 책은 카드 전체가 지도 링크: full은 표지가 지도 자리로 펼쳐지는 View Transition, lite는 짧은 페이드, minimal·동작 줄이기·미지원 브라우저는 그냥 이동. 띠 없이 표지 그림이 카드 끝까지 닿아요(P13-05): 640px 미만·다음 권은 가로 카드(그림이 왼쪽 면을 위아래 끝까지), 640px부터 세로 표지(윗면·좌우 끝까지). 권 표기 ‘그림책 N권’은 제목 위 회색 줄 하나(표지 위 권 알약 없음), 상태는 칩 하나"
         data-testid="world-books"
       >
         <WorldMapHead

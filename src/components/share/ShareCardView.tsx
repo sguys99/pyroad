@@ -3,9 +3,9 @@ import { PybaemStatic } from '@/components/characters/rig';
 import type { ShareViewKind } from '@/lib/analytics/events';
 import { ShareCta } from './ShareCta';
 
-/** 서비스 소개 한 줄 (공유 페이지·만료 화면 공용) */
+/** 서비스 소개 한 줄 (공유 페이지·만료 화면 공용). 이용권이 있어도 맞는 말만: "무료로 시작" (SITE_DESCRIPTION 과 같음, P14-20) */
 export const SHARE_SERVICE_LINE =
-  'pyRoad는 초등학생이 파이뱀 선생님과 퀘스트를 깨며 진짜 파이썬을 배우는 무료 학습 사이트예요.';
+  'pyRoad는 초등학생이 파이뱀 선생님과 퀘스트를 깨며 진짜 파이썬을 배우는 곳이에요. 무료로 시작할 수 있어요.';
 
 /** 로고 줄. 너비는 본문과 같게 (로고 왼쪽 끝 = 본문 왼쪽 끝) */
 function ShareHeader({ width }: { width: string }) {

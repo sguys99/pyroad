@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { LEGAL_LINKS, LEGAL_OPERATOR, formatLegalDate } from '../meta';
+import {
+  LEGACY_PASS_END_DATE,
+  LEGAL_LINKS,
+  LEGAL_OPERATOR,
+  PASS_TERMS_DATE,
+  PASS_TERMS_DATE_CONFIRMED,
+  PRIVACY_EFFECTIVE_DATE,
+  PRIVACY_VERSION,
+  TERMS_EFFECTIVE_DATE,
+  TERMS_VERSION,
+  formatLegalDate,
+} from '../meta';
 import { PRIVACY } from '../privacy';
 import { TERMS } from '../terms';
 import { LAST_LOGIN_STORAGE_KEY } from '@/lib/auth/lastLogin';
 import { SHARED_DEVICE_STORAGE_KEY } from '@/lib/auth/sharedDevice';
+import { LEGACY_GRACE_DAYS, TRIAL_DAYS } from '@/lib/access/products';
+import { ISSUE_LIMITS } from '@/lib/access/adminCodes';
+import { CURRICULUM } from '@/lib/curriculum/curriculum';
 import type { LegalBlock, LegalDocument, LegalInline } from '../types';
 
 // 약관·개인정보처리방침 문서 (P3-14): 구조, 쉬운 말 요약, 안쪽 링크, 코드와 맞아야 하는 사실
@@ -86,6 +100,8 @@ describe.each([TERMS, PRIVACY])('$title 문서 구조', (doc) => {
         expect(href).toMatch(/^(https:\/\/|mailto:)/);
         continue;
       }
+      // 약관 제11조의 무료 범위 안내 (P14-21, 이용권을 켠 뒤의 공개 페이지)
+      if (href === '/pricing') continue;
       const [path, hash] = href.split('#');
       expect(LEGAL_LINKS.map((l) => l.href as string)).toContain(path);
       if (hash) expect(docs[path].sections.map((s) => s.id)).toContain(hash);
@@ -210,6 +226,117 @@ describe('개인정보처리방침 v0.7 개정 = 공유 링크·튜터 질문 (P
     const summary = PRIVACY.summary.join('\n');
     expect(summary).toContain('자랑 카드');
     expect(summary).toContain('질문은 저장하지 않고');
+  });
+});
+
+describe('v1.4 이용권 개정 (P14-21)', () => {
+  const terms = fullText(TERMS);
+  const privacy = fullText(PRIVACY);
+  const article11 = TERMS.sections
+    .find((s) => s.id === 'free')!
+    .blocks.map(blockText)
+    .join('\n');
+
+  it('"무료 서비스" 잔재가 없다 (약관·처리방침 본문·요약)', () => {
+    for (const text of [
+      terms,
+      privacy,
+      TERMS.summary.join('\n'),
+      PRIVACY.summary.join('\n'),
+    ]) {
+      expect(text).not.toMatch(
+        /무료 (파이썬 )?학습 서비스|서비스는 무료|무료 서비스|돈을 내는 일은 하나도|결제[^.]*제공하지 않습니다/,
+      );
+    }
+  });
+
+  it('제11조 무료 범위 = 콘텐츠 free 스테이지 (첫 그림책 1~N단계)', () => {
+    const free = CURRICULUM.flatMap((w) =>
+      w.stages.filter((s) => s.free).map((s) => [w.order, s.order, w.title]),
+    );
+    // 무료는 첫 그림책 맨 앞에 이어짐(content:build 검사)
+    expect(free.every(([w]) => w === 1)).toBe(true);
+    const [, last, title] = free.at(-1)!;
+    expect(article11).toContain(`첫 번째 그림책 "${title}"의 1~${last}단계`);
+    expect(TERMS.summary[0]).toContain(`1권 1~${last}단계는 무료`);
+  });
+
+  it.each([
+    [
+      '기간제, 자동 갱신 없음 (§12-Q95)',
+      '자동으로 갱신되거나 연장되지 않습니다',
+    ],
+    [
+      `참여코드 기본 ${TRIAL_DAYS}일 = 발급 기본값`,
+      `그 코드에 정한 기간(기본 ${ISSUE_LIMITS.durationDays.default}일)`,
+    ],
+    ['체험은 계정 하나에 한 번 (user_id PK)', '계정 하나에 한 번만'],
+    ['코드마다 인원·마감', '사용할 수 있는 인원과 입력 마감'],
+    ['이어 붙임 (redeem_access_code)', '그 이용권이 끝나는 때부터 시작'],
+    [
+      '만료 뒤 진도 보존 (B막 "만료되면")',
+      '그때까지 쌓인 정보는 지워지지 않습니다',
+    ],
+    ['판매 전 약관 변경', '제3조에 따라 이 약관을 변경하고 미리 알립니다'],
+    ['아이 화면에 결제 없음 (§2.6)', '결제 기능과 가격을 두지 않습니다'],
+    ['불리한 변경 30일 전', '시행일 30일 전부터 알립니다'],
+    ['뽑기·현금 가치 없음 유지', '확률형 뽑기를 제공하지 않습니다'],
+  ])('약관 제11조: %s', (_, phrase) => {
+    expect(TRIAL_DAYS).toBe(ISSUE_LIMITS.durationDays.default);
+    expect(article11).toContain(phrase);
+  });
+
+  it('결제·환불 조건은 아직 정하지 않는다 (C막)', () => {
+    expect(article11).not.toMatch(/\d\s*원|₩|환불[^,]*일 이내/);
+  });
+
+  it('부칙: 시행일 전 가입자는 시행일 + 30일(legacy 이용권)부터 이용권 범위 적용', () => {
+    expect(LEGACY_GRACE_DAYS).toBe(30);
+    const days =
+      (Date.parse(LEGACY_PASS_END_DATE) - Date.parse(PASS_TERMS_DATE)) /
+      86_400_000;
+    expect(days).toBe(LEGACY_GRACE_DAYS);
+    const addendum = TERMS.sections.find((s) => s.id === 'addendum')!;
+    expect(addendum.blocks.map(blockText).join('\n')).toContain(
+      `제11조 제2항을 ${formatLegalDate(LEGACY_PASS_END_DATE)}부터 적용`,
+    );
+  });
+
+  it('시행일·버전은 한 상수 (두 문서 같은 날)', () => {
+    for (const v of [
+      TERMS_VERSION,
+      PRIVACY_VERSION,
+      TERMS_EFFECTIVE_DATE,
+      PRIVACY_EFFECTIVE_DATE,
+    ])
+      expect(v).toBe(PASS_TERMS_DATE);
+    expect(PASS_TERMS_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    if (!PASS_TERMS_DATE_CONFIRMED)
+      console.warn(
+        `[P14-21] 약관·처리방침 시행일 ${PASS_TERMS_DATE}은 자리표시입니다. 배포 전에 meta.ts에서 확정하세요 (v1.4 런북)`,
+      );
+  });
+
+  it.each([
+    ['이용권 항목', '이용권 기간(시작·끝 일시)'],
+    ['참여코드 사용 기록', '사용한 참여코드와 사용 일시'],
+    [
+      '베타 의견 (00066 열)',
+      '이용권 지불 의향(없음·3개월·12개월·다른 금액 중 하나)',
+    ],
+    ['의견 500자', '500자 이내'],
+    ['의견에 개인정보 쓰지 말라는 안내', '개인정보를 적지 말아 달라고'],
+    [
+      '보유: 탈퇴 시 삭제',
+      '연결된 학생 계정이 탈퇴할 때까지 (탈퇴하면 바로 삭제)',
+    ],
+    [
+      '파기 절차에 포함 (users CASCADE)',
+      '이용권, 참여코드 사용 기록, 베타 의견이 함께 삭제',
+    ],
+    ['분석에 코드 값 없음', '참여코드 입력 결과(코드 값 제외)'],
+  ])('처리방침: %s', (_, phrase) => {
+    expect(privacy).toContain(phrase);
   });
 });
 

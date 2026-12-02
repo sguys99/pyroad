@@ -6,6 +6,7 @@ import {
   ANON_ID_RE,
   CLIENT_EVENT_NAMES,
   MAX_BATCH_EVENTS,
+  PRICING_FROM,
   type AnalyticsEventName,
   type AnalyticsEventProps,
 } from './events';
@@ -162,6 +163,34 @@ export const EVENT_PROPS_SCHEMA = {
     .object({ action: z.enum(['create', 'off']) })
     .strict(),
   guardian_report_view: z.object({ week: z.enum(['this', 'last']) }).strict(),
+  pass_lock_view: z
+    .object({
+      world: z.number().int().min(1).max(20),
+      stage: z.number().int().min(0).max(50),
+    })
+    .strict(),
+  access_code_submit: z
+    .object({
+      result: z.enum([
+        'ok',
+        'invalid',
+        'expired',
+        'used_up',
+        'already_used',
+        'rate_limited',
+        'server',
+      ]),
+    })
+    .strict(),
+  pass_expired_view: z.object({ kind: z.enum(['trial', 'pass']) }).strict(),
+  beta_feedback_submit: z
+    .object({
+      role: z.enum(['guardian', 'student']),
+      satisfaction: z.number().int().min(1).max(5),
+      willingness: z.enum(['none', '3m', '12m', 'other']).optional(),
+    })
+    .strict(),
+  pricing_view: z.object({ from: z.enum(PRICING_FROM) }).strict(),
 } satisfies {
   [K in AnalyticsEventName]: z.ZodType<AnalyticsEventProps[K]>;
 };
@@ -308,6 +337,20 @@ const clientEvent = z.discriminatedUnion('name', [
       path: z.string().max(200).optional(),
     })
     .strict(),
+  z
+    .object({
+      name: z.literal('pass_lock_view'),
+      props: EVENT_PROPS_SCHEMA.pass_lock_view,
+      path: z.string().max(200).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      name: z.literal('pricing_view'),
+      props: EVENT_PROPS_SCHEMA.pricing_view,
+      path: z.string().max(200).optional(),
+    })
+    .strict(),
 ]);
 
 // 스키마가 CLIENT_EVENT_NAMES 를 모두 다루는지 컴파일 때 확인
@@ -336,6 +379,8 @@ const _clientNamesCovered: Record<
   share_open: 'share_open',
   share_channel: 'share_channel',
   guardian_report_view: 'guardian_report_view',
+  pass_lock_view: 'pass_lock_view',
+  pricing_view: 'pricing_view',
 };
 void _clientNamesCovered;
 

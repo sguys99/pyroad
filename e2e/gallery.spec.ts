@@ -14,7 +14,7 @@ import {
   waitStreamSettled,
   watchCspViolations,
 } from './support/test';
-import { adminClient } from './support/admin';
+import { adminClient, grantFullAccess } from './support/admin';
 import { stage } from './support/content';
 import { requireLocalStack } from './support/env';
 import { outputPanel, runCode } from './support/quest';
@@ -45,6 +45,7 @@ async function newStudent(
   if (error || !data.user)
     throw new Error(`[e2e] 사용자 생성 실패: ${error?.message}`);
   created.push(data.user.id);
+  await grantFullAccess(data.user.id);
   const now = new Date().toISOString();
   await db
     .from('users')

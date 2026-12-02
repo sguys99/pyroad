@@ -1,5 +1,9 @@
 # table_privileges: supabase/tests/checks.mjs 가 만든 스냅샷. 직접 고치지 말고
 # 의도한 권한 변경이면 RLS_UPDATE_SNAPSHOTS=1 npm run test:rls 로 다시 만들고 diff 를 리뷰하세요.
+public.access_code_redemptions (table, rls=on) anon: -
+public.access_code_redemptions (table, rls=on) authenticated: -
+public.access_codes (table, rls=on) anon: -
+public.access_codes (table, rls=on) authenticated: -
 public.achievements (table, rls=on) anon: -
 public.achievements (table, rls=on) authenticated: SELECT
 public.analytics_events (table, rls=on) anon: -
@@ -8,6 +12,8 @@ public.api_global_rate_limits (table, rls=on) anon: -
 public.api_global_rate_limits (table, rls=on) authenticated: -
 public.api_rate_limits (table, rls=on) anon: -
 public.api_rate_limits (table, rls=on) authenticated: -
+public.beta_feedback (table, rls=on) anon: -
+public.beta_feedback (table, rls=on) authenticated: -
 public.board_comments (table, rls=on) anon: SELECT
 public.board_comments (table, rls=on) authenticated: SELECT
 public.board_posts (table, rls=on) anon: SELECT
@@ -36,6 +42,8 @@ public.creations.user_id column authenticated: INSERT
 public.creations.visibility column authenticated: UPDATE
 public.daily_missions (table, rls=on) anon: -
 public.daily_missions (table, rls=on) authenticated: -
+public.entitlements (table, rls=on) anon: -
+public.entitlements (table, rls=on) authenticated: SELECT
 public.gallery_creations (view, rls=off) anon: -
 public.gallery_creations (view, rls=off) authenticated: -
 public.guardian_report_links (table, rls=on) anon: -

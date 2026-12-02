@@ -86,6 +86,15 @@ export async function openStageSheet(
   const sheet = page.getByTestId('stage-sheet');
   await expect(sheet).toBeVisible();
   await expect(page).toHaveURL(/[?&]stage=/);
+  // 등장 연출 도중 바로 닫으면 느린 러너에서 닫힘 상태(data-ending-style)로 남는 일이 있어 연출이 끝날 때까지 기다림 (P14-22)
+  await sheet.evaluate((el) =>
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
   return sheet;
 }
 

@@ -7,6 +7,13 @@ import type { WorldInfo } from '../worlds';
 import { toWorldInfos } from '@/lib/content/build';
 import { loadContent } from '@/lib/content/load';
 import type { Quest, Stage, UserProgress } from '@/lib/types/database';
+import {
+  UNLOCK_CASES,
+  UNLOCK_FIXTURE,
+  fixtureQuests,
+  fixtureStageId,
+  fixtureWorldId,
+} from './stageUnlockCases';
 
 function makeStage(
   order: number,
@@ -23,6 +30,7 @@ function makeStage(
     theme_name: `theme-${order}`,
     description: `설명 ${order}`,
     is_final: false,
+    is_free: true,
     created_at: '2026-01-01',
     quests: quests.map((q, i) => ({
       id: q.id ?? `quest-${id}-${i + 1}`,
@@ -511,5 +519,77 @@ describe('보스 배틀 (P9-12, 00046)', () => {
       makeProgress('q2-1'),
     ]);
     expect(res.worlds[0].currentStage?.id).toBe('stage-2');
+  });
+});
+
+describe('이용권 잠금 pass_required (P14-15, SQL 과 같은 표)', () => {
+  const quests = fixtureQuests();
+  const stages = UNLOCK_FIXTURE.stages.map((s) => ({
+    id: fixtureStageId(s.key),
+    world_id: fixtureWorldId(s.world),
+    world: { order: s.world },
+    order: s.order,
+    title: s.key,
+    theme_name: s.key,
+    description: '',
+    is_final: false,
+    is_free: s.free,
+    created_at: '2026-01-01',
+    quests: quests
+      .filter((q) => q.stage === s.key)
+      .map((q) => ({ id: q.id, order: q.order, quest_type: q.type })),
+  }));
+  const keyOf = new Map(
+    UNLOCK_FIXTURE.stages.map((s) => [fixtureStageId(s.key), s.key]),
+  );
+
+  it.each(UNLOCK_CASES)('$name', (c) => {
+    const progress = c.completed.map((key) => ({
+      quest_id: quests.find((q) => q.key === key)!.id,
+      status: 'completed',
+    }));
+    const passed = new Set((c.skillPass ?? []).map(fixtureWorldId));
+    const got = Object.fromEntries(
+      getStageStatuses(stages, progress, passed, c.access).map((s) => [
+        keyOf.get(s.id),
+        s.status === 'locked' || s.status === 'pass_required'
+          ? s.status
+          : 'open',
+      ]),
+    );
+    expect(got).toEqual(c.expected);
+  });
+
+  it('이용권 잠금 스테이지는 열린 목록·완료 수에서 갈린다 (진도는 그대로 셈)', () => {
+    const c = UNLOCK_CASES.find((x) => x.name.startsWith('이용권이 끝남'))!;
+    const progress = c.completed.map((key) => ({
+      quest_id: quests.find((q) => q.key === key)!.id,
+      status: 'completed',
+    }));
+    const worlds = [1, 2].map((order) => ({
+      slug: `w${order}`,
+      order,
+      title: `월드 ${order}`,
+      theme: '',
+      description: '',
+      unlock_rule: { type: 'open' as const },
+    })) as unknown as WorldInfo[];
+    const r = getWorldStatuses(worlds, stages, progress, undefined, false);
+    expect(r.unlockedStageIds).toEqual([
+      fixtureStageId('w1s1'),
+      fixtureStageId('w1s2'),
+    ]);
+    // 1권: 다 깬 3단계가 이용권 잠금이어도 다 읽은 책, 이용권 표시는 없음(무료 스테이지가 있음)
+    expect(r.worlds[0]).toMatchObject({
+      status: 'cleared',
+      completedStageCount: 3,
+      needsPass: false,
+    });
+    // 2권: 진도로는 닿아 펼칠 수 있고(지도에서 잠금 시트), 표지에 "이용권"
+    expect(r.worlds[1]).toMatchObject({ status: 'open', needsPass: true });
+    expect(
+      getWorldStatuses(worlds, stages, progress, undefined, true).worlds[1]
+        .needsPass,
+    ).toBe(false);
   });
 });

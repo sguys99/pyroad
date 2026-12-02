@@ -10,6 +10,7 @@ import {
   totalXp,
 } from './support/admin';
 import { stage } from './support/content';
+import { advanceCelebration } from './support/quest';
 
 interface Mission {
   id: string;
@@ -96,7 +97,7 @@ test('퀘스트 완료 → 미션 진행 → 받기 → 코인·XP 15, HUD 반�
       const badges = overlay.getByTestId('celebration-step-badges');
       await expect(badges).toBeVisible();
       await expect(sheet).toBeHidden();
-      await badges.getByTestId('celebration-cta').click();
+      await advanceCelebration(page, 'badges'); // 등장 직후 누름 무시(MIN_DWELL_MS)에 견디게
       await expect(overlay).toBeHidden();
     } else {
       await expect(row).toHaveAttribute('data-state', 'claimed');

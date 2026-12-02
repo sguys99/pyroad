@@ -77,6 +77,7 @@ describe('월드 지도 데이터 (P5-03)', () => {
         theme_name: 'test',
         description: '',
         is_final: order === 3,
+        is_free: true,
         created_at: '',
         status:
           order === 1 ? 'completed' : order === 2 ? 'in_progress' : 'locked',

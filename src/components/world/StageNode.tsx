@@ -9,6 +9,8 @@ import { MyPybaemStatic, useMyPybaem } from '@/components/profile/MyLook';
 import { SHOW_CHEST, SHOW_STARS } from '@/lib/world/flags';
 import { chestState, isPerfectStage } from '@/lib/world/chest';
 import { useMotionTier } from '@/lib/motion/MotionTierProvider';
+import { isStageOpen } from '@/lib/world/getStageStatuses';
+import { PASS_REQUIRED_LABEL } from '@/components/access/copy';
 
 /**
  * 스테이지 노드 (P5-04, 시안 `design/prototypes/src/final/World.tsx` StageNode).
@@ -16,20 +18,23 @@ import { useMotionTier } from '@/lib/motion/MotionTierProvider';
  * 크기는 지도 단위(`--u` = 지도 폭 1단위, `--ns` = 랜드마크 배율, worldMap.css)로 잡아 랜드마크와 같이 커지고 작아진다.
  *
  * - 노드 전체가 버튼 하나(랜드마크 + 이름표 + 별). 잠긴 노드도 포커스·탭이 되고(`aria-disabled`) 누르면 안내를 띄운다
+ * - 이용권 잠금(`pass_required`, P14-15): 이름표는 흐린 잠김 모양 그대로, 아래 알약이 짙은 면 + 자물쇠 + "이용권이 필요해요"(누르면 잠금 시트)
  * - 진행률 링: 진행 중 스테이지의 번호 원 둘레 (완료 퀘스트 / 전체)
  * - 보스(`is_final`): 왕관 + 금색 번호 원. 지도 쪽 랜드마크도 크게 + 왕관(MapArt)
  */
 
-type NodeState = 'locked' | 'open' | 'current' | 'clear';
+type NodeState = 'locked' | 'pass' | 'open' | 'current' | 'clear';
 
 function nodeState(stage: StageWithStatus): NodeState {
   if (stage.status === 'locked') return 'locked';
+  if (stage.status === 'pass_required') return 'pass';
   if (stage.status === 'completed') return 'clear';
   return stage.completedQuestCount > 0 ? 'current' : 'open';
 }
 
 const STATE_TEXT: Record<NodeState, string> = {
   locked: '잠김',
+  pass: `잠김, ${PASS_REQUIRED_LABEL}`,
   open: '열림, 지금 여기',
   current: '도전 중, 지금 여기',
   clear: '통과',
@@ -53,7 +58,7 @@ export function stageNodeLabel(stage: StageWithStatus): string {
     `${stage.order}단계 ${stage.title}${stage.is_final ? ' (보스 스테이지)' : ''}`,
     STATE_TEXT[nodeState(stage)],
   ];
-  if (stage.status !== 'locked') {
+  if (isStageOpen(stage)) {
     if (SHOW_STARS) parts.push(`별 ${stage.stars}/${stage.maxStars}`);
     if (SHOW_STARS && isPerfectStage(stage))
       parts.push('별을 모두 모은 완벽한 스테이지');
@@ -78,7 +83,7 @@ interface StageNodeProps {
 
 export function StageNode({ stage, onOpen }: StageNodeProps) {
   const state = nodeState(stage);
-  const locked = state === 'locked';
+  const locked = state === 'locked' || state === 'pass';
   const pct =
     stage.totalQuestCount > 0
       ? stage.completedQuestCount / stage.totalQuestCount
@@ -129,7 +134,13 @@ export function StageNode({ stage, onOpen }: StageNodeProps) {
               보스!
             </span>
           )}
-          {locked ? (
+          {state === 'pass' ? (
+            // 이용권 잠금 (P14-15): 진도 잠김(흐린 "잠김")과 달리 짙은 알약 + 글자 — 색만으로 나누지 않음, 금색 아님
+            <span className="wn-pass" data-testid="stage-node-pass">
+              <Lock className="size-3.5" strokeWidth={2.6} />
+              {PASS_REQUIRED_LABEL}
+            </span>
+          ) : locked ? (
             <>
               <Lock className="size-3.5" strokeWidth={2.6} /> 잠김
             </>

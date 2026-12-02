@@ -67,7 +67,7 @@ SELECT json_build_object(
   'worlds', (SELECT coalesce(json_agg(row_to_json(w) ORDER BY w."order"), '[]'::json) FROM (
     SELECT slug, "order", title, theme, description, unlock_rule FROM public.worlds) w),
   'stages', (SELECT coalesce(json_agg(to_jsonb(s) - 'world_order' ORDER BY s.world_order, s."order"), '[]'::json) FROM (
-    SELECT s.id, w.slug AS world, w."order" AS world_order, s."order", s.title, s.theme_name, s.description, s.is_final
+    SELECT s.id, w.slug AS world, w."order" AS world_order, s."order", s.title, s.theme_name, s.description, s.is_final, s.is_free
       FROM public.stages s JOIN public.worlds w ON w.id = s.world_id) s),
   'quests', (SELECT coalesce(json_agg(to_jsonb(q) - 'world_order' ORDER BY q.world_order, q.stage_order, q."order"), '[]'::json) FROM (
     SELECT q.id, q.stage_id, w."order" AS world_order, s."order" AS stage_order, q."order", q.title, q.concept,
@@ -95,6 +95,8 @@ export interface ReplayOptions {
    * Windows 에서 SQL Editor 에 붙여넣으면 이렇게 바뀌므로, 결과가 LF 로 실행한 것과 같아야 함
    */
   crlf?: boolean;
+  /** 스냅샷을 읽은 뒤 DB 를 닫기 전에 부름 (SQL 함수를 직접 검사하는 테스트, 예: is_stage_unlocked 표 P14-15) */
+  inspect?: (db: PGlite) => Promise<void>;
 }
 
 /** 줄바꿈을 모두 CRLF 로 (이미 CRLF 인 줄은 그대로) */
@@ -137,6 +139,7 @@ export async function replay(options: ReplayOptions): Promise<ReplayResult> {
       );
     const engine = (await db.query<{ v: string }>('SELECT version() AS v'))
       .rows[0].v;
+    await options.inspect?.(db);
     return {
       snapshot,
       migrations: files.map((f) => f.slice(MIGRATIONS_DIR.length + 1)),

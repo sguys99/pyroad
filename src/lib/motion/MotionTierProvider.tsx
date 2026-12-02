@@ -207,9 +207,11 @@ function DetectedMotionTier({ children, samplerOptions }: ProviderProps) {
     setReady(true);
   }, []);
 
-  // 실측: reduced(움직임 0)가 아닐 때만. 바뀐 단계는 다음 세션을 위해 저장
+  // 실측: reduced(움직임 0)가 아닐 때만. 바뀐 단계는 다음 세션을 위해 저장.
+  // 자동화 브라우저(e2e·Lighthouse)는 재지 않음: 느린 CI 러너에서 도중에 lite·minimal로 내려가 연출 검사가 흔들림 (P14-22).
+  // 샘플러 판정은 단위 테스트(FrameSampler)가 맡는다
   useEffect(() => {
-    if (!ready || policy.reduced) return;
+    if (!ready || policy.reduced || navigator.webdriver) return;
     const onChange = (e: TierEvent) => {
       setDetected({ tier: e.to, source: 'measured' });
       if (signalsRef.current) saveMeasurement(signalsRef.current, e.to);

@@ -19,6 +19,7 @@ const stage = (id: string, order: number, questIds: string[]) => ({
   theme_name: 't',
   description: '',
   is_final: false,
+  is_free: true,
   created_at: '2026-01-01T00:00:00Z',
   world: { order: 1 },
   // 일부러 order 역순으로 넣어 정렬 확인

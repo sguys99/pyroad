@@ -1,4 +1,5 @@
 import type { MonitoringSummary } from './metrics';
+import type { BetaSummary } from './beta';
 
 /** `/dev/design` 카탈로그·테스트용 견본 (실제 데이터 아님). 출시 1주 차쯤의 그럴듯한 7일 값 */
 export function sampleSummary(): MonitoringSummary {
@@ -62,6 +63,34 @@ export function sampleSummary(): MonitoringSummary {
       hidden_comments: 0,
       hidden_creations: 0,
       reports: 4,
+    },
+  };
+}
+
+/** 베타 절 견본 (P14-19, 실제 데이터 아님): 체험 3주 차쯤 — 가정 수는 기준에 모자라고 지불 의향은 넘음 */
+export function sampleBeta(): BetaSummary {
+  return {
+    generated_at: '2026-12-21T09:30:00+09:00',
+    today: '2026-12-21',
+    codes: { codes: 3, receiving: 2, redeemed: 14, remaining: 46 },
+    trial: {
+      households: 14,
+      window_done: 9,
+      active_days_median: 5,
+      expired_cohort: 6,
+      expired_back: 4,
+    },
+    paid_stage: { world: 1, stage: 4, title: '반복의 동굴', entered: 11 },
+    feedback: {
+      guardian: {
+        respondents: 8,
+        satisfaction_avg: 4.25,
+        none: 3,
+        '3m': 2,
+        '12m': 2,
+        other: 1,
+      },
+      student: { respondents: 5, satisfaction_avg: 4.6 },
     },
   };
 }

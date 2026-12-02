@@ -15,6 +15,8 @@ export interface CurriculumStage {
   /** 랜드마크 그림 열쇠 (stage.yaml theme_name) */
   theme: string;
   isFinal: boolean;
+  /** 로그인만 하면 무료 (stage.yaml `free`, §12-Q96) */
+  free: boolean;
   concepts: string[];
   quests: { title: string; type: CurriculumQuestType }[];
 }

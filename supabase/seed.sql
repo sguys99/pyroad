@@ -2,7 +2,7 @@
 -- pyRoad 콘텐츠 seed — 생성물입니다. 직접 고치지 마세요.
 -- 고치려면 content/ 의 YAML 을 고친 뒤 npm run content:build 로 다시 만듭니다 (content/README.md).
 -- CI 는 npm run content:build -- --check 로 이 파일이 content/ 와 같은지 확인합니다.
--- 콘텐츠 해시: c8ea961ced30f62a
+-- 콘텐츠 해시: a202bfebc57d467c
 -- 월드 3 · 스테이지 21 · 퀘스트 186 · 정답 행 186 (solution_code 103 + 프로젝트 단계 49)
 --
 -- - quests 에는 공개 부분만 씁니다 (expected_output = '', prompt_skeleton 에 정답 키 없음 → 00005 CHECK 통과).
@@ -13,7 +13,7 @@
 --
 -- 적용: supabase db reset 이 migrations 다음에 실행합니다. 운영은 SQL Editor 에서 BEGIN; … COMMIT; 으로
 --       감싸 실행하고, 00005(③) 뒤에 적용합니다 (docs/release/v0.4-runbook.md "콘텐츠 seed 적용").
---       worlds·stages.world_id·quests.quest_type 을 쓰므로 00012(P1-08) 이후의 스키마가 필요합니다.
+--       worlds·stages.world_id·quests.quest_type 을 쓰므로 00012(P1-08), stages.is_free 를 쓰므로 00063(P14-12) 이후의 스키마가 필요합니다.
 -- ============================================================
 
 -- ------------------------------------------------------------
@@ -41,32 +41,33 @@ ON CONFLICT (slug) DO UPDATE SET
 -- ------------------------------------------------------------
 -- 3. 스테이지 (world_id 는 월드 slug 로 찾음. 월드가 없으면 NOT NULL 위반으로 전체 실패)
 -- ------------------------------------------------------------
-INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final)
+INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final, is_free)
 VALUES
-  ('a1000000-0000-0000-0000-000000000001', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 1, '파이썬 마을 입구', 'python_village', 'print()와 주석, 기본 입출력을 배워봐요!', FALSE),
-  ('a1000000-0000-0000-0000-000000000002', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 2, '변수의 숲', 'variable_forest', '변수 선언, 자료형(int, str, float), 형변환을 배워봐요!', FALSE),
-  ('a1000000-0000-0000-0000-000000000003', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 3, '조건의 갈림길', 'condition_crossroad', 'if/elif/else, 비교연산자, 논리연산자를 배워봐요!', FALSE),
-  ('a1000000-0000-0000-0000-000000000004', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 4, '반복의 동굴', 'loop_cave', 'for, while, range(), break/continue를 배워봐요!', FALSE),
-  ('a1000000-0000-0000-0000-000000000005', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 5, '리스트 호수', 'list_lake', '리스트 생성, 인덱싱, 슬라이싱, append, len을 배워봐요!', FALSE),
-  ('a1000000-0000-0000-0000-000000000006', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 6, '함수의 탑', 'function_tower', 'def, 매개변수, return, 내장함수를 배워봐요!', FALSE),
-  ('a1000000-0000-0000-0000-000000000007', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 7, '프로젝트 왕국', 'project_kingdom', '배운 모든 것을 모아 프로젝트를 완성해봐요!', TRUE),
-  ('a2000000-0000-0000-0000-000000000001', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 1, '산호 문자열 공방', 'string_workshop', '글자를 자르고, 바꾸고, 붙여서 산호 간판을 고쳐요!', FALSE),
-  ('a2000000-0000-0000-0000-000000000002', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 2, '등대 딕셔너리 도서관', 'dict_library', '이름표(키)와 내용(값)을 짝지어 등대 도서관을 정리해요!', FALSE),
-  ('a2000000-0000-0000-0000-000000000003', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 3, '소용돌이 반복 미로', 'nested_maze', '반복 안에 반복을 넣어 숨은 보물 지도를 찾아요!', FALSE),
-  ('a2000000-0000-0000-0000-000000000004', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 4, '해적선 랜덤 놀이공원', 'random_park', '주사위와 뽑기 기계로 랜덤과 수학 도구를 써 봐요!', FALSE),
-  ('a2000000-0000-0000-0000-000000000005', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 5, '버그 병원선', 'bug_hospital', '에러 메시지를 읽고 아픈 코드를 고쳐 줘요!', FALSE),
-  ('a2000000-0000-0000-0000-000000000006', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 6, '해저 알고리즘 산맥', 'algorithm_ridge', '합, 최댓값, 찾기, 줄 세우기를 직접 만들어 봐요!', FALSE),
-  ('a2000000-0000-0000-0000-000000000007', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 7, '응용 프로젝트 항구', 'project_harbor', '배운 주문을 모아 쓸모 있는 프로그램을 완성해요!', TRUE),
-  ('a3000000-0000-0000-0000-000000000001', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 1, '거북이 화가 공방', 'turtle_studio', '거북이 느릿이에게 명령해서 하얗게 지워진 벽화를 다시 그려요!', FALSE),
-  ('a3000000-0000-0000-0000-000000000002', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 2, '모험 이야기 극장', 'story_theater', '관객이 고르는 대로 흘러가는 모험 이야기를 만들어요!', FALSE),
-  ('a3000000-0000-0000-0000-000000000003', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 3, '두근두근 퀴즈쇼 방송국', 'quiz_studio', '답을 진짜로 입력받는 퀴즈쇼를 만들어 방송국을 살려요!', FALSE),
-  ('a3000000-0000-0000-0000-000000000004', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 4, '가상 펫 돌봄 센터', 'pet_center', '펫 설계도를 만들어 아기 펫들의 배고픔과 기분을 돌봐요!', FALSE),
-  ('a3000000-0000-0000-0000-000000000005', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 5, '데이터 탐정 사무소', 'detective_office', '설문 쪽지를 세고 막대그래프를 그려 사건을 풀어요!', FALSE),
-  ('a3000000-0000-0000-0000-000000000006', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 6, '미니 게임 오락실', 'game_arcade', '키보드로 느릿이를 움직이는 게임을 만들어 오락실을 다시 켜요!', FALSE),
-  ('a3000000-0000-0000-0000-000000000007', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 7, '메이커 박람회', 'maker_fair', '나만의 작품을 기획하고 만들어 박람회에 전시해요!', TRUE)
+  ('a1000000-0000-0000-0000-000000000001', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 1, '파이썬 마을 입구', 'python_village', 'print()와 주석, 기본 입출력을 배워봐요!', FALSE, TRUE),
+  ('a1000000-0000-0000-0000-000000000002', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 2, '변수의 숲', 'variable_forest', '변수 선언, 자료형(int, str, float), 형변환을 배워봐요!', FALSE, TRUE),
+  ('a1000000-0000-0000-0000-000000000003', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 3, '조건의 갈림길', 'condition_crossroad', 'if/elif/else, 비교연산자, 논리연산자를 배워봐요!', FALSE, TRUE),
+  ('a1000000-0000-0000-0000-000000000004', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 4, '반복의 동굴', 'loop_cave', 'for, while, range(), break/continue를 배워봐요!', FALSE, FALSE),
+  ('a1000000-0000-0000-0000-000000000005', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 5, '리스트 호수', 'list_lake', '리스트 생성, 인덱싱, 슬라이싱, append, len을 배워봐요!', FALSE, FALSE),
+  ('a1000000-0000-0000-0000-000000000006', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 6, '함수의 탑', 'function_tower', 'def, 매개변수, return, 내장함수를 배워봐요!', FALSE, FALSE),
+  ('a1000000-0000-0000-0000-000000000007', (SELECT w.id FROM public.worlds w WHERE w.slug = 'python-island'), 7, '프로젝트 왕국', 'project_kingdom', '배운 모든 것을 모아 프로젝트를 완성해봐요!', TRUE, FALSE),
+  ('a2000000-0000-0000-0000-000000000001', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 1, '산호 문자열 공방', 'string_workshop', '글자를 자르고, 바꾸고, 붙여서 산호 간판을 고쳐요!', FALSE, FALSE),
+  ('a2000000-0000-0000-0000-000000000002', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 2, '등대 딕셔너리 도서관', 'dict_library', '이름표(키)와 내용(값)을 짝지어 등대 도서관을 정리해요!', FALSE, FALSE),
+  ('a2000000-0000-0000-0000-000000000003', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 3, '소용돌이 반복 미로', 'nested_maze', '반복 안에 반복을 넣어 숨은 보물 지도를 찾아요!', FALSE, FALSE),
+  ('a2000000-0000-0000-0000-000000000004', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 4, '해적선 랜덤 놀이공원', 'random_park', '주사위와 뽑기 기계로 랜덤과 수학 도구를 써 봐요!', FALSE, FALSE),
+  ('a2000000-0000-0000-0000-000000000005', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 5, '버그 병원선', 'bug_hospital', '에러 메시지를 읽고 아픈 코드를 고쳐 줘요!', FALSE, FALSE),
+  ('a2000000-0000-0000-0000-000000000006', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 6, '해저 알고리즘 산맥', 'algorithm_ridge', '합, 최댓값, 찾기, 줄 세우기를 직접 만들어 봐요!', FALSE, FALSE),
+  ('a2000000-0000-0000-0000-000000000007', (SELECT w.id FROM public.worlds w WHERE w.slug = 'code-sea'), 7, '응용 프로젝트 항구', 'project_harbor', '배운 주문을 모아 쓸모 있는 프로그램을 완성해요!', TRUE, FALSE),
+  ('a3000000-0000-0000-0000-000000000001', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 1, '거북이 화가 공방', 'turtle_studio', '거북이 느릿이에게 명령해서 하얗게 지워진 벽화를 다시 그려요!', FALSE, FALSE),
+  ('a3000000-0000-0000-0000-000000000002', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 2, '모험 이야기 극장', 'story_theater', '관객이 고르는 대로 흘러가는 모험 이야기를 만들어요!', FALSE, FALSE),
+  ('a3000000-0000-0000-0000-000000000003', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 3, '두근두근 퀴즈쇼 방송국', 'quiz_studio', '답을 진짜로 입력받는 퀴즈쇼를 만들어 방송국을 살려요!', FALSE, FALSE),
+  ('a3000000-0000-0000-0000-000000000004', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 4, '가상 펫 돌봄 센터', 'pet_center', '펫 설계도를 만들어 아기 펫들의 배고픔과 기분을 돌봐요!', FALSE, FALSE),
+  ('a3000000-0000-0000-0000-000000000005', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 5, '데이터 탐정 사무소', 'detective_office', '설문 쪽지를 세고 막대그래프를 그려 사건을 풀어요!', FALSE, FALSE),
+  ('a3000000-0000-0000-0000-000000000006', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 6, '미니 게임 오락실', 'game_arcade', '키보드로 느릿이를 움직이는 게임을 만들어 오락실을 다시 켜요!', FALSE, FALSE),
+  ('a3000000-0000-0000-0000-000000000007', (SELECT w.id FROM public.worlds w WHERE w.slug = 'maker-city'), 7, '메이커 박람회', 'maker_fair', '나만의 작품을 기획하고 만들어 박람회에 전시해요!', TRUE, FALSE)
 ON CONFLICT (id) DO UPDATE SET
   world_id = EXCLUDED.world_id, "order" = EXCLUDED."order", title = EXCLUDED.title,
-  theme_name = EXCLUDED.theme_name, description = EXCLUDED.description, is_final = EXCLUDED.is_final;
+  theme_name = EXCLUDED.theme_name, description = EXCLUDED.description, is_final = EXCLUDED.is_final,
+  is_free = EXCLUDED.is_free;
 
 -- ------------------------------------------------------------
 -- 4. 퀘스트 (공개 부분)

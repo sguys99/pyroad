@@ -51,11 +51,9 @@ export function ShotFigure({ shot }: { shot: Shot }) {
 }
 
 function StageEntry({
-  world,
   stage,
   shots,
 }: {
-  world: CurriculumWorld;
   stage: CurriculumStage;
   shots: readonly Shot[];
 }) {
@@ -86,7 +84,7 @@ function StageEntry({
         <p className="cu-count">
           <span>퀘스트 {stage.quests.length}개</span>{' '}
           <span>{questTypeSummary(stage)}</span>{' '}
-          <AccessNote world={world.slug} stage={stage.order} />
+          <AccessNote free={stage.free} />
         </p>
         <h4>배우는 개념</h4>
         <ul className="cu-concepts">
@@ -179,7 +177,6 @@ export function CurriculumWorldPage({ world }: { world: CurriculumWorld }) {
           {world.stages.map((s) => (
             <StageEntry
               key={s.order}
-              world={world}
               stage={s}
               shots={copy.shots.filter((x) => x.stage === s.order)}
             />

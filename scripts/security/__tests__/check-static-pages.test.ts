@@ -59,7 +59,7 @@ describe('정적 페이지 ↔ CSP 정적 정책 목록 (B27)', () => {
     ).toEqual(['/']);
   });
 
-  it('법적 고지(P3-14)·커리큘럼(P14-05)·보호자 안내(P14-06)까지 모두 정적이면 기본 목록(STATIC_PAGE_PATHS)으로 통과', () => {
+  it('법적 고지(P3-14)·커리큘럼(P14-05)·보호자 안내(P14-06)·이용 안내(P14-20)까지 모두 정적이면 기본 목록(STATIC_PAGE_PATHS)으로 통과', () => {
     const pages = [
       '/terms',
       '/privacy',
@@ -69,6 +69,7 @@ describe('정적 페이지 ↔ CSP 정적 정책 목록 (B27)', () => {
       '/curriculum/code-sea',
       '/curriculum/maker-city',
       '/parents',
+      '/pricing',
     ];
     expect(
       checkStaticPages(

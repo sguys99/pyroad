@@ -197,6 +197,7 @@ async function main() {
       label: '커리큘럼 1권 /curriculum/python-island',
     },
     parents: { path: '/parents', who: null, label: '보호자 안내 /parents' },
+    pricing: { path: '/pricing', who: null, label: '이용 안내 /pricing' },
   };
   const keys = (arg('routes') ?? Object.keys(ROUTES).join(','))
     .split(',')

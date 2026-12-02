@@ -1,12 +1,11 @@
 /**
  * 이용 안내 `/pricing` 문구 (P14-07). 보호자께 하는 말이라 존댓말. 이용권을 켠 뒤(B막, `PASS_ENABLED`)에만 화면에 나온다(§12-Q102).
- * 근거는 계획서 "B막 설계"와 §12-Q91·Q94~Q97. **B막에서 켜기 전에 실제 동작·약관(P14-13~21)과 다시 대조한다.**
- * - 값·날수는 `products.ts`, 무료 범위는 `FREE_RANGE`, 개수는 콘텐츠 생성물에서 온다 (글자로 적지 않음)
+ * 근거는 계획서 "B막 설계"와 §12-Q91·Q94~Q97. P14-20에서 켜며 실제 동작(P14-13~19)과 대조했다. 약관(P14-21)·결제(C막)가 바뀌면 다시 대조한다.
+ * - 값·날수는 `products.ts`, 무료 범위는 stage.yaml `free`(생성물), 개수는 콘텐츠 생성물에서 온다 (글자로 적지 않음)
  * - 할인·마감을 내세우지 않는다. 한 달 값은 나눈 값일 뿐이다
  * - 환불(청약철회)은 C막에서 약관과 함께 정한다: 지금 규칙을 지어내지 않는다 (P14-24)
  */
 import 'server-only';
-import { isFreeStage } from '@/lib/access/flags';
 import {
   LEGACY_GRACE_DAYS,
   PASS_PRODUCTS,
@@ -28,9 +27,7 @@ interface RangeBook {
 /** 무료(또는 이용권) 스테이지만 남긴 권 */
 function range(free: boolean): RangeBook[] {
   return CURRICULUM.map((world) => {
-    const stages = world.stages.filter(
-      (s) => isFreeStage(world.slug, s.order) === free,
-    );
+    const stages = world.stages.filter((s) => s.free === free);
     return { world, stages, quests: countQuests([{ ...world, stages }]) };
   }).filter((b) => b.stages.length > 0);
 }
@@ -84,11 +81,13 @@ export const BETA = {
   heading: '지금은 참여코드로 체험해요',
   // §12-Q91 검증 먼저(B막 결제 없음)
   lead: '이용권을 팔기 전이라, 이용권으로 여는 곳을 참여코드로 먼저 열어 볼 수 있어요.',
+  // 문의 = 약관·처리방침·랜딩 바닥 글과 같은 메일(LEGAL_OPERATOR.email). 코드를 드린다는 약속은 하지 않음
+  ask: '참여코드나 이용권에 대해 궁금한 점은 메일로 물어봐 주세요.',
   steps: [
     {
-      // access_codes: max_redemptions·redeem_until. 코드 하나를 여러 가정이 (§12-Q94)
+      // /admin/codes 발급·안내 문구 복사(P14-17, 받을 곳은 운영자뿐) · access_codes: max_redemptions·redeem_until. 코드 하나를 여러 가정이 (§12-Q94)
       title: '참여코드를 받아요',
-      body: '코드마다 쓸 수 있는 인원과 입력 마감이 정해져 있어요.',
+      body: '베타에 함께하는 가정에 운영자가 코드를 나눠 드리고 있어요. 코드마다 쓸 수 있는 인원과 입력 마감이 정해져 있어요.',
     },
     {
       // P14-14·P14-16: 설정 > 이용권
@@ -129,10 +128,10 @@ export const PRICING_FAQ = [
     a: '이용권은 아이 계정 하나에 하나예요. 진도와 보상이 계정마다 따로 쌓이니 아이마다 자기 계정으로 시작해 주세요. 체험도 아이마다 한 번씩 할 수 있고, 여러 아이를 묶은 이용권은 없어요.',
   },
   {
-    // §12-Q97 legacy 이용권 (공지일 + 30일)
+    // §12-Q97·Q105 legacy 이용권 (시행일 + 30일, 개정 공지는 시행일 30일 전)
     id: 'legacy',
     q: '이용권이 생기기 전에 가입했으면 어떻게 되나요?',
-    a: `이용권을 공지한 날부터 ${LEGACY_GRACE_DAYS}일 동안은 이용권이 있는 것과 같아요. 그 뒤에는 새로 가입한 아이와 같은 규칙이고, 쌓아 둔 기록은 그대로예요.`,
+    a: `이용권이 생긴 날부터 ${LEGACY_GRACE_DAYS}일 동안은 이용권이 있는 것과 같아요. 그 뒤에는 새로 가입한 아이와 같은 규칙이고, 쌓아 둔 기록은 그대로예요.`,
   },
 ] as const;
 

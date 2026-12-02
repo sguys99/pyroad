@@ -24,6 +24,7 @@ const stage: StageWithStatus = {
   theme_name: 'condition_crossroad',
   description: '갈림길에서 길을 골라요',
   is_final: false,
+  is_free: true,
   created_at: '',
   status: 'in_progress',
   quests: [],

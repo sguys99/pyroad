@@ -275,8 +275,15 @@ test.describe('모바일 퀴즈 (360px 터치)', () => {
     await expect(byId(page, 'reward-xp-count')).toHaveText('30');
     // 첫 정답 업적 카드(첫 퀴즈 정답, P8-09)는 받기를 기다림 → 나중에 받을래요
     const badges = byId(page, 'celebration-step-badges');
-    await badges.getByTestId('celebration-cta').tap();
-    await expect(byId(page, 'celebration-overlay')).toBeHidden();
+    // 등장 직후(MIN_DWELL_MS) 누름은 무시되므로 카드가 사라질 때까지 누른다 (느린 러너, P14-22)
+    await expect(badges).toBeVisible();
+    await expect(async () => {
+      if (await badges.isVisible())
+        await badges.getByTestId('celebration-cta').tap({ timeout: 1_000 });
+      await expect(byId(page, 'celebration-overlay')).toBeHidden({
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 10_000 });
 
     await byId(page, 'quiz-retry').tap();
     const card = byId(page, 'quiz-card');

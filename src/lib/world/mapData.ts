@@ -2,6 +2,7 @@
  * 월드맵 데이터의 형태 변환 (P5-13). 조회는 `loadWorldMapData.ts`(서버 전용), 여기는 순수 함수라 단위 테스트한다.
  * 퀘스트는 목록에 보일 공개 열만 받는다 — 정답·힌트·solution_code(`quest_answer_keys`, service_role 전용)는 여기 오지 않음.
  */
+import type { PassStatus } from '@/lib/access/status';
 import {
   toOwnProfile,
   type OwnProfile,
@@ -16,7 +17,11 @@ import {
 } from '@/lib/quest/dailyQuiz';
 import { kstToday } from '@/lib/time/kst';
 
-import { getWorldStatuses, type WorldsProgress } from './getStageStatuses';
+import {
+  getWorldStatuses,
+  isStageOpen,
+  type WorldsProgress,
+} from './getStageStatuses';
 import { planUnlocks, type UnlockPlan } from './unlockSeen';
 import {
   attachSkillChecks,
@@ -90,6 +95,10 @@ export interface WorldMapData {
   unlocks: UnlockPlan | null;
   /** 오늘의 퀴즈 (P7-10): 오늘 고른 문제와 끝난 문제 */
   daily: DailyQuizState;
+  /** 이용권 상태 (P14-16, HUD 체험 D-n). 못 읽었으면 null·없음 → 표시 없음 */
+  pass?: PassStatus | null;
+  /** 아직 안 본 만료 (P14-16, 만료 카드 한 번). 없으면 null·없음 */
+  passExpired?: PassStatus['ended'];
 }
 
 /** "그동안의 모험 보상" (P8-11): 소급으로 코인을 받은 별 수·코인 합 */
@@ -121,7 +130,7 @@ export function pickContinue(
   const stageOf = new Map(
     progress.worlds
       .flatMap((w) => w.stages)
-      .filter((s) => s.status !== 'locked')
+      .filter(isStageOpen)
       .flatMap((s) =>
         (questsByStage[s.id] ?? []).map((q) => [q.id, s] as const),
       ),
@@ -164,6 +173,8 @@ export interface WorldMapRaw {
   retro?: Array<{ user_id: string; stars: number; coins: number }> | null;
   /** 본인 실력 확인 퀴즈 도전 (P10-03, 00052). 못 읽었으면(00052 전 DB) 없음 = 합격 없음 */
   skillChecks?: SkillCheckAttemptRow[] | null;
+  /** 지금 유효한 이용권이 있는지 (P14-15, `getPassStatus`). 없으면(못 읽음) true — 표시는 열고 판단은 서버 */
+  hasFullAccess?: boolean;
 }
 
 export function toWorldMapData(
@@ -201,6 +212,7 @@ export function toWorldMapData(
     raw.stages,
     progress,
     skillPassWorldIds(checks),
+    raw.hasFullAccess ?? true,
   );
   attachSkillChecks(worldsProgress.worlds, checks, today);
   const opened = new Set(

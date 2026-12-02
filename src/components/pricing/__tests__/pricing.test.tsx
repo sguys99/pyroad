@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PASS_ENABLED } from '@/lib/access/flags';
+import { ISSUE_LIMITS } from '@/lib/access/adminCodes';
 import { PASS_PRODUCTS, TRIAL_DAYS, monthlyPrice } from '@/lib/access/products';
 import { findLeaks, secretNeedles } from '@/lib/content/leakScan';
 import { loadContent } from '@/lib/content/load';
@@ -63,9 +64,10 @@ const textOf = (html: string) =>
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ');
 
-describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
-  it('지금은 꺼져 있음', () => {
-    expect(PASS_ENABLED).toBe(false);
+describe('이용 안내 /pricing 꺼짐 (§12-Q102, 되돌릴 때)', () => {
+  it('지금은 켜져 있음 (P14-20). 참여코드 기본 날수 = 안내하는 체험 날수', () => {
+    expect(PASS_ENABLED).toBe(true);
+    expect(ISSUE_LIMITS.durationDays.default).toBe(TRIAL_DAYS);
   });
 
   it('404: 요청마다 렌더하고 제목·설명도 없음, sitemap·정적 CSP 목록에 없음', async () => {
@@ -83,7 +85,7 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
     expect(p.disallow.join()).not.toContain('pricing');
   });
 
-  it('주소·값은 정해 둔 파일에만: 학생 화면(`(protected)` 등)과 랜딩은 링크하지 않고 클라이언트 컴포넌트는 값을 읽지 않음', () => {
+  it('주소·값은 정해 둔 파일에만: 학생 화면(`(protected)`·로그인·온보딩)은 링크하지 않고 클라이언트 컴포넌트는 값을 읽지 않음', () => {
     const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
       .filter((f) => /\.(ts|tsx|css)$/.test(f) && !f.includes('__tests__'))
       .map((f) => [f, readFileSync(join(SRC, f), 'utf8')] as const);
@@ -93,13 +95,36 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
         .map(([f]) => f)
         .sort();
     expect(having(/['"`]\/pricing\b/)).toEqual([
-      'components/parents/ParentsGuide.tsx',
+      // 학생 잠금 시트의 "보호자님께 보여 주기"(P14-15, 계획서 B막): 주소 복사·공유와 QR 만 — 가격·상품 값은 읽지 않음(아래 readers)
+      'app/pricing/qr.svg/route.ts',
+      'components/access/PassLockPanel.tsx',
       'components/pricing/PricingGuide.tsx',
+      'components/pricing/PricingViewTracker.tsx', // 주석 (P14-19 pricing_view)
       'components/pricing/copy.ts', // 주석
       'lib/access/products.ts', // 주석
+      'lib/analytics/events.ts', // pricingPath(출처) — 주소만 (P14-19)
+      'lib/legal/terms.ts', // 약관 제11조 무료 범위 안내 링크 (P14-21)
       'lib/security/csp.ts',
       'lib/seo/site.ts',
+      'lib/seo/structuredData.ts', // 랜딩 WebApplication Offer 의 url (P14-20)
     ]);
+    // pricingPath(출처 붙은 주소)를 쓰는 곳: 보호자 쪽 화면 + 학생 잠금 시트 + 랜딩 FAQ "무료인가요?"(P14-21, 이용권을 켠 때만)
+    expect(having(/\bpricingPath\(/)).toEqual([
+      'app/pricing/qr.svg/route.ts',
+      'components/access/PassLockPanel.tsx',
+      'components/guardian-report/GuardianReportView.tsx',
+      'components/landing/sections/faq/faq.ts',
+      'components/parents/ParentsGuide.tsx',
+      'lib/analytics/events.ts',
+    ]);
+    // 학생 로그인·온보딩 화면은 이용 안내를 링크하지 않는다 (A막부터 그대로)
+    expect(
+      having(/pricing/).filter((f) =>
+        /^(components\/auth|app\/auth|app\/onboarding|components\/onboarding)\//.test(
+          f,
+        ),
+      ),
+    ).toEqual([]);
     // 값·문구 모듈은 서버 파일만 import 한다
     const readers = having(/(access\/products|pricing\/copy|\.\/copy)'/).filter(
       (f) => f.includes('pricing'),
@@ -109,10 +134,22 @@ describe('이용 안내 /pricing 꺼짐 (§12-Q102)', () => {
       'components/pricing/PricingGuide.tsx',
       'components/pricing/copy.ts',
     ]);
-    expect(having(/access\/products'|components\/pricing\//)).toEqual(readers);
+    // + 보호자 베타 설문의 지불 의향 글자(P14-18, 보호자 리포트·관리자 목록만, server-only)
+    // + 랜딩 WebApplication Offer(P14-20, 서버 컴포넌트 StructuredData 만)
+    const priced = [
+      ...readers,
+      'lib/access/betaFeedbackServer.ts',
+      'lib/seo/structuredData.ts',
+    ].sort();
+    expect(having(/access\/products'|components\/pricing\//)).toEqual(priced);
     expect(
-      readers.filter((f) => having(/['"]use client['"]/).includes(f)),
+      priced.filter((f) => having(/['"]use client['"]/).includes(f)),
     ).toEqual([]);
+    expect(having(/access\/betaFeedbackServer'/)).toEqual([
+      'app/admin/feedback/page.tsx',
+      'app/api/beta-feedback/route.ts',
+      'app/guardian/[token]/page.tsx',
+    ]);
   });
 });
 
@@ -161,6 +198,13 @@ describe('이용 안내 /pricing 켜짐 (B막)', () => {
     expect(text).toContain('14일 동안');
     expect(text).toContain('아직 팔지 않아요');
     expect(html.match(/<h1\b/g)).toHaveLength(1);
+  });
+
+  it('참여코드는 운영자가 나눠 줌 + 문의는 약관과 같은 메일 (P14-20)', async () => {
+    const { html, text } = await render();
+    expect(text).toContain('운영자가 코드를 나눠 드리고 있어요');
+    const { LEGAL_OPERATOR } = await import('@/lib/legal/meta');
+    expect(html).toContain(`href="mailto:${LEGAL_OPERATOR.email}"`);
   });
 
   it('무료 범위는 1권 1~3단계 33퀘스트 (§12-Q96), 나머지와 더하면 전체', async () => {
@@ -213,6 +257,7 @@ describe('이용 안내 /pricing 켜짐 (B막)', () => {
       copy.RANGE.order,
       copy.RANGE.always,
       copy.BETA.lead,
+      copy.BETA.ask,
       ...copy.BETA.steps.map((x) => x.body),
       ...copy.PRICING_FAQ.map((f) => f.a),
       copy.CLOSING.body,

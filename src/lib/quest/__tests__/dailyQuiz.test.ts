@@ -64,6 +64,32 @@ const pick = (
   });
 
 describe('pickDailyQuizzes', () => {
+  it('이용권 잠금 스테이지(P14-15)는 이미 판정한 퀴즈(복습)만 — 안 푼 퀴즈는 고르지 않음 (submit_quiz_answer 00064 와 같은 규칙)', () => {
+    const got = pickDailyQuizzes({
+      userId: 'u1',
+      today: TODAY,
+      stages: [
+        { id: 's1', order: 1, status: 'completed' },
+        { id: 's4', order: 4, status: 'pass_required' },
+      ],
+      questsByStage: {
+        s1: [],
+        s4: [quiz('fresh'), quiz('review', judged(1, YESTERDAY))],
+      },
+    });
+    expect(got.map((p) => p.questId)).toEqual(['review']);
+    // 저장한 목록에 있어도 (그날 이용권이 끝남) 안 푼 퀴즈는 빠짐
+    expect(
+      pickDailyQuizzes({
+        userId: 'u1',
+        today: TODAY,
+        stages: [{ id: 's4', order: 4, status: 'pass_required' }],
+        questsByStage: { s4: [quiz('fresh')] },
+        fixed: ['fresh'],
+      }),
+    ).toEqual([]);
+  });
+
   it('저장한 목록(P8-07 fixed, §12-Q61)이 있으면 그 문제만 그 순서로 — 새로 열린 퀴즈가 끼어들지 않고, 잠긴 문제는 빠짐', () => {
     const byStage = {
       s1: [quiz('a'), quiz('b')],

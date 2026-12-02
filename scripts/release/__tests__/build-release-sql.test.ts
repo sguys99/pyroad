@@ -8,7 +8,13 @@ import {
   assertReleases,
   buildReleases,
   migrationFiles,
+  passTermsDate,
 } from '../build-release-sql.mjs';
+import {
+  LEGACY_PASS_END_DATE,
+  PASS_TERMS_DATE,
+  PASS_TERMS_DATE_CONFIRMED,
+} from '@/lib/legal/meta';
 
 type Bundle = { file: string; stage: number; head: string[]; parts: string[] };
 type Release = { name: string; dir: string; bundles: Bundle[] };
@@ -21,9 +27,19 @@ describe('운영 SQL Editor 붙여넣기 묶음 (B39)', () => {
     expect(() => assertReleases(files)).not.toThrow();
     const listed = releases
       .flatMap((r) => r.bundles.flatMap((b) => b.parts))
-      .filter((p) => p !== 'seed');
+      .filter((p) => p !== 'seed' && p !== 'legacy');
     expect([...ALREADY_APPLIED, ...listed].sort()).toEqual(
       [...files.keys()].sort(),
+    );
+  });
+
+  it('약관 시행일은 meta.ts 를 그대로 읽는다 (legacy 이용권 날짜의 한 곳)', () => {
+    expect(passTermsDate()).toEqual({
+      date: PASS_TERMS_DATE,
+      confirmed: PASS_TERMS_DATE_CONFIRMED,
+    });
+    expect(() => passTermsDate('export const X = 1;')).toThrow(
+      /PASS_TERMS_DATE/,
     );
   });
 
@@ -76,6 +92,7 @@ describe('운영 SQL Editor 붙여넣기 묶음 (B39)', () => {
       join('v0.8-phase10', '1_먼저실행.sql'),
       join('v0.9-phase11', '1_먼저실행.sql'),
       join('v1.0-phase12', '1_먼저실행.sql'),
+      join('v1.4-phase14', '1_먼저실행.sql'),
     ]);
     const phase2 = readFileSync(
       join(out, 'v0.5-phase2', '1_먼저실행.sql'),
@@ -110,7 +127,7 @@ describe('운영 SQL Editor 붙여넣기 묶음 (B39)', () => {
       phase7.indexOf('-- ===== 00026 ====='),
     );
     expect(phase7).toMatch(/DELETE FROM public\.quiz_attempts/);
-    // B76: 지금 seed.sql(보스·실력 확인 퀴즈 행 등)은 마지막 묶음(v0.9 ①, 00058 뒤)에만. 앞 묶음은 안내 주석만
+    // B76: 지금 seed.sql(보스·실력 확인 퀴즈 행 등)은 마지막 묶음(v1.4 ①, 00063 뒤)에만. 앞 묶음은 안내 주석만
     const seedMark = '-- ===== content seed =====';
     expect(phase7).not.toContain(seedMark);
     expect(readFileSync(join(out, '2_두번째실행.sql'), 'utf8')).not.toContain(
@@ -132,8 +149,31 @@ describe('운영 SQL Editor 붙여넣기 묶음 (B39)', () => {
       join(out, 'v0.9-phase11', '1_먼저실행.sql'),
       'utf8',
     );
-    expect(phase11.indexOf(seedMark)).toBeGreaterThan(
-      phase11.indexOf('-- ===== 00058 ====='),
+    // v0.9 도 이미 운영에 적용됨 → 지금 seed(stages.is_free 포함)는 v1.4 묶음(00063 뒤)에만 (P14-12)
+    expect(phase11).not.toContain(seedMark);
+    const phase14 = readFileSync(
+      join(out, 'v1.4-phase14', '1_먼저실행.sql'),
+      'utf8',
+    );
+    expect(phase14.indexOf(seedMark)).toBeGreaterThan(
+      phase14.indexOf('-- ===== 00063 ====='),
+    );
+    // P14-22: 기존 회원 legacy 이용권은 같은 트랜잭션의 맨 끝(00064 entitlements 뒤), 날짜는 meta.ts 시행일 + 30일 0시 KST
+    const legacyAt = phase14.indexOf('-- ===== legacy 이용권: 약관 시행일');
+    expect(legacyAt).toBeGreaterThan(phase14.indexOf(seedMark));
+    expect(phase14.lastIndexOf('COMMIT;')).toBeGreaterThan(legacyAt);
+    expect(phase14).not.toContain(":'terms_date'");
+    expect(phase14).toContain(
+      `(('${PASS_TERMS_DATE}'::date + 30)::timestamp AT TIME ZONE 'Asia/Seoul')`,
+    );
+    expect(LEGACY_PASS_END_DATE).toBe(
+      new Date(Date.parse(PASS_TERMS_DATE) + 30 * 864e5)
+        .toISOString()
+        .slice(0, 10),
+    );
+    // 자리표시 날짜면 파일 첫 줄에 경고
+    expect(phase14.startsWith('-- ⚠ 약관 시행일')).toBe(
+      !PASS_TERMS_DATE_CONFIRMED,
     );
     // B132: v1.0 묶음은 잠금을 10초 안에 못 얻으면 전체를 되돌림 (트랜잭션 안에서만 유효한 SET LOCAL)
     const phase12 = readFileSync(

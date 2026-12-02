@@ -217,6 +217,21 @@ test('관리자: 메뉴 → 운영 지표, 숫자는 DB 함수와 같음, 기간
   ).toBeVisible();
   await expect(page.getByText('여기서는 수집 안 함')).toBeVisible();
 
+  // 베타 절 (P14-19): 기간과 상관없이 beta_summary 합계, 판단 기준 표
+  const beta = page.getByTestId('beta-section');
+  await expect(
+    beta.getByRole('table', { name: 'C막 판단 기준' }),
+  ).toBeVisible();
+  const { data: b } = await adminClient().rpc('beta_summary');
+  const bs = b as { trial: { households: number } };
+  await expect(
+    beta
+      .locator('.mon-tile')
+      .filter({ hasText: '체험 가정' })
+      .locator('.mon-tile-value'),
+  ).toHaveText(bs.trial.households.toLocaleString('ko-KR'));
+  await expect(beta.getByText(/권 \d+단계 진입/)).toBeVisible();
+
   await page.getByRole('link', { name: '오늘' }).click();
   await expect(page).toHaveURL(/\/admin\?d=1$/);
   await expect(page.getByRole('link', { name: '오늘' })).toHaveAttribute(

@@ -223,8 +223,15 @@ test('새 학생 여정: 로그인 → 온보딩 → 코드·퀴즈·보스 → 
   await shopSheet.getByTestId('shop-buy-confirm').click();
   const bought = page.getByTestId('celebration-step-purchase');
   await expect(bought).toContainText(ITEM.name);
-  await bought.getByTestId('purchase-wear').click();
-  await expect(page.getByTestId('celebration-overlay')).toHaveCount(0);
+  // 등장 직후(MIN_DWELL_MS)에 입기가 끝나면 넘김이 무시돼 카드가 남으므로(느린 러너, P14-22) 사라질 때까지 누른다. 입기는 멱등
+  await bought.hover();
+  await expect(async () => {
+    if (await bought.isVisible())
+      await bought.getByTestId('purchase-wear').click({ timeout: 1_000 });
+    await expect(page.getByTestId('celebration-overlay')).toHaveCount(0, {
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 10_000 });
   await expect(
     page.locator(`[data-item="${ITEM.id}"]`).first(),
   ).toHaveAttribute('data-state', 'equipped');

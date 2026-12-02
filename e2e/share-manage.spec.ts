@@ -138,9 +138,13 @@ test('숨기기·다시 공개·닉네임 변경·지우기', async ({
       .click();
     const dialog = page.getByTestId('my-card-delete-dialog');
     await expect(dialog).toContainText('이 카드를 지울까요?');
-    // 등장 연출이 끝난 뒤 찍음
+    // 등장 연출이 끝난 뒤 찍음. 도중에 취소된 애니메이션의 finished 는 AbortError 로 끝나므로 무시 (느린 러너, P14-22)
     await dialog.evaluate((el) =>
-      Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+      Promise.all(
+        el
+          .getAnimations({ subtree: true })
+          .map((a) => a.finished.catch(() => {})),
+      ),
     );
     await page.screenshot({
       path: testInfo.outputPath('cards-delete-360.png'),

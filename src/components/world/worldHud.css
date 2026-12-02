@@ -411,3 +411,20 @@
   position: relative;
   z-index: auto;
 }
+
+/* 체험 D-n 칩 (P14-16): 끝이 가까울 때만. 기본 칩 면(중립) + 글자 — 금색·반복 연출 없음 */
+@layer components {
+  .wh-trial {
+    text-decoration: none;
+  }
+  .wh-trial > svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+  }
+  .wh-trial-l {
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

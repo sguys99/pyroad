@@ -8,6 +8,8 @@
  * - 그 밖에는 열렸는데 아직 기록이 없는 스테이지가 "새로 열린" 스테이지 (`stageIds`)
  */
 
+import { isStageOpen } from './getStageStatuses';
+
 export interface UnlockPlan {
   /** 기록이 하나도 없음 → `stageIds`(지금 열린 전부)를 연출 없이 기록 */
   silent: boolean;
@@ -38,5 +40,5 @@ export function pickUnlockIndex(
   newStageIds: readonly string[],
 ): number {
   const fresh = new Set(newStageIds);
-  return stages.findLastIndex((s) => s.status !== 'locked' && fresh.has(s.id));
+  return stages.findLastIndex((s) => isStageOpen(s) && fresh.has(s.id));
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { isValidElement, type ReactElement } from 'react';
+import { PassLockScreenLazy } from '@/components/access/PassLockScreenLazy';
 
 // 퀘스트 페이지의 스테이지 잠금 가드 (B38)
 
@@ -37,6 +38,9 @@ const mocks = vi.hoisted(() => ({
   user: { current: { id: 'u1' } as { id: string } | null },
   quest: { current: null as unknown },
   progress: { current: null as unknown },
+  /** 유효한 이용권 행 (P14-15). 기본은 하나 있음 = 예전 동작 */
+  entitlements: { current: [] as unknown[] },
+  freeStages: { current: [] as unknown[] },
   stageUnlocked: vi.fn(),
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
@@ -52,15 +56,20 @@ function chain(table: string) {
       ? { data: mocks.quest.current, error: null }
       : table === 'user_progress'
         ? { data: mocks.progress.current, error: null }
-        : {
-            data: { total_xp: 120, current_level: 2, golden_keys: 1 },
-            error: null,
-          };
+        : table === 'entitlements'
+          ? { data: mocks.entitlements.current, error: null }
+          : table === 'stages'
+            ? { data: mocks.freeStages.current, error: null }
+            : {
+                data: { total_xp: 120, current_level: 2, golden_keys: 1 },
+                error: null,
+              };
   const q = {
     select: () => q,
     eq: () => q,
     // user_progress: 스테이지 퀘스트들의 진행을 한 번에 (P6-02)
     in: () => q,
+    gt: () => q,
     then: (resolve: (r: unknown) => void) => resolve(result()),
     single: async () => result(),
     maybeSingle: async () => result(),
@@ -105,6 +114,14 @@ beforeEach(() => {
   mocks.user.current = { id: 'u1' };
   mocks.quest.current = structuredClone(QUEST);
   mocks.progress.current = [];
+  mocks.entitlements.current = [
+    {
+      source: 'legacy',
+      starts_at: '2026-01-01T00:00:00Z',
+      ends_at: '2099-01-01T00:00:00Z',
+    },
+  ];
+  mocks.freeStages.current = [];
   mocks.stageUnlocked
     .mockReset()
     .mockResolvedValue({ data: true, error: null });
@@ -183,6 +200,52 @@ describe('퀘스트 페이지: 스테이지 잠금 (B38)', () => {
       '[stageLock] is_stage_unlocked 실패 (quest_page):',
       '42883 function not found',
     );
+  });
+
+  it('이용권 잠금(무료가 아닌 스테이지 + 이용권 없음, P14-15)이면 404·돌려보내기 대신 잠금 안내 화면', async () => {
+    mocks.stageUnlocked.mockResolvedValue({ data: false, error: null });
+    mocks.entitlements.current = [];
+    const el = (await render()) as ReactElement<Record<string, unknown>>;
+    expect(mocks.redirect).not.toHaveBeenCalled();
+    expect(el.type).toBe(PassLockScreenLazy);
+    expect(el.props).toMatchObject({
+      where: '2단계 갈림길',
+      backHref: '/world',
+    });
+  });
+
+  it('무료 스테이지가 잠겼으면(진도) 이용권이 없어도 예전처럼 월드맵 안내', async () => {
+    mocks.stageUnlocked.mockResolvedValue({ data: false, error: null });
+    mocks.entitlements.current = [];
+    (mocks.quest.current as { stage: { is_free: boolean } }).stage.is_free =
+      true;
+    await expect(render()).rejects.toThrow('NEXT_REDIRECT');
+  });
+
+  it('무료 마지막 스테이지 + 이용권 없음이면 freeFinale (무료 완주 축하, §12-Q104 ②)', async () => {
+    mocks.entitlements.current = [];
+    (mocks.quest.current as { stage: { is_free: boolean } }).stage.is_free =
+      true;
+    mocks.freeStages.current = [
+      { id: 's1', order: 1, world: { order: 1 } },
+      { id: 's2', order: 2, world: { order: 1 } },
+    ];
+    const el = (await render()) as ReactElement<Record<string, unknown>>;
+    expect(el.props.quest).toMatchObject({ stage: { freeFinale: true } });
+    // 이용권이 있으면 축하하지 않음
+    mocks.entitlements.current = [
+      {
+        source: 'access_code',
+        starts_at: '2026-01-01T00:00:00Z',
+        ends_at: '2099-01-01T00:00:00Z',
+      },
+    ];
+    mocks.quest.current = structuredClone({
+      ...QUEST,
+      stage: { ...QUEST.stage, is_free: true },
+    });
+    const el2 = (await render()) as ReactElement<Record<string, unknown>>;
+    expect(el2.props.quest).toMatchObject({ stage: { freeFinale: false } });
   });
 
   it('없는 퀘스트는 잠금을 확인하지 않고 404', async () => {

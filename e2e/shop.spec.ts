@@ -60,8 +60,15 @@ for (const width of [360, 1280]) {
     const card = page.getByTestId('celebration-step-purchase');
     await expect(card).toBeVisible();
     await expect(card).toContainText(pick.name);
-    await card.getByTestId('purchase-wear').click();
-    await expect(page.getByTestId('celebration-overlay')).toHaveCount(0);
+    // 등장 직후(MIN_DWELL_MS)에 입기가 끝나면 넘김이 무시돼 카드가 남으므로(느린 러너, P14-22) 사라질 때까지 누른다. 입기는 멱등
+    await card.hover();
+    await expect(async () => {
+      if (await card.isVisible())
+        await card.getByTestId('purchase-wear').click({ timeout: 1_000 });
+      await expect(page.getByTestId('celebration-overlay')).toHaveCount(0, {
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 10_000 });
 
     const tile = page.locator(`[data-item="${pick.id}"]`).first();
     await expect(tile).toHaveAttribute('data-state', 'equipped');

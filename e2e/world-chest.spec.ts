@@ -4,6 +4,7 @@
 import { test, expect } from './support/test';
 import { coinBalance, completeQuests, hasCoinKey } from './support/admin';
 import { stage } from './support/content';
+import { advanceCelebration } from './support/quest';
 
 const s1 = stage(1);
 // 목표 = ceil(코드 퀘스트(보스 포함, P9-12) 수 × 3 × 0.7) (src/lib/world/chest.ts chestGoal). 힌트 없이 끝낸 퀘스트는 ⭐3
@@ -58,12 +59,9 @@ test('목표 미달은 모으는 중 → 채우면 노드 상자·열기 → 축
       page.getByRole('dialog', { name: '보물상자가 열렸어요!' }),
     ).toBeVisible();
     await expect(sheet).toBeHidden();
-    await overlay.getByTestId('celebration-cta').click();
-    if (won.length > 0) {
-      const badges = overlay.getByTestId('celebration-step-badges');
-      await expect(badges).toBeVisible();
-      await badges.getByTestId('celebration-cta').click(); // 나중에 받을래요
-    }
+    // 등장 직후(MIN_DWELL_MS) 누름은 무시되므로 카드가 사라질 때까지 누른다 (느린 러너에서 한 번 누름이 무시됨, P14-22)
+    await advanceCelebration(page, 'chest');
+    if (won.length > 0) await advanceCelebration(page, 'badges'); // 나중에 받을래요
     await expect(overlay).toBeHidden();
     expect(await coinBalance(e2eUser.id)).toBe(before + 30);
     await expect(page.getByTestId('hud-coin')).toContainText(

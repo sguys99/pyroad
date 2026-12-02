@@ -134,8 +134,10 @@ describe('보호자 안내 /parents (P14-06)', () => {
   it('법적 고지에 같은 사실이 있음 (바뀌면 여기 문구도 고친다)', () => {
     const terms = JSON.stringify(TERMS);
     const privacy = JSON.stringify(PRIVACY);
+    // "아이 화면에는 결제하는 곳이 없고, 확률형 뽑기도 없어요" = 약관 제11조 (P14-21 개정)
+    expect(terms).toContain('유료 아이템과 확률형 뽑기를 제공하지 않습니다');
     expect(terms).toContain(
-      '결제, 유료 아이템, 확률형 뽑기를 제공하지 않습니다',
+      '아동 이용자가 보는 학습 화면에는 결제 기능과 가격을 두지 않습니다',
     );
     expect(terms).toContain('학습 기능만 이용할 수 있으며');
     expect(terms).toContain('정해진 스티커로만 반응할 수 있으며');
@@ -168,7 +170,7 @@ describe('보호자 안내 /parents (P14-06)', () => {
       copy.REPORT.caption,
       ...copy.START.steps.map((s) => s.body),
       ...copy.START.limits,
-      copy.CLOSING.pricing,
+      ...copy.ACCESS.rules,
       copy.PARENTS_META.description,
     ];
     for (const s of sentences) expect(s).toMatch(/요\.$/);
@@ -218,27 +220,33 @@ describe('보호자 안내 /parents (P14-06)', () => {
 });
 
 describe('이용권 플래그 (B막)', () => {
-  it('꺼져 있으면 가격·이용권·참여코드를 말하지 않고 /pricing 링크도 없음', () => {
-    expect(PASS_ENABLED).toBe(false);
-    expect(text).not.toMatch(PRICE);
+  it('켜져 있음 (P14-20): 이용 방법에 무료 범위·참여코드·이용권 + /pricing?from=parents, 값·날수는 /pricing 한 곳에', () => {
+    expect(PASS_ENABLED).toBe(true);
+    expect(html).toContain('href="/pricing?from=parents"');
+    expect(text).toContain(copy.ACCESS.link);
+    expect(text).toContain('1권 파이썬 섬 3단계까지는 무료이고');
+    for (const r of copy.ACCESS.rules) expect(text).toContain(r);
+    expect(text).toMatch(/참여코드/);
+    // 값·날수·상품 이름은 /pricing 에만
+    expect(text).not.toMatch(/\d\s*원(?![가-힣])|₩|\d+\s*일 동안|\d+개월/);
+    // 이용권이 생겨도 거짓이 되지 않는 말만
+    expect(text).not.toMatch(/모든 퀘스트|모두 무료/);
+    expect(text).toContain('결제하는 곳이 없고');
+  });
+
+  it('끄면(되돌릴 때) 가격·이용권·참여코드를 말하지 않고 /pricing 링크도 없음', async () => {
+    const off = await render(false);
+    const offText = textOf(off);
+    expect(offText).not.toMatch(PRICE);
     expect(
       `${copy.PARENTS_META.title} ${copy.PARENTS_META.description}`,
     ).not.toMatch(PRICE);
     // "결제"는 없다는 말에만
-    expect(text.match(/결제\S*/g)).toEqual(['결제하는']);
-    expect(text).toContain('결제하는 곳이 없고');
-    expect(html).not.toContain('/pricing');
-    expect(html).toContain('무료로 시작하기');
+    expect(offText.match(/결제\S*/g)).toEqual(['결제하는']);
+    expect(offText).toContain('결제하는 곳이 없고');
+    expect(off).not.toContain('/pricing');
+    expect(off).toContain('무료로 시작하기');
     for (const bad of ['29,000원', '₩100', '참여코드', '모두 무료', '요금'])
       expect(bad).toMatch(PRICE);
-  });
-
-  it('켜면 /pricing 을 가리키는 말만 더함 (값·상품은 여기 없음)', async () => {
-    const on = await render(true);
-    expect(on).toContain('href="/pricing"');
-    const added = textOf(on).replace(copy.CLOSING.pricing, '');
-    expect(added).not.toMatch(PRICE);
-    // 이용권이 생겨도 거짓이 되지 않는 말만
-    expect(added).not.toMatch(/모든 퀘스트|모두 무료/);
   });
 });

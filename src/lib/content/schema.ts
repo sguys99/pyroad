@@ -643,6 +643,11 @@ export const StageSchema = z.strictObject({
   theme_name: z.string().regex(/^[a-z0-9_]+$/, '영문 소문자·숫자·밑줄만 써요'),
   description: z.string(),
   is_final: z.boolean(),
+  /**
+   * 로그인만 하면 무료인 스테이지 (§12-Q96: 1권 01~03, P14-12). 없으면 이용권 범위. stages.is_free 로 감.
+   * 무료 스테이지는 전체 순서(월드 order → 스테이지 order)의 맨 앞에 이어져야 함 (buildRows 가 검사)
+   */
+  free: z.boolean().optional(),
 });
 
 // ------------------------------------------------------------

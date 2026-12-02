@@ -1,0 +1,272 @@
+/* 이용권 잠금 안내 (P14-15): 잠금 시트·잠금 안내 화면의 몸통(PassLockPanel) + 머리(PassLockHead). 접두사 `pl-`, 값은 토큰만.
+   면 한 겹(시트·카드 흰 면) 위에 두 묶음(참여코드 · 보호자님께)을 1px 선으로만 나눔 — 상자·점선·금색 없음(§0).
+   QR 그림만 제 흰 바탕(스캔용, 그림·도화지 예외). 반복 연출 없음 */
+
+@layer components {
+  /* ───────────── 머리: 파이뱀 + 말 (시트는 Sheet media·title, 안내 화면은 이 틀) */
+  .pl-head {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+  .pl-rig {
+    display: grid;
+    place-items: center;
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 50%;
+    background: var(--world-soft);
+  }
+  /* 지금 어디인지 (자물쇠 + "N단계 …"): 상태 알약 하나 */
+  .pl-where {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.75rem 0.125rem 0.5rem;
+    border-radius: var(--round-pill);
+    background: var(--secondary);
+    color: var(--on-secondary);
+    font-size: var(--text-caption);
+    font-weight: 700;
+  }
+  .pl-where svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+  }
+  .pl-keep {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  /* ───────────── 몸통 */
+  .pl {
+    display: grid;
+    /* 열 너비를 부모에 맞춤(.pl·.pl-sec·.ps): auto 열이면 입력창 기본 너비 + 버튼이 최소 폭이 되어 360px 설정 카드 밖으로 버튼이 밀림 (P14-22) */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    /* 가운데 정렬 카드(실력 확인 안내 등) 안에서도 입력·설명은 왼쪽부터 */
+    text-align: start;
+  }
+  .pl-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .pl-h {
+    margin: 0;
+    color: var(--text);
+    font-size: var(--text-h3);
+    line-height: 1.25;
+  }
+  .pl-p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-small);
+    line-height: 1.55;
+  }
+
+  /* 참여코드: 입력창 + 버튼 한 줄 (좁으면 버튼이 아래 줄 전체) */
+  .pl-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .pl-form > .g-btn {
+    flex: none;
+  }
+  .pl-input {
+    flex: 1 1 11rem;
+    min-width: 0;
+    height: 3rem;
+    padding: 0 1rem;
+    border: var(--line-w) solid var(--line-strong);
+    border-radius: var(--round-m);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-h3);
+    letter-spacing: 0.14em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--dur-fast) var(--easing-out);
+  }
+  .pl-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+  .pl-input:focus-visible {
+    outline: var(--focus-w) solid var(--ring);
+    outline-offset: var(--focus-offset);
+    border-color: var(--primary);
+  }
+  .pl-input[aria-invalid='true'] {
+    border-color: var(--caution);
+  }
+  .pl-input[readonly] {
+    background: var(--primary-soft);
+    border-color: transparent;
+  }
+  :root[data-reduced='true'] .pl-input {
+    transition: none;
+  }
+
+  /* 결과 한 줄. 비어 있으면 자리를 차지하지 않음(알림 영역은 늘 있어야 낭독기가 읽음) */
+  .pl-msg {
+    margin: 0;
+    font-size: var(--text-small);
+    font-weight: 650;
+    line-height: 1.5;
+  }
+  .pl-msg:empty {
+    display: none;
+  }
+  .pl-msg[data-tone='warn'] {
+    color: var(--caution-text);
+  }
+  .pl-msg[data-tone='good'] {
+    color: var(--primary-text);
+  }
+
+  /* 보호자님께: QR | 글·버튼 (위 묶음과 1px 선) */
+  .pl-guard {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .pl-guard-body {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .pl-qr {
+    display: block;
+    width: 7.5rem;
+    height: 7.5rem;
+    border-radius: var(--round-s);
+    image-rendering: pixelated;
+    box-shadow: 0 0 0 var(--line-w) var(--line);
+  }
+  .pl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  /* 공용 카카오 버튼(social-login.css)을 이 줄의 sm 버튼 높이(48)에 맞춤 */
+  .pl-actions .pl-kakao {
+    width: auto;
+    min-height: 3rem;
+    padding: 0 1rem;
+  }
+  @media (max-width: 26rem) {
+    .pl-guard {
+      grid-template-columns: 1fr;
+    }
+    .pl-qr {
+      justify-self: center;
+    }
+  }
+
+  /* ───────────── 잠금 안내 화면 (퀘스트 주소·실력 확인 퀴즈 직접 접근) */
+  .pl-screen {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 36rem;
+    margin: 1rem auto 0;
+  }
+  .pl-title {
+    margin: 0;
+    font-size: var(--text-h2);
+    line-height: 1.3;
+  }
+  .pl-screen-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ───────────── 이용권 상태 (P14-16, 설정 > 이용권·/redeem): 상태 줄 + 몸통. 상태 줄과 몸통은 1px 선으로만 */
+@layer components {
+  .ps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .ps-now {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .ps .pl-sec:first-child {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .ps-t {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--text);
+    font-size: var(--text-h3);
+    line-height: 1.3;
+  }
+  /* 체험 D-n: 상태 알약 하나 (초록 계열 — 금색은 보상에만) */
+  .ps-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--round-pill);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .ps-warn {
+    margin: 0;
+    color: var(--caution-text);
+    font-size: var(--text-small);
+    font-weight: 650;
+    line-height: 1.5;
+  }
+}
+
+/* ───────────── 만료 첫 방문 카드 (P14-16): 출석 카드 쪽지(.at) 위에 파이뱀 | 글, 버튼 줄. 반복 연출 없음 */
+@layer components {
+  .pe-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .pe-rig {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--world-soft);
+  }
+  .pe-text {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .pe-acts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}

@@ -691,6 +691,32 @@
   color: var(--text-muted);
 }
 
+/* 이용권 잠금 (P14-15): 이름표는 진도 잠김과 같은 흐린 면(아직 못 감), 아래 알약만 짙은 먹색 면 + 흰 글자 "🔒 이용권이 필요해요".
+   진도 잠김(흐린 "잠김")과 면 무게·글자가 달라 한눈에 나뉨. 금색 아님(보상만), 움직임 없음 */
+.wn[data-state='pass'] .wn-plate {
+  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.wn[data-state='pass'] .wn-no {
+  background: var(--text-muted);
+  color: var(--surface);
+}
+.wn[data-state='pass'] .wn-crown {
+  color: var(--text-muted);
+}
+.wn[data-state='pass'] .wn-meta {
+  background: var(--secondary);
+  color: var(--on-secondary);
+  box-shadow: var(--elev-card);
+}
+.wn-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
 /* 지금 도전 중 랜드마크 둘레 점선 고리. 대기 루프(full·lite)에서 천천히 숨쉬고, minimal·동작 줄이기는 정지 */
 .wn-ring {
   position: absolute;

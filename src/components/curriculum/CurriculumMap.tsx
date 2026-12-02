@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { MapArt } from '@/components/world/map/MapArt';
 import { stageAnchor, type CurriculumWorld } from '@/lib/curriculum/curriculum';
-import { isFreeStage } from '@/lib/access/flags';
 import { getWorld, mapRoute, nodePercent } from '@/lib/world/worlds';
 
 /**
@@ -36,7 +35,7 @@ export function CurriculumMap({
             theme={info.theme}
             landmarks={world.stages.map((s) => ({
               theme: s.theme,
-              locked: freeRange && !isFreeStage(world.slug, s.order),
+              locked: freeRange && !s.free,
               boss: s.isFinal,
             }))}
             route={{ all, todo }}

@@ -17,6 +17,8 @@ import { ToastViewport, useToastQueue } from '@/components/ui/toast';
 import { useSfx } from '@/components/providers/soundContext';
 import { SOFT_TAP } from '@/lib/sound/manifest';
 import { StageSheet } from './StageSheet';
+import { PassLockSheet } from '@/components/access/PassLockSheet';
+import { isStageOpen } from '@/lib/world/getStageStatuses';
 import type { CelebrationEvent } from '@/lib/quest/celebrationEvents';
 import type { StageQuestItem } from '@/lib/world/mapData';
 import type { WorldMapConfig } from '@/lib/content/schema';
@@ -66,7 +68,7 @@ function nodeVars(map: WorldMapConfig, i: number): React.CSSProperties {
 }
 
 /**
- * 노드를 눌렀을 때 (한 곳에 모음). 열린 스테이지는 차례 시트(P5-06), 잠긴 스테이지는 안내 쪽지.
+ * 노드를 눌렀을 때 (한 곳에 모음). 열린 스테이지는 차례 시트(P5-06), 잠긴 스테이지는 안내 쪽지, 이용권 잠금은 잠금 시트(P14-15).
  * 열린 시트는 주소 `?stage=<id>`에 남긴다: 기기 뒤로 가기로 닫히고, 시트에서 퀘스트로 갔다 돌아오면 시트가 다시 열려 있다.
  * 주소는 history.pushState로만 바꿔(Next가 useSearchParams에 맞춤) 서버 렌더를 다시 하지 않는다.
  * `questsByStage`가 없으면(카탈로그 틴트 견본) 열린 노드를 눌러도 아무것도 하지 않는다
@@ -86,6 +88,7 @@ function useOpenStage(
   stages: StageWithStatus[],
   questsByStage?: Record<string, StageQuestItem[]>,
   world?: WorldId,
+  no?: number,
 ) {
   const params = useSearchParams();
   const router = useRouter();
@@ -94,8 +97,12 @@ function useOpenStage(
   const [chest, setChest] = useState<CelebrationEvent[]>([]);
   const play = useSfx();
   const id = questsByStage ? params.get('stage') : null;
-  const current =
-    stages.find((s) => s.id === id && s.status !== 'locked') ?? null;
+  const current = stages.find((s) => s.id === id && isStageOpen(s)) ?? null;
+  // 이용권 잠금 노드를 눌렀을 때의 잠금 시트 (P14-15). 닫히는 연출 동안 글자가 남게 스테이지는 지우지 않고 open 만 끔
+  const [pass, setPass] = useState<{
+    stage: StageWithStatus;
+    open: boolean;
+  } | null>(null);
   // 닫히는 연출 동안 내용이 남게 마지막 스테이지를 들고 있는다
   const [shown, setShown] = useState(current);
   if (current && current !== shown) setShown(current);
@@ -108,6 +115,11 @@ function useOpenStage(
         tone: 'warn',
         icon: <Lock className="size-4" />,
       });
+      return;
+    }
+    if (stage.status === 'pass_required') {
+      play('tap', SOFT_TAP);
+      setPass({ stage, open: true });
       return;
     }
     if (!questsByStage) return;
@@ -152,6 +164,19 @@ function useOpenStage(
       }
     />
   );
+  const passSheet = pass && (
+    <PassLockSheet
+      open={pass.open}
+      onOpenChange={(next) => setPass({ ...pass, open: next })}
+      where={`${pass.stage.order}단계 ${pass.stage.title}`}
+      view={no ? { world: no, stage: pass.stage.order } : undefined}
+      finalFocus={() =>
+        document.querySelector<HTMLElement>(
+          `[data-stage-id="${pass.stage.id}"] .wn-hit`,
+        )
+      }
+    />
+  );
   const celebration = chest.length > 0 && (
     <QuestCelebrations
       events={chest}
@@ -160,7 +185,7 @@ function useOpenStage(
       onDismiss={() => setChest([])}
     />
   );
-  return { open, sheet, celebration, toasts, show, dismiss };
+  return { open, sheet, passSheet, celebration, toasts, show, dismiss };
 }
 
 /**
@@ -270,6 +295,8 @@ interface WorldMapProps {
   theme?: string;
   /** 월드 번호 → data-world (지도 틴트) */
   world?: WorldId;
+  /** 그림책 N권 (잠금 시트 분석 `pass_lock_view`, P14-19). 카탈로그는 없음 */
+  no?: number;
   /** 스테이지 id → 퀘스트 목록 (loadWorldMapData). 있으면 열린 노드를 눌러 차례 시트를 연다 (P5-06) */
   questsByStage?: Record<string, StageQuestItem[]>;
   /** 처음 열 때 지금 스테이지가 화면 밖이면 그쪽으로 스크롤 (세로로 긴 모바일 지도). 월드맵 페이지만 */
@@ -287,6 +314,7 @@ export function WorldMap({
   map,
   theme = '',
   world,
+  no,
   questsByStage,
   scrollToCurrent,
   unlocks,
@@ -299,11 +327,8 @@ export function WorldMap({
   const { budget } = useMotionTier();
   const { container, item } = nodeVariants(budget);
   const box = useRef<HTMLDivElement>(null);
-  const { open, sheet, celebration, toasts, show, dismiss } = useOpenStage(
-    stages,
-    questsByStage,
-    world,
-  );
+  const { open, sheet, passSheet, celebration, toasts, show, dismiss } =
+    useOpenStage(stages, questsByStage, world, no);
   // 안내 쪽지는 fixed라 transform이 걸린 페이지 틀(PageTransition) 밖, body에 둔다
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   useEffect(() => setPortal(document.body), []);
@@ -340,7 +365,7 @@ export function WorldMap({
       : sorted.findLastIndex((s) => s.status === 'completed');
   const landmarks = sorted.map((s) => ({
     theme: s.theme_name,
-    locked: s.status === 'locked',
+    locked: !isStageOpen(s),
     boss: s.is_final,
   }));
 
@@ -515,6 +540,7 @@ export function WorldMap({
         )}
       </div>
       {sheet}
+      {passSheet}
       {portal &&
         createPortal(
           <>
