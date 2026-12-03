@@ -5,14 +5,15 @@
  * 1. 계정 관리(`AccountManagementSection`)가 이 탭의 sessionStorage에 `{ uid, at }`를 적고(`rememberWithdrawStart`),
  *    `useSocialLogin('naver', { next: NAVER_WITHDRAW_NEXT })`로 로그인한다
  * 2. `/auth/callback`이 교환 직후 `next`가 이 주소이면(`isNaverWithdrawNext`) 세션의 provider 토큰으로 폐기하고
- *    `/profile?withdraw=naver&naver=<결과>`로 보낸다(`naverWithdrawResultPath`). 토큰은 저장·기록하지 않는다
+ *    `/settings?withdraw=naver&naver=<결과>`로 보낸다(`naverWithdrawResultPath`). 토큰은 저장·기록하지 않는다
  * 3. 계정 관리가 결과를 읽고(`takeNaverWithdrawResult`), 시작한 사용자와 지금 사용자가 같을 때만 탈퇴 확인 창을 연다
  *
  * **삭제는 여기서 일어나지 않는다.** 탈퇴는 언제나 확인 창 → `DELETE /api/account/delete`(세션 사용자)뿐이다.
  * 누군가 이 주소로 로그인을 유도해도 일어나는 일은 "그 사람 자신의 네이버 연동 해제"뿐이고, 다음 로그인 때 다시 동의하면 된다.
  */
 
-export const NAVER_WITHDRAW_NEXT = '/profile?withdraw=naver';
+/** 계정 관리는 설정 맨 아래 (B151, 전에는 프로필) */
+export const NAVER_WITHDRAW_NEXT = '/settings?withdraw=naver';
 export const WITHDRAW_STORAGE_KEY = 'pyroad.withdraw.v1';
 /** 재인증을 시작한 뒤 이 시간 안에 돌아와야 이어서 탈퇴 창을 연다 */
 export const WITHDRAW_MAX_AGE_MS = 15 * 60 * 1000;
@@ -29,12 +30,15 @@ const OUTCOMES: readonly NaverWithdrawOutcome[] = [
   'mismatch',
 ];
 
-/** `safeNext`를 통과한 경로가 네이버 탈퇴 재인증인가 (경로 /profile + withdraw=naver) */
+/**
+ * `safeNext`를 통과한 경로가 네이버 탈퇴 재인증인가 (경로 /settings + withdraw=naver).
+ * shortcut: B151 배포 직전에 재인증을 시작한 탭은 next 가 예전 `/profile?withdraw=naver` — 그것도 받아 결과는 설정으로 보냄. 배포 며칠 뒤 지워도 됨
+ */
 export function isNaverWithdrawNext(next: string): boolean {
   try {
     const url = new URL(next, 'https://pyroad.invalid');
     return (
-      url.pathname === '/profile' &&
+      (url.pathname === '/settings' || url.pathname === '/profile') &&
       url.searchParams.get('withdraw') === 'naver'
     );
   } catch {
@@ -43,7 +47,7 @@ export function isNaverWithdrawNext(next: string): boolean {
 }
 
 export function naverWithdrawResultPath(outcome: NaverWithdrawOutcome): string {
-  return `/profile?withdraw=naver&naver=${outcome}`;
+  return `/settings?withdraw=naver&naver=${outcome}`;
 }
 
 /** 주소에서 결과를 읽고 그 키를 지운 경로를 돌려준다 */

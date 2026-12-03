@@ -1,4 +1,4 @@
-// 월드맵 상단 HUD (P5-07, Q47): 스크롤해도 따라오는 바, 실제 값(닉네임·레벨·스트릭·코인 P8-04·미션 칸 P8-07), 상점 진입점(P9-02), 메뉴 시트(상점·공지·게시판·로그아웃, 400px 미만은 소리)
+// 월드맵 상단 HUD (P5-07, Q47): 스크롤해도 따라오는 바, 실제 값(닉네임·레벨·스트릭·코인 P8-04·미션 칸 P8-07), 상점 진입점(P9-02), 메뉴 시트(상점·공지·게시판·설정·로그아웃, 400px 미만은 소리), 설정 맨 아래 계정 관리(B151)
 
 import { test, expect } from './support/test';
 import { coinBalance, completeQuests, grantTestCoins } from './support/admin';
@@ -79,11 +79,31 @@ test('360px: 스크롤해도 HUD가 위에 있고, 불꽃·코인·상점·메�
   ).toBeVisible();
   await expect(sheet.getByRole('link', { name: '공지사항' })).toBeVisible();
   await expect(sheet.getByRole('link', { name: '게시판' })).toBeVisible();
+  await expect(sheet.getByRole('link', { name: '설정' })).toBeVisible();
   await expect(sheet.getByRole('button', { name: '로그아웃' })).toBeVisible();
   await expect(sheet.getByTestId('sound-toggle')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
   await expect(hud.getByRole('button', { name: '메뉴' })).toBeFocused();
+});
+
+test('메뉴 → 설정 → 맨 아래 계정 관리(접힘) → 펼치면 기록 지우기·탈퇴하기 (B151)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/world');
+  await page.getByTestId('hud-menu').click();
+  await page.getByTestId('menu-settings').click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByRole('link', { name: '월드맵' })).toBeVisible();
+
+  const account = page.getByTestId('account-management');
+  await expect(account).not.toHaveAttribute('open');
+  await expect(page.getByTestId('reset-scope')).toBeHidden();
+  await account.getByText('계정 관리').click();
+  await expect(account).toHaveAttribute('open');
+  await expect(page.getByTestId('reset-scope')).toBeVisible();
+  await expect(page.getByRole('button', { name: '탈퇴하기' })).toBeVisible();
 });
 
 test('코인을 받고 지도로 돌아오면 코인 칩이 지난번 본 값에서 새 잔액까지 오른다 (P8-04)', async ({

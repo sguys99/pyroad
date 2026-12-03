@@ -27,12 +27,8 @@ export function sharedLogoutMessage(provider: SocialProvider | null): string {
   return `pyRoad에서는 나왔어. 학교·도서관 컴퓨터라면 브라우저에서 ${site}에도 들어가서 로그아웃해 줘. 그래야 다음 친구가 내 계정으로 들어오지 못해!`;
 }
 
-/** `pill`: 프로필 아래 조용한 보조 링크 줄(설정·계정 관리와 같은 모양, B144) · `menu`: 월드맵 HUD 메뉴 시트의 넓은 버튼 (P5-07) */
-export function LogoutButton({
-  variant = 'pill',
-}: {
-  variant?: 'pill' | 'menu';
-}) {
+/** 월드맵 HUD 메뉴 시트의 넓은 버튼 (P5-07). 로그아웃은 메뉴 한 곳에만 (B151) */
+export function LogoutButton() {
   const router = useRouter();
   // 공용 기기 모드였으면 로그아웃 뒤 안내를 띄우고, 닫으면 처음 화면으로
   const [sharedNotice, setSharedNotice] = useState<{
@@ -58,25 +54,14 @@ export function LogoutButton({
 
   return (
     <>
-      {variant === 'menu' ? (
-        <Button
-          variant="danger"
-          icon={<LogOut aria-hidden />}
-          onClick={handleLogout}
-          className="w-full"
-        >
-          로그아웃
-        </Button>
-      ) : (
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="pf-acct-sum focus-ring hover:text-destructive"
-        >
-          <LogOut aria-hidden className="pf-acct-chev" />
-          로그아웃
-        </button>
-      )}
+      <Button
+        variant="danger"
+        icon={<LogOut aria-hidden />}
+        onClick={handleLogout}
+        className="w-full"
+      >
+        로그아웃
+      </Button>
       {sharedNotice && (
         <Modal
           open
