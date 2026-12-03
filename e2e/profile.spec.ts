@@ -144,3 +144,17 @@ test('1280px: 두 열(왼쪽 달력·기록 / 오른쪽 내 모음·보물), 넘
       fullPage: true,
     });
 });
+
+test('설정 → 계정 관리 열기: 프로필의 계정 관리가 펼쳐진 채 탈퇴하기가 보임 (B150)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/settings');
+  await page
+    .getByTestId('settings-account')
+    .getByRole('link', { name: '계정 관리 열기' })
+    .click();
+  await expect(page).toHaveURL(/\/profile#account$/);
+  await expect(page.getByTestId('account-management')).toHaveAttribute('open');
+  await expect(page.getByRole('button', { name: '탈퇴하기' })).toBeInViewport();
+});

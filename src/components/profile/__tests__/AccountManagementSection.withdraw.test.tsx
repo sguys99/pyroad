@@ -155,3 +155,21 @@ describe('탈퇴: 네이버 연결 끊기 단계 (P3-16)', () => {
     ).toBeNull();
   });
 });
+
+describe('설정에서 바로 가기 (B150)', () => {
+  it('`/profile#account`로 오면 계정 관리가 펼쳐지고 그 자리로 스크롤', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    window.history.replaceState(null, '', '/profile#account');
+    await mount();
+    expect(screen.getByTestId('account-management')).toHaveAttribute('open');
+    expect(scroll).toHaveBeenCalledTimes(1);
+  });
+
+  it('해시가 없으면 접힌 채', async () => {
+    await mount();
+    expect(screen.getByTestId('account-management')).not.toHaveAttribute(
+      'open',
+    );
+  });
+});
