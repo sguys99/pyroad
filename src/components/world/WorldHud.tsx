@@ -10,6 +10,7 @@ import {
   ListChecks,
   Menu,
   MessageSquare,
+  Settings,
   Shield,
   Store,
   TrendingUp,
@@ -36,7 +37,7 @@ import '@/components/shared/achievementMedal.css';
  * 월드맵·책장 상단 HUD (P5-07, Q47). 위에 붙어 따라오는 얇은 바: 아바타+닉네임(→ /profile) · 레벨 도장 + XP 바 ·
  * 스트릭 불꽃 · 코인 잔액(P8-04, 퀘스트에서 받고 돌아오면 지난번 본 값부터 카운트업) · 오늘의 미션 칸(P8-07, 달성 수 + 받을 보상 금색 점 →
  * 미션 시트, 모든 폭) · 상점(P9-02: 코인 칩을 누르면 `/shop`, 640px 이상은 차양 칩도, 메뉴 시트 맨 위 "상점") · 소리 토글 ·
- * 메뉴(공지·게시판·로그아웃 시트). 미션 칸이 없으면 "곧 열려요"(미션)가 남는데 1024px 미만은 버튼 하나, 640px 미만은 빠진다. 640px 미만은 XP 바가 바 아래
+ * 메뉴(공지·게시판·설정·로그아웃 시트, B151). 미션 칸이 없으면 "곧 열려요"(미션)가 남는데 1024px 미만은 버튼 하나, 640px 미만은 빠진다. 640px 미만은 XP 바가 바 아래
  * 가는 띠로, 400px 미만은 닉네임 글자도 빠진다(아바타 링크 낭독은 그대로). 모양·연출은 `worldHud.css`
  */
 export interface WorldHudProps {
@@ -404,7 +405,17 @@ export function WorldHud({
                 운영 지표
               </Button>
             )}
-            <LogoutButton variant="menu" />
+            {/* 설정은 로그아웃 바로 위 (B151). 계정 관리(기록 지우기·탈퇴)는 설정 맨 아래 — 메뉴에서 바로 닿지 않게 */}
+            <Button
+              href="/settings"
+              variant="secondary"
+              icon={<Settings aria-hidden />}
+              className="w-full"
+              data-testid="menu-settings"
+            >
+              설정
+            </Button>
+            <LogoutButton />
           </nav>
         </Sheet>
       </div>

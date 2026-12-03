@@ -10,6 +10,7 @@ import type { LegalDocument } from './types';
 import {
   LEGACY_PASS_END_DATE,
   LEGAL_OPERATOR,
+  PASS_TERMS_DATE,
   TERMS_EFFECTIVE_DATE,
   TERMS_VERSION,
   formatLegalDate,
@@ -285,7 +286,7 @@ export const TERMS: LegalDocument = {
         {
           type: 'ol',
           items: [
-            '이용자는 언제든지 서비스의 "프로필 → 계정 관리 → 탈퇴하기"에서 탈퇴할 수 있습니다. 만 14세 미만 이용자의 법정대리인도 탈퇴를 요청할 수 있습니다.',
+            '이용자는 언제든지 서비스의 "설정 → 계정 관리 → 탈퇴하기"에서 탈퇴할 수 있습니다. 만 14세 미만 이용자의 법정대리인도 탈퇴를 요청할 수 있습니다.',
             '탈퇴하면 계정, 프로필, 학습 기록, 게시물 등 이용자의 정보가 바로 삭제되며 되돌릴 수 없습니다.',
           ],
         },
@@ -356,6 +357,10 @@ export const TERMS: LegalDocument = {
   history: [
     {
       date: TERMS_VERSION,
+      note: '제14조의 탈퇴 경로를 "프로필 → 계정 관리"에서 "설정 → 계정 관리"로 고침(화면 위치만 바뀜, 내용 변경 없음)',
+    },
+    {
+      date: PASS_TERMS_DATE,
       note: '제11조를 "무료 서비스"에서 "무료 범위와 이용권"으로 바꿈(무료 범위, 기간제 이용권·자동 갱신 없음, 참여코드 체험은 계정 하나에 한 번, 이용권이 끝나도 쌓인 정보 유지, 유료 판매 전 약관 변경, 아동 화면에 결제 없음, 불리한 변경 30일 전 알림), 정의에 스테이지·이용권·참여코드 추가, 부칙에 시행일 전 가입자 30일 유예',
     },
     {

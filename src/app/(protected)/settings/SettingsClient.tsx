@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Bot, Compass, UserCog, X } from 'lucide-react';
+import { Bot, Compass, X } from 'lucide-react';
 import { PageTransition } from '@/components/shared/PageTransition';
 import { BackLink } from '@/components/ui/back-link';
 import { Button } from '@/components/ui/button';
@@ -46,8 +46,14 @@ const PROVIDER_ICONS: Record<LLMProviderType, string> = {
   gemini: 'G',
 };
 
-/** 설정 화면 본문 (클라이언트). 서버 조각(이용권 절, P14-16)은 `page.tsx`가 `pass`로 넘김 */
-export function SettingsClient({ pass }: { pass?: ReactNode }) {
+/** 설정 화면 본문 (클라이언트). 서버 조각(이용권 절 P14-16, 계정 관리 B151)은 `page.tsx`가 `pass`·`account`로 넘김 */
+export function SettingsClient({
+  pass,
+  account,
+}: {
+  pass?: ReactNode;
+  account?: ReactNode;
+}) {
   const [settings, setSettings] = useState<SettingsData | null>(null);
   const [selected, setSelected] = useState<LLMProviderType>('gemini');
   const [apiKeys, setApiKeys] = useState<Record<string, string>>({});
@@ -158,8 +164,8 @@ export function SettingsClient({ pass }: { pass?: ReactNode }) {
 
   const header = (
     <>
-      {/* 위 줄·제목은 상점·프로필과 같은 짜임 (B100) */}
-      <BackLink href="/profile">프로필</BackLink>
+      {/* 위 줄·제목은 상점·프로필과 같은 짜임 (B100). 설정은 월드맵 메뉴에서 옴 (B151) */}
+      <BackLink href="/world">월드맵</BackLink>
       <h1 className="mt-2 mb-5 font-display text-h2">설정</h1>
 
       {/* 이용권 (P14-16). 서버가 그린 절 — 관리자 안내 문구 "설정 > 이용권에 코드 입력"의 목적지라 맨 위 */}
@@ -177,28 +183,6 @@ export function SettingsClient({ pass }: { pass?: ReactNode }) {
       <GuardianConsentStatus />
       {/* 보호자 주간 리포트 비밀 링크 (P9-15) */}
       <GuardianReportSection />
-      {/* 계정 관리 바로 가기 (B150): 탈퇴는 설정에서 먼저 찾으므로 여기서도 닿게. 실제 동작은 프로필의 계정 관리 한 곳
-          (네이버 재인증이 /profile 로 돌아오게 묶여 있음) */}
-      <section
-        aria-labelledby="account-title"
-        className="mb-6 rounded-2xl bg-card p-4 shadow-card"
-        data-surface="raised"
-        data-testid="settings-account"
-      >
-        <h2
-          id="account-title"
-          className="mb-1 flex items-center gap-2 text-lg font-bold text-foreground"
-        >
-          <UserCog aria-hidden className="h-5 w-5 text-foreground" />
-          계정 관리
-        </h2>
-        <p className="mb-3 text-sm text-muted-foreground">
-          진행 기록 지우기와 탈퇴하기는 프로필의 계정 관리에서 할 수 있어요.
-        </p>
-        <Button href="/profile#account" variant="secondary" size="sm">
-          계정 관리 열기
-        </Button>
-      </section>
     </>
   );
 
@@ -222,6 +206,11 @@ export function SettingsClient({ pass }: { pass?: ReactNode }) {
           {aiTitle}
           <p className="text-center text-muted-foreground">불러오는 중…</p>
         </section>
+        {/* 계정 관리 (B151): 맨 아래, 접힌 채. 두 갈래에서 같은 key 라 설정을 다 읽어도 다시 마운트되지 않음
+          (네이버 재인증에서 돌아와 열린 탈퇴 확인 창이 닫히지 않게) */}
+        <div key="account" className="mt-10">
+          {account}
+        </div>
       </PageTransition>
     );
   }
@@ -415,6 +404,12 @@ export function SettingsClient({ pass }: { pass?: ReactNode }) {
         >
           튜토리얼 다시 보기
         </Button>
+      </div>
+
+      {/* 계정 관리 (B151): 맨 아래, 접힌 채. 두 갈래에서 같은 key 라 설정을 다 읽어도 다시 마운트되지 않음
+          (네이버 재인증에서 돌아와 열린 탈퇴 확인 창이 닫히지 않게) */}
+      <div key="account" className="mt-10">
+        {account}
       </div>
 
       {/* 법적 고지 (P3-14) */}

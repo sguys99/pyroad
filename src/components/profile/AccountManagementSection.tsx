@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { loadBrowserClient } from '@/lib/supabase/loadClient';
 import { useSocialLogin } from '@/lib/hooks/useSocialLogin';
@@ -49,9 +49,6 @@ function naverNote(outcome: NaverWithdrawOutcome | null): string {
   return `${NAVER_REMAINS} `;
 }
 
-/** 계정 관리 칸의 id — 설정 화면 링크 `/profile#account`와 같아야 함 (B150) */
-const ACCOUNT_ANCHOR = 'account';
-
 interface AccountManagementSectionProps {
   /** (월드 order, 스테이지 order) 순서로 정렬된 스테이지 (reset_progress 의 "그 뒤 스테이지"와 같은 순서, P1-08) */
   stages: Stage[];
@@ -74,15 +71,6 @@ export function AccountManagementSection({
   const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
   const [naverStarting, setNaverStarting] = useState(false);
   const naverLogin = useSocialLogin('naver', { next: NAVER_WITHDRAW_NEXT });
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-
-  // 설정의 "계정 관리" 링크(`/profile#account`)로 오면 펼친 채 보여 준다 (B150)
-  useEffect(() => {
-    const el = detailsRef.current;
-    if (!el || window.location.hash !== `#${ACCOUNT_ANCHOR}`) return;
-    el.open = true;
-    el.scrollIntoView({ block: 'start' });
-  }, []);
 
   const handleDelete = async () => {
     setLoading('delete');
@@ -117,7 +105,7 @@ export function AccountManagementSection({
       actionLabel: '탈퇴하기',
     });
 
-  // 내 계정의 연결 수단 + 네이버 재인증에서 돌아왔는지 (`/profile?withdraw=naver&naver=<결과>`)
+  // 내 계정의 연결 수단 + 네이버 재인증에서 돌아왔는지 (`/settings?withdraw=naver&naver=<결과>`)
   useEffect(() => {
     let alive = true;
     void (async () => {
@@ -236,12 +224,7 @@ export function AccountManagementSection({
   const picked = stages.find((s) => s.id === scope) ?? null;
 
   return (
-    <details
-      ref={detailsRef}
-      id={ACCOUNT_ANCHOR}
-      className="pf-acct scroll-mt-4"
-      data-testid="account-management"
-    >
+    <details className="pf-acct" data-testid="account-management">
       <summary className="pf-acct-sum focus-ring">
         계정 관리
         <ChevronRight aria-hidden className="pf-acct-chev" />

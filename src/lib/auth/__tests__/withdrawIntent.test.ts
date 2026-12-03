@@ -30,7 +30,9 @@ describe('withdrawIntent', () => {
   it('재인증 next는 safeNext를 그대로 통과하고 알아볼 수 있다', () => {
     expect(safeNext(NAVER_WITHDRAW_NEXT)).toBe(NAVER_WITHDRAW_NEXT);
     expect(isNaverWithdrawNext(NAVER_WITHDRAW_NEXT)).toBe(true);
-    expect(isNaverWithdrawNext('/profile')).toBe(false);
+    expect(isNaverWithdrawNext('/settings')).toBe(false);
+    // B151 전에 시작한 재인증 (예전 프로필 주소)
+    expect(isNaverWithdrawNext('/profile?withdraw=naver')).toBe(true);
     expect(isNaverWithdrawNext('/profile?withdraw=kakao')).toBe(false);
     expect(isNaverWithdrawNext('/world?withdraw=naver')).toBe(false);
   });
@@ -40,16 +42,16 @@ describe('withdrawIntent', () => {
       takeNaverWithdrawResult(
         `https://a.test${naverWithdrawResultPath('ok')}&tab=x`,
       ),
-    ).toEqual({ outcome: 'ok', cleaned: '/profile?tab=x' });
+    ).toEqual({ outcome: 'ok', cleaned: '/settings?tab=x' });
     expect(
-      takeNaverWithdrawResult('https://a.test/profile?withdraw=naver'),
-    ).toEqual({ outcome: 'skipped', cleaned: '/profile' });
+      takeNaverWithdrawResult('https://a.test/settings?withdraw=naver'),
+    ).toEqual({ outcome: 'skipped', cleaned: '/settings' });
     expect(
       takeNaverWithdrawResult(
-        'https://a.test/profile?withdraw=naver&naver=hack',
+        'https://a.test/settings?withdraw=naver&naver=hack',
       )?.outcome,
     ).toBe('failed');
-    expect(takeNaverWithdrawResult('https://a.test/profile')).toBeNull();
+    expect(takeNaverWithdrawResult('https://a.test/settings')).toBeNull();
   });
 
   it('시작한 사용자는 이 탭에 15분, 한 번 꺼내면 지워진다', () => {

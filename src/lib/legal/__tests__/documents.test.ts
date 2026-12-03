@@ -302,14 +302,15 @@ describe('v1.4 이용권 개정 (P14-21)', () => {
     );
   });
 
-  it('시행일·버전은 한 상수 (두 문서 같은 날)', () => {
+  it('시행일·버전은 한 상수 (두 문서 같은 날), v1.4 개정일보다 앞서지 않음', () => {
     for (const v of [
-      TERMS_VERSION,
       PRIVACY_VERSION,
       TERMS_EFFECTIVE_DATE,
       PRIVACY_EFFECTIVE_DATE,
     ])
-      expect(v).toBe(PASS_TERMS_DATE);
+      expect(v).toBe(TERMS_VERSION);
+    expect(TERMS_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(TERMS_VERSION >= PASS_TERMS_DATE).toBe(true);
     expect(PASS_TERMS_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     if (!PASS_TERMS_DATE_CONFIRMED)
       console.warn(

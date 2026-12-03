@@ -32,12 +32,18 @@ export const PASS_TERMS_DATE = '2026-12-02';
 /** 위 날짜를 실제 배포일로 확정했는지 */
 export const PASS_TERMS_DATE_CONFIRMED: boolean = true;
 
+/**
+ * 두 문서의 지금 판 = 시행일 (YYYY-MM-DD, 두 문서 같은 날). v1.4 개정(PASS_TERMS_DATE) 뒤 탈퇴·기록 지우기 경로를
+ * "프로필 → 계정 관리"에서 "설정 → 계정 관리"로 고친 판(B151, 내용 변경 없는 경로 정정이라 공지 기간 없이 — 사용자 결정).
+ * legacy 이용권·부칙 날짜는 계속 PASS_TERMS_DATE
+ */
+const LEGAL_DOCS_DATE = '2026-12-03';
 /** 이용약관 버전 (동의 기록에 남음) */
-export const TERMS_VERSION = PASS_TERMS_DATE;
+export const TERMS_VERSION = LEGAL_DOCS_DATE;
 /** 개인정보처리방침 버전 */
-export const PRIVACY_VERSION = PASS_TERMS_DATE;
-export const TERMS_EFFECTIVE_DATE = PASS_TERMS_DATE;
-export const PRIVACY_EFFECTIVE_DATE = PASS_TERMS_DATE;
+export const PRIVACY_VERSION = LEGAL_DOCS_DATE;
+export const TERMS_EFFECTIVE_DATE = LEGAL_DOCS_DATE;
+export const PRIVACY_EFFECTIVE_DATE = LEGAL_DOCS_DATE;
 
 /**
  * 시행일 전에 가입한 이용자에게 이용권 범위 잠금(약관 제11조 제2항)을 적용하기 시작하는 날 = 시행일 + 30일

@@ -346,9 +346,9 @@ describe('GET /auth/callback — 탈퇴 직전 네이버 재인증 (P3-16)', () 
     created_at: '2026-01-01T00:00:00Z',
     last_sign_in_at: '2026-11-06T00:00:00Z',
   };
-  const withdraw = `code=abc&via=naver&next=${encodeURIComponent('/profile?withdraw=naver')}`;
+  const withdraw = `code=abc&via=naver&next=${encodeURIComponent('/settings?withdraw=naver')}`;
 
-  it('네이버 기존 사용자면 세션의 provider 토큰으로 폐기하고 결과와 함께 프로필로 (삭제는 하지 않음)', async () => {
+  it('네이버 기존 사용자면 세션의 provider 토큰으로 폐기하고 결과와 함께 설정으로 (삭제는 하지 않음, B151)', async () => {
     exchangeCodeForSession.mockResolvedValueOnce({
       data: {
         user: NAVER_USER,
@@ -363,7 +363,25 @@ describe('GET /auth/callback — 탈퇴 직전 네이버 재인증 (P3-16)', () 
       accessToken: 'at',
     });
     expect(res.headers.get('location')).toBe(
-      `${origin}/profile?withdraw=naver&naver=ok`,
+      `${origin}/settings?withdraw=naver&naver=ok`,
+    );
+  });
+
+  it('B151 전에 시작한 재인증(next = 예전 프로필 주소)도 폐기하고 결과는 설정으로', async () => {
+    exchangeCodeForSession.mockResolvedValueOnce({
+      data: {
+        user: NAVER_USER,
+        session: { provider_refresh_token: 'rt', provider_token: 'at' },
+      },
+      error: null,
+    } as never);
+    revokeNaver.mockResolvedValueOnce('ok');
+    const res = await callback(
+      `code=abc&via=naver&next=${encodeURIComponent('/profile?withdraw=naver')}`,
+    );
+    expect(revokeNaver).toHaveBeenCalled();
+    expect(res.headers.get('location')).toBe(
+      `${origin}/settings?withdraw=naver&naver=ok`,
     );
   });
 
@@ -385,7 +403,7 @@ describe('GET /auth/callback — 탈퇴 직전 네이버 재인증 (P3-16)', () 
     const res = await callback(withdraw);
     expect(revokeNaver).not.toHaveBeenCalled();
     expect(res.headers.get('location')).toBe(
-      `${origin}/profile?withdraw=naver&naver=mismatch`,
+      `${origin}/settings?withdraw=naver&naver=mismatch`,
     );
   });
 
@@ -402,11 +420,11 @@ describe('GET /auth/callback — 탈퇴 직전 네이버 재인증 (P3-16)', () 
     expect(
       (
         await callback(
-          `error=access_denied&via=naver&next=${encodeURIComponent('/profile?withdraw=naver')}`,
+          `error=access_denied&via=naver&next=${encodeURIComponent('/settings?withdraw=naver')}`,
         )
       ).headers.get('location'),
     ).toBe(
-      `${origin}/auth/error?reason=cancelled&next=%2Fprofile%3Fwithdraw%3Dnaver`,
+      `${origin}/auth/error?reason=cancelled&next=%2Fsettings%3Fwithdraw%3Dnaver`,
     );
   });
 });

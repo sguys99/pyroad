@@ -1,16 +1,13 @@
-import Link from 'next/link';
 import { BackLink } from '@/components/ui/back-link';
 import { redirect } from 'next/navigation';
-import { CalendarDays, Settings } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getAuthUser } from '@/lib/supabase/auth';
 import { reportServerError } from '@/lib/api/serverError';
-import { LogoutButton } from '@/components/LogoutButton';
 import { HudCounter } from '@/components/ui/hud';
 import { PageTransition } from '@/components/shared/PageTransition';
-import { AccountManagementSection } from '@/components/profile/AccountManagementSection';
 import { ShareButton } from '@/components/share/ShareButton';
 import { LearningCalendar } from '@/components/profile/LearningCalendar';
 import {
@@ -26,10 +23,7 @@ import {
   recentAchievements,
   type ProfileStatsRaw,
 } from '@/lib/profile/profileStats';
-import {
-  getStageStatuses,
-  getWorldStatuses,
-} from '@/lib/world/getStageStatuses';
+import { getWorldStatuses } from '@/lib/world/getStageStatuses';
 import { serverWorlds } from '@/lib/world/serverWorlds';
 import {
   skillPassWorldIds,
@@ -137,7 +131,6 @@ export default async function ProfilePage() {
   const passed = skillPassWorldIds(
     (skillChecks.data ?? []) as SkillCheckAttemptRow[],
   );
-  const stages = getStageStatuses(stagesRes.data ?? [], progress, passed);
   // 별과 보물은 월드(그림책 한 권)로 묶어 지금 월드만 펼침 (B140). 스테이지 없는 "준비 중" 월드는 뺌.
   // 이용권(hasFullAccess)은 넘기지 않음: 모은 별·상자 기록은 이용권과 상관없이 그대로(보물상자 열기도 이용권 판단 없음, 00064)
   const worldsProgress = getWorldStatuses(
@@ -145,9 +138,6 @@ export default async function ProfilePage() {
     stagesRes.data ?? [],
     progress,
     passed,
-  );
-  const completed = new Set(
-    progress.filter((p) => p.status === 'completed').map((p) => p.quest_id),
   );
 
   // 업적: 도감과 같은 셈(숨김 업적도 "???" 칸으로 보이므로 전체에 넣음)
@@ -239,26 +229,6 @@ export default async function ProfilePage() {
                   locked: s.status === 'locked',
                 })),
               }))}
-          />
-        </div>
-
-        {/* 아래 보조 줄 (B144): 설정 · 로그아웃 · 계정 관리 모두 조용한 글자 버튼. 로그아웃은 설정과 떨어뜨려 둠 */}
-        <div className="pf-foot pf-wide">
-          <Link href="/settings" className="pf-acct-sum focus-ring">
-            <Settings aria-hidden className="pf-acct-chev" />
-            설정 (움직임, AI 튜터)
-          </Link>
-          <LogoutButton />
-        </div>
-
-        <div className="pf-wide">
-          <AccountManagementSection
-            stages={stages.map((s) => ({
-              id: s.id,
-              order: s.order,
-              title: s.title,
-              hasProgress: s.quests.some((q) => completed.has(q.id)),
-            }))}
           />
         </div>
       </div>

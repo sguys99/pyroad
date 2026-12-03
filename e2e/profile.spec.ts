@@ -125,17 +125,9 @@ test('1280px: 두 열(왼쪽 달력·기록 / 오른쪽 내 모음·보물), 넘
     .locator('.pf-col')
     .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
   expect(Math.abs(cols[0] - cols[1])).toBeLessThan(COL_GAP_MAX);
-  // 아래 보조 줄: 설정·로그아웃은 같은 조용한 글자 버튼, 44px 누름 (B144)
-  for (const el of [
-    page.getByRole('link', { name: /설정/ }),
-    page.getByRole('button', { name: '로그아웃' }),
-  ])
-    expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  // 계정 관리는 접혀 있음 (위험 동작이 바로 보이지 않게)
-  await expect(page.getByTestId('reset-scope')).toBeHidden();
-  await page.getByText('계정 관리').click();
-  await expect(page.getByTestId('reset-scope')).toBeVisible();
-  await page.getByText('계정 관리').click();
+  // 설정·로그아웃·계정 관리는 월드맵 메뉴 → 설정으로 옮김 (B151) — 프로필은 내 기록만
+  await expect(page.getByTestId('account-management')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '로그아웃' })).toHaveCount(0);
   expect(await noOverflow(page)).toBeLessThanOrEqual(0);
 
   if (process.env.PROFILE_SHOTS)
@@ -143,18 +135,4 @@ test('1280px: 두 열(왼쪽 달력·기록 / 오른쪽 내 모음·보물), 넘
       path: `${process.env.PROFILE_SHOTS}/프로필-1280-v2.png`,
       fullPage: true,
     });
-});
-
-test('설정 → 계정 관리 열기: 프로필의 계정 관리가 펼쳐진 채 탈퇴하기가 보임 (B150)', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto('/settings');
-  await page
-    .getByTestId('settings-account')
-    .getByRole('link', { name: '계정 관리 열기' })
-    .click();
-  await expect(page).toHaveURL(/\/profile#account$/);
-  await expect(page.getByTestId('account-management')).toHaveAttribute('open');
-  await expect(page.getByRole('button', { name: '탈퇴하기' })).toBeInViewport();
 });

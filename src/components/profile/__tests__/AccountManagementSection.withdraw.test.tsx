@@ -84,7 +84,10 @@ describe('탈퇴: 네이버 연결 끊기 단계 (P3-16)', () => {
   it('네이버 계정이면 "네이버 연결도 끊을까요?" → 네이버 재인증(next = 탈퇴 표시), 시작한 사용자를 이 탭에 적는다', async () => {
     user.current = NAVER_USER;
     await mount();
-    expect(hookArgs[0]).toEqual(['naver', { next: '/profile?withdraw=naver' }]);
+    expect(hookArgs[0]).toEqual([
+      'naver',
+      { next: '/settings?withdraw=naver' },
+    ]);
     await clickWithdraw();
     expect(
       await screen.findByRole('alertdialog', {
@@ -129,7 +132,7 @@ describe('탈퇴: 네이버 연결 끊기 단계 (P3-16)', () => {
       WITHDRAW_STORAGE_KEY,
       JSON.stringify({ uid: 'u1', at: Date.now() }),
     );
-    window.history.replaceState(null, '', '/profile?withdraw=naver&naver=ok');
+    window.history.replaceState(null, '', '/settings?withdraw=naver&naver=ok');
     await mount();
     expect(
       await screen.findByRole('alertdialog', {
@@ -145,7 +148,7 @@ describe('탈퇴: 네이버 연결 끊기 단계 (P3-16)', () => {
       WITHDRAW_STORAGE_KEY,
       JSON.stringify({ uid: 'u1', at: Date.now() }),
     );
-    window.history.replaceState(null, '', '/profile?withdraw=naver&naver=ok');
+    window.history.replaceState(null, '', '/settings?withdraw=naver&naver=ok');
     await mount();
     expect(await screen.findByTestId('withdraw-notice')).toHaveTextContent(
       '탈퇴를 시작한 계정과 다른 계정',
@@ -153,23 +156,5 @@ describe('탈퇴: 네이버 연결 끊기 단계 (P3-16)', () => {
     expect(
       screen.queryByRole('alertdialog', { name: '정말로 탈퇴하시겠습니까?' }),
     ).toBeNull();
-  });
-});
-
-describe('설정에서 바로 가기 (B150)', () => {
-  it('`/profile#account`로 오면 계정 관리가 펼쳐지고 그 자리로 스크롤', async () => {
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    window.history.replaceState(null, '', '/profile#account');
-    await mount();
-    expect(screen.getByTestId('account-management')).toHaveAttribute('open');
-    expect(scroll).toHaveBeenCalledTimes(1);
-  });
-
-  it('해시가 없으면 접힌 채', async () => {
-    await mount();
-    expect(screen.getByTestId('account-management')).not.toHaveAttribute(
-      'open',
-    );
   });
 });
