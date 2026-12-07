@@ -89,7 +89,7 @@ test.beforeAll(async () => {
   users.celeb = await celeb.signIn();
 
   // 이용권 화면 (P14-22). createSocialUser 가 주는 1년 이용권을 지우고 B막 규칙으로:
-  // 무료 범위(1~3단계)를 다 깬 이용권 없는 학생 · 참여코드 체험이 KST 기준 사흘 남은 학생(HUD "D-2"가 시각과 무관하게)
+  // 1~3단계를 다 깬 이용권 없는 학생(P14-27 뒤로는 무료 범위 = 1단계 퀘스트 3개) · 참여코드 체험이 KST 기준 사흘 남은 학생(HUD "D-2"가 시각과 무관하게)
   // 진도는 이용권이 있을 때 심고 그다음 지움 (P14-27: 이용권 없이는 1단계 퀘스트 3개까지만 완료됨)
   const free = await make(true, `${NICK}4`);
   await completeQuests(

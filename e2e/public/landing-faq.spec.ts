@@ -49,7 +49,7 @@ test.describe('랜딩 FAQ (P4-08)', () => {
     await summary.focus();
     await page.keyboard.press('Enter');
     await expect(item).toHaveAttribute('open', '');
-    await expect(item.getByText(/1권 1~3단계는 무료/)).toBeVisible();
+    await expect(item.getByText(/1권 1단계의 퀘스트 3개는 무료/)).toBeVisible();
     // 이용권을 켠 B막(P14-21): 보호자용 이용 안내로 (출처 faq)
     await expect(
       item.getByRole('link', { name: '이용 안내 보기' }),
