@@ -232,19 +232,21 @@ describe('이용권 플래그 (B막)', () => {
     expect('무료로 시작하기').not.toMatch(PRICE);
   });
 
-  it('무료 범위는 1권 1~3단계 (§12-Q96)', () => {
+  it('무료 범위는 1권 1단계 퀘스트 3개 (§12-Q109)', () => {
     const free = CURRICULUM.flatMap((w) =>
-      w.stages.filter((s) => s.free).map((s) => `${w.order}-${s.order}`),
+      w.stages
+        .filter((s) => s.freeQuests > 0)
+        .map((s) => `${w.order}-${s.order}:${s.free}:${s.freeQuests}`),
     );
-    expect(free).toEqual(['1-1', '1-2', '1-3']);
+    expect(free).toEqual(['1-1:false:3']);
   });
 
   it('켜면 스테이지마다 표시하고, 무료 강의라고 적은 구조화 데이터는 뺌', async () => {
     const on = await renderAll(true);
     expect(textOf(on[0])).toContain('이용권으로 이어져요');
-    expect(on[1].match(/cu-access">무료</g)).toHaveLength(3);
+    expect(on[1].match(/cu-access">퀘스트 3개 무료</g)).toHaveLength(1);
     expect(on[1].match(/cu-access">이용권</g)).toHaveLength(
-      CURRICULUM[0].stages.length - 3,
+      CURRICULUM[0].stages.length - 1,
     );
     expect(on[2]).not.toContain('cu-access">무료<');
     expect(nodeOf(on[1], 'Course')).not.toHaveProperty('offers');

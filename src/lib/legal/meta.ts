@@ -35,9 +35,11 @@ export const PASS_TERMS_DATE_CONFIRMED: boolean = true;
 /**
  * 두 문서의 지금 판 = 시행일 (YYYY-MM-DD, 두 문서 같은 날). v1.4 개정(PASS_TERMS_DATE) 뒤 탈퇴·기록 지우기 경로를
  * "프로필 → 계정 관리"에서 "설정 → 계정 관리"로 고친 판(B151, 내용 변경 없는 경로 정정이라 공지 기간 없이 — 사용자 결정).
- * legacy 이용권·부칙 날짜는 계속 PASS_TERMS_DATE
+ * legacy 이용권·부칙 날짜는 계속 PASS_TERMS_DATE.
+ * 2026-12-07: 약관 제11조 무료 범위를 "1권 1~3단계"에서 "1권 1단계 퀘스트 3개"로 줄인 판(P14-27, §12-Q109 — 이용자가 없어 공지 기간 없이,
+ * 사용자 결정). 처리방침은 내용 변경 없이 판만 맞춤
  */
-const LEGAL_DOCS_DATE = '2026-12-03';
+const LEGAL_DOCS_DATE = '2026-12-07';
 /** 이용약관 버전 (동의 기록에 남음) */
 export const TERMS_VERSION = LEGAL_DOCS_DATE;
 /** 개인정보처리방침 버전 */

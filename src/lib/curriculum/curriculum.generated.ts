@@ -14,7 +14,8 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "description": "print()와 주석, 기본 입출력을 배워봐요!",
         "theme": "python_village",
         "isFinal": false,
-        "free": true,
+        "free": false,
+        "freeQuests": 3,
         "concepts": [
           "print()",
           "print() 여러 줄",
@@ -76,7 +77,8 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "description": "변수 선언, 자료형(int, str, float), 형변환을 배워봐요!",
         "theme": "variable_forest",
         "isFinal": false,
-        "free": true,
+        "free": false,
+        "freeQuests": 0,
         "concepts": [
           "변수 선언",
           "int, str 자료형",
@@ -138,7 +140,8 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "description": "if/elif/else, 비교연산자, 논리연산자를 배워봐요!",
         "theme": "condition_crossroad",
         "isFinal": false,
-        "free": true,
+        "free": false,
+        "freeQuests": 0,
         "concepts": [
           "if/else",
           "if/else, % 나머지 연산",
@@ -201,6 +204,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "loop_cave",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "for, range()",
           "for 반복문 활용",
@@ -268,6 +272,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "list_lake",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "리스트 생성",
           "인덱싱, 슬라이싱",
@@ -330,6 +335,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "function_tower",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "def, 함수 호출",
           "매개변수, return",
@@ -396,6 +402,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "project_kingdom",
         "isFinal": true,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "종합 프로젝트"
         ],
@@ -433,6 +440,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "string_workshop",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "f-string",
           "인덱스, 음수 인덱스, len()",
@@ -496,6 +504,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "dict_library",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "딕셔너리 만들기, 키로 꺼내기",
           "딕셔너리 값 추가·수정, len()",
@@ -550,6 +559,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "nested_maze",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "중첩 반복",
           "중첩 반복 + f-string",
@@ -608,6 +618,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "random_park",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "import, math",
           "random.randint",
@@ -662,6 +673,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "bug_hospital",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "에러 메시지 읽기, NameError",
           "SyntaxError",
@@ -725,6 +737,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "algorithm_ridge",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "합계·평균 직접 구하기",
           "최댓값 직접 찾기",
@@ -779,6 +792,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "project_harbor",
         "isFinal": true,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "딕셔너리 + 리스트 + 함수 종합",
           "딕셔너리 + 함수 + random 종합"
@@ -821,6 +835,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "turtle_studio",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "turtle과 for 반복",
           "def 와 매개변수로 정다각형",
@@ -870,6 +885,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "story_theater",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "input()",
           "int(input())",
@@ -919,6 +935,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "quiz_studio",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "input() 과 .strip()",
           "리스트 속 딕셔너리와 for",
@@ -963,6 +980,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "pet_center",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "딕셔너리 상태와 막대",
           "함수로 상태 바꾸기, max()",
@@ -1012,6 +1030,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "detective_office",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "split() 과 딕셔너리로 세기",
           "평균, statistics.mean, median",
@@ -1056,6 +1075,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "game_arcade",
         "isFinal": false,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "time.sleep()",
           "get_key()와 게임 루프",
@@ -1105,6 +1125,7 @@ export const CURRICULUM: readonly CurriculumWorld[] = [
         "theme": "maker_fair",
         "isFinal": true,
         "free": false,
+        "freeQuests": 0,
         "concepts": [
           "기획, 함수와 조건, 엔딩 크레딧 종합"
         ],

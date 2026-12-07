@@ -207,14 +207,14 @@ describe('이용 안내 /pricing 켜짐 (B막)', () => {
     expect(html).toContain(`href="mailto:${LEGAL_OPERATOR.email}"`);
   });
 
-  it('무료 범위는 1권 1~3단계 33퀘스트 (§12-Q96), 나머지와 더하면 전체', async () => {
+  it('무료 범위는 1권 1단계 퀘스트 3개 (§12-Q109), 나머지와 더하면 전체', async () => {
     const { text } = await render();
-    expect(copy.FREE_QUESTS).toBe(33);
+    expect(copy.FREE_QUESTS).toBe(3);
     expect(copy.FREE_QUESTS + copy.PASS_QUESTS).toBe(countQuests(CURRICULUM));
-    expect(text).toContain('퀘스트 33개는 로그인만 하면');
+    expect(text).toContain('처음 퀘스트 3개는 로그인만 하면');
     for (const s of copy.FREE_BOOKS.flatMap((b) => b.stages))
       expect(text).toContain(s.title);
-    expect(text).toContain('4단계 반복의 동굴부터');
+    expect(text).toContain('1단계 파이썬 마을 입구의 남은 퀘스트부터');
   });
 
   it('결제 버튼·할인·재촉·지어낸 환불 규칙이 없음', async () => {

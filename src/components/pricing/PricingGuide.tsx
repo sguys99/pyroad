@@ -106,7 +106,9 @@ export function PricingGuide() {
                   <li key={s.order}>
                     <span className="cu-no font-sans">{s.order}</span>
                     <b className="font-display">{s.title}</b>{' '}
-                    <span>퀘스트 {s.quests.length}개</span>
+                    <span>
+                      퀘스트 {s.free ? s.quests.length : s.freeQuests}개
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -135,8 +137,10 @@ export function PricingGuide() {
                     </Link>
                   </h4>
                   <p>
-                    {stages.length < world.stages.length &&
-                      `${stages[0].order}단계 ${stages[0].title}부터, `}
+                    {stages[0].freeQuests > 0
+                      ? `${stages[0].order}단계 ${stages[0].title}의 남은 퀘스트부터, `
+                      : stages.length < world.stages.length &&
+                        `${stages[0].order}단계 ${stages[0].title}부터, `}
                     퀘스트 {quests}개
                   </p>
                 </div>

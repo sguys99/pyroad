@@ -1,18 +1,19 @@
-// 이용권 여정 (P14-22, Phase 14 완료 기준 (B) 첫 줄): 이용권 없는 **새 학생**이 무료 범위(1권 1~3단계)를 깬 뒤
-// 4단계 잠금(노드 "이용권이 필요해요" → 잠금 시트) → 참여코드 입력 → 열림 → 만료(ends_at 을 과거로) → 다시 잠김·진도·XP 그대로 →
+// 이용권 여정 (P14-22, Phase 14 완료 기준 (B) 첫 줄 · P14-27 맛보기): 이용권 없는 **새 학생**이 무료 범위(1권 1단계 퀘스트 3개, §12-Q109)를
+// 푼 뒤 1단계 잠금(노드 "이용권이 필요해요" → 잠금 시트) → 참여코드 입력 → 열림 → 만료(ends_at 을 과거로) → 다시 잠김·진도·XP 그대로 →
 // 퀘스트 주소 직접 접근은 잠금 안내(404 아님) → 실력 확인 퀴즈(2권)도 잠금 안내.
 // 진도는 서버 완료 RPC 로 심는다(화면 퀘스트는 다른 스펙 몫). 코드 입력 화면·HUD·만료 카드는 access-pass-status, 관리자 발급은 admin-codes
 
 import { type BrowserContext, type Page } from '@playwright/test';
 import { test, expect } from './support/test';
 import { adminClient, completeQuests, totalXp } from './support/admin';
-import { stage, stages } from './support/content';
+import { stage } from './support/content';
 import { createSocialUser, deleteSocialUsers } from './support/socialUsers';
 
 const DAY = 864e5;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const FREE = stages().filter((s) => s.order <= 3);
-const S4 = stage(4);
+// 맛보기 스테이지 (content stage.yaml free_quests: 3)
+const S1 = stage(1);
+const TASTE = 3;
 let codeId: string | undefined;
 
 test.afterAll(async () => {
@@ -47,12 +48,7 @@ async function signInStudentWithoutPass(
 const node = (page: Page, stageId: string) =>
   page.locator(`[data-stage-id="${stageId}"]`).first();
 
-async function expectFreeCleared(page: Page) {
-  for (const s of FREE)
-    await expect(node(page, s.id)).toHaveAttribute('data-state', 'clear');
-}
-
-test('새 학생: 무료 1~3단계 → 4단계 잠금 → 참여코드 → 열림 → 만료 → 다시 잠김·진도 그대로 → 주소·실력 확인도 잠금', async ({
+test('새 학생: 1단계 퀘스트 3개 → 1단계 잠금 → 참여코드 → 열림 → 만료 → 다시 잠김·진도 그대로 → 주소·실력 확인도 잠금', async ({
   page,
   context,
   baseURL,
@@ -61,26 +57,24 @@ test('새 학생: 무료 1~3단계 → 4단계 잠금 → 참여코드 → 열�
   const me = await signInStudentWithoutPass(context, baseURL!);
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  // 1. 무료 범위를 서버로 깸 (이용권 없이도 complete_quest 가 받아 줌 = is_stage_unlocked 의 is_free)
-  await completeQuests(
-    me,
-    FREE.flatMap((s) => s.quests),
-  );
+  // 1. 처음에는 1단계가 열려 있음. 맛보기 3개를 서버로 풂 (이용권 없이도 complete_quest 가 받아 줌 = is_stage_unlocked 의 free_quests)
   await page.goto('/world');
-  await expectFreeCleared(page);
+  const n1 = node(page, S1.id);
+  await expect(n1).not.toHaveAttribute('data-state', /^(pass|locked)$/);
+  await completeQuests(me, S1.quests.slice(0, TASTE), { withBoss: false });
 
-  // 2. 4단계: 진도로는 열렸지만 이용권이 없음 → 짙은 알약 "이용권이 필요해요"(글자로도), 누르면 잠금 시트
-  const n4 = node(page, S4.id);
-  await expect(n4).toHaveAttribute('data-state', 'pass');
-  await expect(n4.getByTestId('stage-node-pass')).toHaveText(
+  // 2. 맛보기를 다 씀 → 1단계도 짙은 알약 "이용권이 필요해요"(글자로도), 누르면 잠금 시트
+  await page.goto('/world');
+  await expect(n1).toHaveAttribute('data-state', 'pass');
+  await expect(n1.getByTestId('stage-node-pass')).toHaveText(
     '이용권이 필요해요',
   );
   // aria-disabled(잠김 표시)라 Playwright 는 비활성으로 봄 → 사람처럼 누름 (quest-flow 잠긴 노드와 같음)
-  await n4.locator('.wn-hit').click({ force: true });
+  await n1.locator('.wn-hit').click({ force: true });
   const sheet = page.getByTestId('pass-lock-sheet');
   await expect(sheet).toBeVisible();
   await expect(sheet.getByTestId('pass-lock-where')).toHaveText(
-    `${S4.order}단계 ${S4.title}`,
+    `${S1.order}단계 ${S1.title}`,
   );
   // 아이 화면에는 값·결제가 없음 (§2.6)
   await expect(sheet).not.toContainText('원');
@@ -113,9 +107,9 @@ test('새 학생: 무료 1~3단계 → 4단계 잠금 → 참여코드 → 열�
     '이용권이 생겼어요',
   );
 
-  // 4. 열림: 시트가 닫히고 지도가 새로 고쳐져 4단계가 보통 노드, 이용권은 코드 기간(기본 14일) 한 줄
+  // 4. 열림: 시트가 닫히고 지도가 새로 고쳐져 1단계가 보통 노드, 이용권은 코드 기간(기본 14일) 한 줄
   await expect(sheet).toBeHidden();
-  await expect(n4).not.toHaveAttribute('data-state', /^(pass|locked)$/);
+  await expect(n1).not.toHaveAttribute('data-state', /^(pass|locked)$/);
   const { data: passes } = await adminClient()
     .from('entitlements')
     .select('id, source, starts_at, ends_at')
@@ -125,8 +119,8 @@ test('새 학생: 무료 1~3단계 → 4단계 잠금 → 참여코드 → 열�
   const days =
     (Date.parse(passes![0].ends_at) - Date.parse(passes![0].starts_at)) / DAY;
   expect(days).toBeCloseTo(14, 3);
-  // 이용권이 있는 동안 4단계 첫 퀘스트를 깸 (보상 RPC 도 같은 판단으로 받아 줌)
-  const [q4] = S4.quests;
+  // 이용권이 있는 동안 맛보기 다음 퀘스트를 깸 (보상 RPC 도 같은 판단으로 받아 줌)
+  const q4 = S1.quests[TASTE];
   await completeQuests(me, [q4], { withBoss: false });
   await page.goto(`/quest/${q4.id}`);
   await expect(page.getByTestId('pass-lock-screen')).toHaveCount(0);
@@ -148,10 +142,9 @@ test('새 학생: 무료 1~3단계 → 4단계 잠금 → 참여코드 → 열�
     .eq('id', passes![0].id);
   if (expireError) throw expireError;
 
-  // 6. 다시 잠김 — 무료 1~3단계·4단계에서 깬 퀘스트·XP 는 그대로
+  // 6. 다시 잠김 — 맛보기·이용권으로 깬 퀘스트·XP 는 그대로
   await page.goto('/world');
-  await expectFreeCleared(page);
-  await expect(n4).toHaveAttribute('data-state', 'pass');
+  await expect(n1).toHaveAttribute('data-state', 'pass');
   expect(await totalXp(me)).toBe(xp);
   const { count: still } = await adminClient()
     .from('user_progress')
@@ -161,13 +154,13 @@ test('새 학생: 무료 1~3단계 → 4단계 잠금 → 참여코드 → 열�
   expect(still).toBe(done);
 
   // 7. 아직 안 깬 퀘스트 주소로 바로 오면 잠금 안내(404·지도 돌려보내기 아님)
-  const q4next = S4.quests[1];
+  const q4next = S1.quests[TASTE + 1];
   const res4 = await page.goto(`/quest/${q4next.id}`);
   expect(res4?.status()).toBe(200);
   const screen = page.getByTestId('pass-lock-screen');
   await expect(screen).toBeVisible();
   await expect(screen.getByTestId('pass-lock-where')).toHaveText(
-    `${S4.order}단계 ${S4.title}`,
+    `${S1.order}단계 ${S1.title}`,
   );
   // 이용권이 있을 때 깬 퀘스트는 복습으로 열림 (완료한 것은 다시 볼 수 있게, B38 — 보상은 SQL 이 막음)
   await page.goto(`/quest/${q4.id}`);

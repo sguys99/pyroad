@@ -1,7 +1,7 @@
 /**
  * 이용 안내 `/pricing` 문구 (P14-07). 보호자께 하는 말이라 존댓말. 이용권을 켠 뒤(B막, `PASS_ENABLED`)에만 화면에 나온다(§12-Q102).
  * 근거는 계획서 "B막 설계"와 §12-Q91·Q94~Q97. P14-20에서 켜며 실제 동작(P14-13~19)과 대조했다. 약관(P14-21)·결제(C막)가 바뀌면 다시 대조한다.
- * - 값·날수는 `products.ts`, 무료 범위는 stage.yaml `free`(생성물), 개수는 콘텐츠 생성물에서 온다 (글자로 적지 않음)
+ * - 값·날수는 `products.ts`, 무료 범위는 stage.yaml `free`·`free_quests`(생성물), 개수는 콘텐츠 생성물에서 온다 (글자로 적지 않음)
  * - 할인·마감을 내세우지 않는다. 한 달 값은 나눈 값일 뿐이다
  * - 환불(청약철회)은 C막에서 약관과 함께 정한다: 지금 규칙을 지어내지 않는다 (P14-24)
  */
@@ -24,11 +24,20 @@ interface RangeBook {
   quests: number;
 }
 
-/** 무료(또는 이용권) 스테이지만 남긴 권 */
+/**
+ * 무료로 걷는 스테이지(무료·맛보기, quests = 무료로 끝낼 수 있는 수) 또는 이용권이 드는 스테이지(맛보기 스테이지 포함,
+ * quests = 맛보기를 뺀 수)만 남긴 권
+ */
 function range(free: boolean): RangeBook[] {
   return CURRICULUM.map((world) => {
-    const stages = world.stages.filter((s) => s.free === free);
-    return { world, stages, quests: countQuests([{ ...world, stages }]) };
+    const stages = world.stages.filter((s) =>
+      free ? s.freeQuests > 0 : !s.free,
+    );
+    const taste = stages.reduce((n, s) => n + (s.free ? 0 : s.freeQuests), 0);
+    const quests = free
+      ? stages.reduce((n, s) => n + s.freeQuests, 0)
+      : countQuests([{ ...world, stages }]) - taste;
+    return { world, stages, quests };
   }).filter((b) => b.stages.length > 0);
 }
 
@@ -66,10 +75,10 @@ export const PASS = {
 
 export const RANGE = {
   heading: '어디까지 무료인가요',
-  // 이용권이 없어도 열리는 스테이지(stages.is_free)에는 기간이 없음
-  free: `퀘스트 ${FREE_QUESTS}개는 로그인만 하면 기간 제한 없이 할 수 있어요. 지도에서 색을 칠한 곳이에요.`,
-  pass: `연필 그림으로 남은 곳부터는 이용권으로 열어요. ${CURRICULUM.length}권 끝까지 퀘스트 ${PASS_QUESTS}개예요.`,
-  // is_stage_unlocked = 진도 조건 AND (무료 OR 이용권)
+  // 맛보기(stages.free_quests, 00068)는 개수만 셈 — 기간 제한은 없음
+  free: `처음 퀘스트 ${FREE_QUESTS}개는 로그인만 하면 기간 제한 없이 할 수 있어요. 지도에서 색을 칠한 곳에서 시작해요.`,
+  pass: `그다음 퀘스트부터는 이용권으로 열어요. ${CURRICULUM.length}권 끝까지 퀘스트 ${PASS_QUESTS}개예요.`,
+  // is_stage_unlocked = 진도 조건 AND (무료 OR 이용권 OR 맛보기 남음)
   order:
     '이용권이 있어도 권 안에서는 앞 스테이지를 통과해야 다음 스테이지가 열려요. 배우는 순서는 무료일 때와 같아요.',
   // B막 설계: 잠그지 않는 것
@@ -116,10 +125,10 @@ export const PRICING_FAQ = [
     a: '아니요. 푼 퀘스트와 경험치, 코인, 뱃지, 업적, 만든 작품은 그대로 남아요.',
   },
   {
-    // B막 설계 "만료되면": 이용권 범위 스테이지만 다시 잠김, 생기면 그 자리에서
+    // B막 설계 "만료되면": 이용권 범위만 다시 잠김(맛보기를 다 쓴 1단계도 — 00068), 생기면 그 자리에서
     id: 'expired',
     q: '이용권이 끝난 뒤에는 무엇을 할 수 있나요?',
-    a: '이용권으로 열었던 스테이지만 다시 잠기고, 무료 스테이지는 계속 할 수 있어요. 새 이용권이 생기면 멈춘 자리에서 이어 가요.',
+    a: '이용권으로 열었던 곳은 다시 잠기고, 쌓아 둔 기록은 그대로예요. 새 이용권이 생기면 멈춘 자리에서 이어 가요.',
   },
   {
     // entitlements.user_id · access_code_redemptions user_id unique · 코드 하나를 여러 가정이(§12-Q94)
@@ -136,6 +145,6 @@ export const PRICING_FAQ = [
 ] as const;
 
 export const CLOSING = {
-  heading: '무료 스테이지부터 걸어 보세요',
+  heading: '무료 퀘스트부터 풀어 보세요',
   body: '아이가 재미있어하는지 먼저 보고 정하셔도 늦지 않아요.',
 } as const;

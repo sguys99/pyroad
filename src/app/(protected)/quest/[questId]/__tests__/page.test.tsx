@@ -40,7 +40,6 @@ const mocks = vi.hoisted(() => ({
   progress: { current: null as unknown },
   /** 유효한 이용권 행 (P14-15). 기본은 하나 있음 = 예전 동작 */
   entitlements: { current: [] as unknown[] },
-  freeStages: { current: [] as unknown[] },
   stageUnlocked: vi.fn(),
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
@@ -58,12 +57,10 @@ function chain(table: string) {
         ? { data: mocks.progress.current, error: null }
         : table === 'entitlements'
           ? { data: mocks.entitlements.current, error: null }
-          : table === 'stages'
-            ? { data: mocks.freeStages.current, error: null }
-            : {
-                data: { total_xp: 120, current_level: 2, golden_keys: 1 },
-                error: null,
-              };
+          : {
+              data: { total_xp: 120, current_level: 2, golden_keys: 1 },
+              error: null,
+            };
   const q = {
     select: () => q,
     eq: () => q,
@@ -121,7 +118,6 @@ beforeEach(() => {
       ends_at: '2099-01-01T00:00:00Z',
     },
   ];
-  mocks.freeStages.current = [];
   mocks.stageUnlocked
     .mockReset()
     .mockResolvedValue({ data: true, error: null });
@@ -222,17 +218,25 @@ describe('퀘스트 페이지: 스테이지 잠금 (B38)', () => {
     await expect(render()).rejects.toThrow('NEXT_REDIRECT');
   });
 
-  it('무료 마지막 스테이지 + 이용권 없음이면 freeFinale (무료 완주 축하, §12-Q104 ②)', async () => {
+  it('맛보기 퀘스트의 마지막 하나 + 이용권 없음이면 freeFinale = 그 수 (맛보기 완주 축하, §12-Q104 ②·Q109)', async () => {
+    const stageOf = () =>
+      (mocks.quest.current as { stage: Record<string, unknown> }).stage;
     mocks.entitlements.current = [];
-    (mocks.quest.current as { stage: { is_free: boolean } }).stage.is_free =
-      true;
-    mocks.freeStages.current = [
-      { id: 's1', order: 1, world: { order: 1 } },
-      { id: 's2', order: 2, world: { order: 1 } },
-    ];
+    stageOf().free_quests = 2;
+    // q2 를 풀면 이 스테이지 완료가 2개 → 맛보기 끝
+    mocks.progress.current = [{ quest_id: 'q1', status: 'completed' }];
     const el = (await render()) as ReactElement<Record<string, unknown>>;
-    expect(el.props.quest).toMatchObject({ stage: { freeFinale: true } });
+    expect(el.props.quest).toMatchObject({ stage: { freeFinale: 2 } });
+    // 아직 맛보기가 더 남았으면 0
+    mocks.quest.current = structuredClone(QUEST);
+    stageOf().free_quests = 2;
+    mocks.progress.current = [];
+    const el2 = (await render()) as ReactElement<Record<string, unknown>>;
+    expect(el2.props.quest).toMatchObject({ stage: { freeFinale: 0 } });
     // 이용권이 있으면 축하하지 않음
+    mocks.quest.current = structuredClone(QUEST);
+    stageOf().free_quests = 2;
+    mocks.progress.current = [{ quest_id: 'q1', status: 'completed' }];
     mocks.entitlements.current = [
       {
         source: 'access_code',
@@ -240,12 +244,8 @@ describe('퀘스트 페이지: 스테이지 잠금 (B38)', () => {
         ends_at: '2099-01-01T00:00:00Z',
       },
     ];
-    mocks.quest.current = structuredClone({
-      ...QUEST,
-      stage: { ...QUEST.stage, is_free: true },
-    });
-    const el2 = (await render()) as ReactElement<Record<string, unknown>>;
-    expect(el2.props.quest).toMatchObject({ stage: { freeFinale: false } });
+    const el3 = (await render()) as ReactElement<Record<string, unknown>>;
+    expect(el3.props.quest).toMatchObject({ stage: { freeFinale: 0 } });
   });
 
   it('없는 퀘스트는 잠금을 확인하지 않고 404', async () => {

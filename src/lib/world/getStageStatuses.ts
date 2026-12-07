@@ -39,7 +39,8 @@ export const MAX_STARS_PER_QUEST = 3;
  * 퀴즈(quest_type 'quiz')는 보너스라 완료 수·총 수·클리어·firstIncompleteQuestId 에서 뺍니다 (00026, §12-Q60).
  * 별(stars·maxStars)은 모으는 수집 기록이라 퀴즈도 넣습니다 (퀴즈 별이 실제로 쌓이는 첫 유형).
  *
- * 이용권 (00064, P14-15): SQL 은 위 진도 조건 AND (`stages.is_free` OR `has_full_access`) 한 boolean 이다. 화면은 잠긴 이유를 나눈다:
+ * 이용권 (00064, P14-15): SQL 은 위 진도 조건 AND (`stages.is_free` OR `has_full_access` OR 이 스테이지 완료 수 < `free_quests`(00068, P14-27))
+ * 한 boolean 이다. 맛보기 퀘스트 완료 수는 퀴즈까지 셈(진도 계산과 다름). 화면은 잠긴 이유를 나눈다:
  * 진도 조건부터 못 넘으면 `locked`(진도 잠김이 먼저 — 이용권이 생겨도 그 스테이지는 아직 못 가므로 "앞 단계를 깨면 열려요"가 맞는 안내),
  * 진도는 넘었는데 무료가 아니고 이용권이 없으면 `pass_required`. 둘 다 SQL 에서는 false 라 "열림 = locked·pass_required 가 아님"이
  * is_stage_unlocked 와 같다(표 기반 테스트 `stageUnlockCases.ts`를 TS 단위 테스트와 PGlite SQL 테스트가 함께 씀).
@@ -88,10 +89,14 @@ export function getStageStatuses(
       skillPassWorldIds.has(stage.world_id) &&
       sorted[index - 1]?.world_id !== stage.world_id;
 
+    const tasting =
+      sortedQuests.filter((q) => completedQuestIds.has(q.id)).length <
+      (stage.free_quests ?? 0);
+
     let status: StageStatus;
     if (index > 0 && !passedIn && !prevStageCompleted && index > reached) {
       status = 'locked';
-    } else if (!stage.is_free && !hasFullAccess) {
+    } else if (!stage.is_free && !hasFullAccess && !tasting) {
       status = 'pass_required';
     } else {
       status = allCompleted ? 'completed' : 'in_progress';
@@ -221,7 +226,9 @@ export function getWorldStatuses(
       currentStage,
       continueQuestId: currentStage?.firstIncompleteQuestId ?? null,
       needsPass:
-        !hasFullAccess && own.length > 0 && own.every((s) => !s.is_free),
+        !hasFullAccess &&
+        own.length > 0 &&
+        own.every((s) => !s.is_free && !s.free_quests),
       unlock: {
         rule: world.unlock_rule,
         previousWorld: prev

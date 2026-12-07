@@ -84,7 +84,7 @@ function StageEntry({
         <p className="cu-count">
           <span>퀘스트 {stage.quests.length}개</span>{' '}
           <span>{questTypeSummary(stage)}</span>{' '}
-          <AccessNote free={stage.free} />
+          <AccessNote free={stage.free} freeQuests={stage.freeQuests} />
         </p>
         <h4>배우는 개념</h4>
         <ul className="cu-concepts">

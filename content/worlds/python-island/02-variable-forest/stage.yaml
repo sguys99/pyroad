@@ -6,4 +6,3 @@ title: 변수의 숲
 theme_name: variable_forest
 description: 변수 선언, 자료형(int, str, float), 형변환을 배워봐요!
 is_final: false
-free: true

@@ -31,6 +31,7 @@ function makeStage(
     description: `설명 ${order}`,
     is_final: false,
     is_free: true,
+    free_quests: 0,
     created_at: '2026-01-01',
     quests: quests.map((q, i) => ({
       id: q.id ?? `quest-${id}-${i + 1}`,
@@ -534,6 +535,7 @@ describe('이용권 잠금 pass_required (P14-15, SQL 과 같은 표)', () => {
     description: '',
     is_final: false,
     is_free: s.free,
+    free_quests: s.freeQuests,
     created_at: '2026-01-01',
     quests: quests
       .filter((q) => q.stage === s.key)

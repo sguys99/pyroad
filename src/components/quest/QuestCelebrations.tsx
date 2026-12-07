@@ -489,7 +489,7 @@ function StepContent({
     case 'free_complete':
       return (
         <FreeCompleteCard
-          lastOrder={step.lastOrder}
+          freeQuests={step.freeQuests}
           budget={budget}
           settled={settled}
           worldHref={worldHref}

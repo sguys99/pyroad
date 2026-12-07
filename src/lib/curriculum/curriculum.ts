@@ -17,6 +17,8 @@ export interface CurriculumStage {
   isFinal: boolean;
   /** 로그인만 하면 무료 (stage.yaml `free`, §12-Q96) */
   free: boolean;
+  /** 이용권 없이 끝낼 수 있는 퀘스트 수 (stage.yaml `free_quests`, §12-Q109). free 스테이지는 퀘스트 수 전부, 없으면 0 */
+  freeQuests: number;
   concepts: string[];
   quests: { title: string; type: CurriculumQuestType }[];
 }

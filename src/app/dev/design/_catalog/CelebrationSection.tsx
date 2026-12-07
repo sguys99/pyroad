@@ -69,7 +69,7 @@ const SEQUENCES: { id: string; label: string; events: CelebrationEvent[] }[] = [
     label: '무료 범위 완주 (P14-15)',
     events: [
       { type: 'stage_clear', stage: { ...STAGE, order: 3, title: '조건의 갈림길' } },
-      { type: 'free_complete', lastOrder: 3 },
+      { type: 'free_complete', freeQuests: 3 },
     ],
   },
   {
@@ -233,7 +233,7 @@ const CATALOG_STEPS: Record<string, CelebrationStep> = {
       contents: { coins: 30, goldenKeys: 0 },
     },
   },
-  free_complete: { kind: 'free_complete', id: 'catalog-free', lastOrder: 3 },
+  free_complete: { kind: 'free_complete', id: 'catalog-free', freeQuests: 3 },
 };
 
 /** 축하 오버레이 (P6-13): 카드 7종 견본 + 실제 오버레이 */
@@ -357,7 +357,7 @@ export function CelebrationSection() {
           >
             {(settled) => (
               <FreeCompleteCard
-                lastOrder={3}
+                freeQuests={3}
                 budget={budget}
                 settled={settled}
                 worldHref={HERE}

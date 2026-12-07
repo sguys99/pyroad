@@ -58,29 +58,26 @@ describe('buildCelebrationEvents (완료 응답 → 축하 이벤트 목록)', (
     ]);
   });
 
-  it('무료 범위 마지막 스테이지(freeFinale, P14-15)를 처음 깨면 무료 완주 — 스테이지를 안 깼거나 다시 풀기면 없음', () => {
-    const ctx = { kind: 'code' as const, questTitle: 'q', freeFinale: true };
-    expect(
-      buildCelebrationEvents(
-        { ...base, stage_cleared: { ...stage, order: 3 } },
-        ctx,
-      ),
-    ).toEqual([
-      { type: 'stage_clear', stage: { ...stage, order: 3 } },
-      { type: 'free_complete', lastOrder: 3 },
+  it('맛보기 퀘스트의 마지막(freeFinale = 그 수, P14-27)을 처음 풀면 맛보기 완주 — 다시 풀기·0이면 없음', () => {
+    const ctx = { kind: 'code' as const, questTitle: 'q', freeFinale: 3 };
+    expect(buildCelebrationEvents(base, ctx)).toEqual([
+      { type: 'free_complete', freeQuests: 3 },
     ]);
-    expect(buildCelebrationEvents(base, ctx)).toEqual([]);
+    // 스테이지도 함께 깼으면 스테이지 클리어 다음
     expect(
-      buildCelebrationEvents(
-        { ...base, already_completed: true, stage_cleared: stage },
-        ctx,
-      ),
+      buildCelebrationEvents({ ...base, stage_cleared: stage }, ctx),
+    ).toEqual([
+      { type: 'stage_clear', stage },
+      { type: 'free_complete', freeQuests: 3 },
+    ]);
+    expect(
+      buildCelebrationEvents({ ...base, already_completed: true }, ctx),
     ).toEqual([]);
-    // 이용권이 있는 학생(freeFinale false)은 스테이지 클리어만
+    // 이용권이 있거나 마지막 맛보기 퀘스트가 아니면(0) 없음
     expect(
       buildCelebrationEvents(
         { ...base, stage_cleared: stage },
-        { ...ctx, freeFinale: false },
+        { ...ctx, freeFinale: 0 },
       ),
     ).toEqual([{ type: 'stage_clear', stage }]);
   });

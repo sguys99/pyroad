@@ -58,6 +58,8 @@ export interface StageRow {
   is_final: boolean;
   /** stage.yaml `free` (없으면 false, P14-12) */
   is_free: boolean;
+  /** stage.yaml `free_quests` (없으면 0, P14-27) */
+  free_quests: number;
 }
 
 export interface PublicStep {
@@ -225,7 +227,15 @@ export function buildRows(
         description: stage.description,
         is_final: stage.is_final,
         is_free: stage.free ?? false,
+        free_quests: stage.free_quests ?? 0,
       });
+      if (
+        stage.free_quests &&
+        (stage.free || stage.free_quests > quests.length)
+      )
+        throw new Error(
+          `${world.slug} 스테이지 ${stage.order}: free_quests 는 free 가 아닌 스테이지에만, 퀘스트 수(${quests.length}) 이하로 써요`,
+        );
 
       for (const { quest, file } of [...quests].sort(
         (a, b) => a.quest.order - b.quest.order,
@@ -282,6 +292,14 @@ export function buildRows(
   if (strayFree)
     throw new Error(
       `${strayFree.world} 스테이지 ${strayFree.order}: free 스테이지는 맨 앞 스테이지부터 이어져야 해요 (앞에 free 가 아닌 스테이지가 있어요)`,
+    );
+  // 맛보기 퀘스트 (P14-27): 무료로 닿을 수 있는 곳은 free 스테이지들 바로 다음 스테이지뿐
+  const strayTaste = rows.stages.find(
+    (s, i) => s.free_quests > 0 && i !== firstPaid,
+  );
+  if (strayTaste)
+    throw new Error(
+      `${strayTaste.world} 스테이지 ${strayTaste.order}: free_quests 는 free 스테이지들 바로 다음 스테이지(없으면 맨 앞 스테이지)에만 써요`,
     );
 
   // 실력 확인 퀴즈 (P10-03): 복습 퀘스트는 앞 월드의 퀘스트여야 함 (틀리면 "더 연습하면 좋은 단계"로 보냄)
@@ -703,7 +721,7 @@ export function toSeedSql(rows: ContentRows, options: SeedSqlOptions): string {
     '--',
     '-- 적용: supabase db reset 이 migrations 다음에 실행합니다. 운영은 SQL Editor 에서 BEGIN; … COMMIT; 으로',
     '--       감싸 실행하고, 00005(③) 뒤에 적용합니다 (docs/release/v0.4-runbook.md "콘텐츠 seed 적용").',
-    '--       worlds·stages.world_id·quests.quest_type 을 쓰므로 00012(P1-08), stages.is_free 를 쓰므로 00063(P14-12) 이후의 스키마가 필요합니다.',
+    '--       worlds·stages.world_id·quests.quest_type 을 쓰므로 00012(P1-08), stages.is_free·free_quests 를 쓰므로 00063(P14-12)·00068(P14-27) 이후의 스키마가 필요합니다.',
     '-- ============================================================',
     '',
   );
@@ -743,18 +761,18 @@ export function toSeedSql(rows: ContentRows, options: SeedSqlOptions): string {
     '-- ------------------------------------------------------------',
     '-- 3. 스테이지 (world_id 는 월드 slug 로 찾음. 월드가 없으면 NOT NULL 위반으로 전체 실패)',
     '-- ------------------------------------------------------------',
-    'INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final, is_free)',
+    'INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final, is_free, free_quests)',
     'VALUES',
     rows.stages
       .map(
         (s) =>
-          `  (${[sqlText(s.id), worldIdOf(s.world), String(s.order), sqlText(s.title), sqlText(s.theme_name), sqlText(s.description), s.is_final ? 'TRUE' : 'FALSE', s.is_free ? 'TRUE' : 'FALSE'].join(', ')})`,
+          `  (${[sqlText(s.id), worldIdOf(s.world), String(s.order), sqlText(s.title), sqlText(s.theme_name), sqlText(s.description), s.is_final ? 'TRUE' : 'FALSE', s.is_free ? 'TRUE' : 'FALSE', String(s.free_quests)].join(', ')})`,
       )
       .join(',\n'),
     'ON CONFLICT (id) DO UPDATE SET',
     '  world_id = EXCLUDED.world_id, "order" = EXCLUDED."order", title = EXCLUDED.title,',
     '  theme_name = EXCLUDED.theme_name, description = EXCLUDED.description, is_final = EXCLUDED.is_final,',
-    '  is_free = EXCLUDED.is_free;',
+    '  is_free = EXCLUDED.is_free, free_quests = EXCLUDED.free_quests;',
     '',
   );
 
@@ -1137,6 +1155,7 @@ export function toCurriculum(tree: ContentTree): CurriculumWorld[] {
             theme: stage.theme_name,
             isFinal: stage.is_final,
             free: stage.free ?? false,
+            freeQuests: stage.free ? sorted.length : (stage.free_quests ?? 0),
             concepts: [
               ...new Set(
                 sorted

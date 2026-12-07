@@ -25,6 +25,7 @@ const stage: StageWithStatus = {
   description: '갈림길에서 길을 골라요',
   is_final: false,
   is_free: true,
+  free_quests: 0,
   created_at: '',
   status: 'in_progress',
   quests: [],

@@ -37,9 +37,9 @@ describe('planCelebrations (축하 단계 계획, P1-10)', () => {
     ]);
   });
 
-  it('무료 완주(P14-15)는 스테이지를 끝낸 카드 바로 뒤, 맨 끝 — 기다림·큰 컨페티', () => {
+  it('맛보기 완주(P14-15·P14-27)는 스테이지를 끝낸 카드 바로 뒤, 맨 끝 — 기다림·큰 컨페티', () => {
     const steps = planCelebrations([
-      { type: 'free_complete', lastOrder: 3 },
+      { type: 'free_complete', freeQuests: 3 },
       { type: 'stage_clear', stage: { ...stage, order: 3 } },
       { type: 'badge', badge: achv('stage_clear') },
     ]);
@@ -47,7 +47,7 @@ describe('planCelebrations (축하 단계 계획, P1-10)', () => {
     const free = steps[2];
     expect(autoAdvanceMs(free)).toBeNull();
     expect(STEP_SPECS.free_complete.confetti).toBe('grand');
-    expect(stepSummary(free)).toContain('무료 모험을 다 깼어요');
+    expect(stepSummary(free)).toContain('맛보기 모험을 다 깼어요');
   });
 
   it('뱃지는 여러 개여도 한 단계로 묶는다 (받은 순서, 중복 제거)', () => {

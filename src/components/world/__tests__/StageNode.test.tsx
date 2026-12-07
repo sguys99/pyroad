@@ -17,6 +17,7 @@ const base: StageWithStatus = {
   description: '',
   is_final: false,
   is_free: true,
+  free_quests: 0,
   created_at: '',
   status: 'in_progress',
   quests: [],

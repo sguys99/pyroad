@@ -53,7 +53,7 @@ export type CelebrationStep =
     }
   | { kind: 'chest'; id: string; event: EventOf<'chest'> }
   | { kind: 'purchase'; id: string; event: EventOf<'purchase'> }
-  | { kind: 'free_complete'; id: string; lastOrder: number };
+  | { kind: 'free_complete'; id: string; freeQuests: number };
 
 export type CelebrationStepKind = CelebrationStep['kind'];
 
@@ -245,7 +245,7 @@ export function stepSummary(step: CelebrationStep): string {
       return `${withObjectParticle(name)} 샀어요! 남은 코인 ${step.event.coinsLeft}개.`;
     }
     case 'free_complete':
-      return `무료 모험을 다 깼어요! 1단계부터 ${step.lastOrder}단계까지 모두 끝냈어요.`;
+      return `맛보기 모험을 다 깼어요! 퀘스트 ${step.freeQuests}개를 모두 끝냈어요.`;
   }
 }
 
@@ -348,12 +348,12 @@ export function planCelebrations(
   if (stars || coins > 0) {
     steps.push({ kind: 'rewards', id: id('rewards'), stars, coins });
   }
-  // 무료 완주(§12-Q104 ②)는 그 스테이지를 끝낸 카드 바로 뒤, 시퀀스의 맨 끝: 스테이지 카드는 지도 대신 "다음"(`followUp`)
+  // 맛보기 완주(§12-Q104 ②·Q109)는 시퀀스의 맨 끝(스테이지를 끝낸 카드가 있으면 그 바로 뒤): 스테이지 카드는 지도 대신 "다음"(`followUp`)
   if (free)
     steps.push({
       kind: 'free_complete',
       id: id('free_complete'),
-      lastOrder: free.lastOrder,
+      freeQuests: free.freeQuests,
     });
   // 스테이지를 끝낸 카드는 맨 뒤로 (규칙 1의 단서). id는 그대로라 겹치지 않는다
   const last = (s: CelebrationStep) => s.kind === 'free_complete';

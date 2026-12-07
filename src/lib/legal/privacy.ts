@@ -624,6 +624,10 @@ export const PRIVACY: LegalDocument = {
   history: [
     {
       date: PRIVACY_VERSION,
+      note: '이용약관 개정(무료 범위)에 맞춰 판만 바꿈(처리 내용 변경 없음)',
+    },
+    {
+      date: '2026-12-03',
       note: '학습 진행 초기화·탈퇴 경로를 "프로필 → 계정 관리"에서 "설정 → 계정 관리"로 고침(화면 위치만 바뀜, 처리 내용 변경 없음)',
     },
     {

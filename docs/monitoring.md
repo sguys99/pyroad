@@ -52,7 +52,7 @@
 | 체험 가정 | 참여코드 사용 기록 수(학생 1명 = 1가정, 평생 1회) | `access_code_redemptions` | 탈퇴하면 빠짐(CASCADE). 형제는 2가정으로 셈 |
 | 참여코드 입력 · 받는 코드 · 남은 자리 | `sum(redeemed_count)` · 켜짐·마감 전·자리 남은 코드 수 · 그 코드들의 `max_redemptions − redeemed_count` 합 | `access_codes` | 코드별 수는 `/admin/codes`. `redeemed_count`는 탈퇴해도 줄지 않아 "체험 가정"보다 클 수 있음 |
 | 14일 안 활동일 (중앙값) | 코드를 넣은 KST 날 d0 ~ d0+13 의 **활동일** 수의 중앙값. 14일이 다 지난(d0+13 < 오늘) 체험자만 | 활동일 = 학습일(`streak_learning_days`: 퀘스트·퀴즈를 푼 날, 황금키 완료 제외) ∪ 월드맵을 연 날(`user_daily_missions.day` — 월드맵이 그날 첫 방문에 데일리 미션을 배정) | 퀘스트만 열어 보고 풀지 않은 날(월드맵을 거치지 않음)은 빠짐 |
-| N권 M단계 진입 (무료 범위를 넘어선 비율) | 무료 범위 다음 스테이지 퀘스트에 진행 기록이 있는 체험자 / 체험 가정 | `stages.is_free`(콘텐츠 YAML `free: true`)로 (월드, 스테이지) 순서의 마지막 무료 다음 스테이지를 계산 — 지금은 1권 4단계. `user_progress` 행(코드 자동 저장·답·완료) | 들어가기만 하고 아무것도 안 친 경우는 빠짐. 체험 전에(유예 `legacy` 이용권으로) 들어간 것도 셈. 무료 스테이지가 없으면 "무료 스테이지 없음" |
+| N권 M단계 맛보기 뒤 진행 (무료 범위를 넘어선 비율, 00068) | 무료가 아닌 첫 스테이지에서 진행 기록이 맛보기 퀘스트 수(`stages.free_quests`)보다 많은 체험자 / 체험 가정. 맛보기가 0이면 진행 기록이 하나라도 있으면 "N권 M단계 진입" | (월드, 스테이지) 순서에서 `stages.is_free`가 아닌 첫 스테이지 — 지금은 1권 1단계(맛보기 3개, 콘텐츠 YAML `free_quests: 3`). `user_progress` 행(코드 자동 저장·답·완료) | 들어가기만 하고 아무것도 안 친 경우는 빠짐. 체험 전에(유예 `legacy` 이용권으로) 넘어선 것도 셈. 모든 스테이지가 무료면 "무료 스테이지 없음" |
 | 만료 뒤 7일 재방문 | 마지막 이용권 끝(`max(ends_at)`)의 KST 날 다음 날 ~ +7일에 활동일이 있는 체험자 / 끝난 지 7일이 다 지난 체험자 | `entitlements` + 활동일 | 이용권을 이어 붙였으면 마지막 끝 기준. 체험 중이거나 끝난 지 7일 안이면 분모에서 빠짐 |
 | 설문: 지불 의향 분포 · 만족도 평균 | 사람·역할마다 **가장 최근** 답 하나로 보호자 `none`·`3m`·`12m`·`other` 수와 만족도 평균, 학생 만족도 평균 | `beta_feedback` | 의견 글은 `/admin/feedback`. 하루 1회라 같은 보호자가 여러 번 답해도 한 번으로 셈 |
 
@@ -173,6 +173,6 @@ select (select count(*) from public.coin_balance_mismatches())                  
 ## 6. 검증
 
 - 단위: `src/lib/monitoring/__tests__/metrics.test.ts`(기간·0으로 나누기·빈 데이터·경고 기준), `WorldHud.test.tsx`(관리자만 메뉴 줄)
-- DB: `supabase/tests` MON-1(anon·학생 실행 거부)·MON-2(넣은 이벤트만큼 정확히 늘고 직접 SQL과 같음, 기간 1·7·28만), BETA-1(`beta_summary` anon·학생 거부)·BETA-2(표를 비운 트랜잭션에 체험자 3·코드 2·설문을 넣고 코드 합계·활동일 중앙값·만료 뒤 재방문·무료 다음 스테이지 진입·최근 설문만 기대값과 같은지)
+- DB: `supabase/tests` MON-1(anon·학생 실행 거부)·MON-2(넣은 이벤트만큼 정확히 늘고 직접 SQL과 같음, 기간 1·7·28만), BETA-1(`beta_summary` anon·학생 거부)·BETA-2(표를 비운 트랜잭션에 체험자 3·코드 2·설문을 넣고 코드 합계·활동일 중앙값·만료 뒤 재방문·무료 범위를 넘어선 진행(00068: 1권 1단계 맛보기 3개 넘게)·최근 설문만 기대값과 같은지)
 - 단위(베타): `src/components/monitoring/__tests__/BetaSection.test.tsx`(판단 기준 충족·미충족·데이터 없음, 화면)
 - e2e: `e2e/admin-monitoring.spec.ts`(비로그인·학생 404, 관리자 화면·메뉴 줄·기간 전환, 베타 절 숫자 = `beta_summary`)

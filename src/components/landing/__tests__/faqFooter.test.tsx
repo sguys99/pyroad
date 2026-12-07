@@ -40,11 +40,15 @@ describe('FAQ 데이터', () => {
 
   it('무료는 사실만: 무료 범위(콘텐츠 free)·이용권·베타 체험, 약속처럼 쓰지 않는다 (§12-Q91·Q96, P14-20)', () => {
     const free = FAQ.find((f) => f.id === 'free')!.a;
-    const last = CURRICULUM.flatMap((w) =>
-      w.stages.filter((s) => s.free).map((s) => [w.order, s.order]),
-    ).at(-1)!;
-    // 무료는 맨 앞에 이어짐(content:build 검사)이라 마지막 무료 스테이지로 범위가 정해짐
-    expect(free).toContain(`${last[0]}권 1~${last[1]}단계는 무료`);
+    const taste = CURRICULUM.flatMap((w) =>
+      w.stages
+        .filter((s) => s.freeQuests > 0)
+        .map((s) => [w.order, s.order, s.freeQuests]),
+    );
+    // 무료 스테이지 없이 첫 스테이지의 맛보기 퀘스트만 (§12-Q109, content:build 가 위치 검사)
+    expect(taste).toHaveLength(1);
+    const [[w, s, n]] = taste;
+    expect(free).toContain(`${w}권 ${s}단계의 퀘스트 ${n}개는 무료`);
     expect(free).toMatch(/이용권.*베타라 참여코드로 체험/);
     expect(free).not.toMatch(/\d\s*원|₩/);
     expect(FAQ.map((f) => f.a).join(' ')).not.toMatch(/모두 무료|평생|언제나/);

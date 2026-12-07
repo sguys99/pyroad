@@ -72,7 +72,7 @@ function BookSpread({ world }: { world: CurriculumWorld }) {
                 <b className="font-display">{s.title}</b>
                 <span>{tocConcepts(s)}</span>
               </span>
-              <AccessNote free={s.free} />
+              <AccessNote free={s.free} freeQuests={s.freeQuests} />
             </Link>
           </li>
         ))}

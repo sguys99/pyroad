@@ -129,6 +129,7 @@ const SAMPLE: StageWithStatus[] = STAGES.map(([title, theme], i) => ({
   description: '',
   is_final: i === STAGES.length - 1,
   is_free: true,
+  free_quests: 0,
   created_at: '',
   status: i < 2 ? 'completed' : i === 2 ? 'in_progress' : 'locked',
   quests: [],
@@ -820,7 +821,7 @@ export function WorldMapSection() {
       </Demo>
       <Demo
         label="만료 첫 방문 카드 (P14-16)"
-        note="체험·이용권이 끝난 다음 첫 방문에 한 번, 월드맵 맨 위. 보인 순간 서버에 본 기록(users.settings.pass, 기기와 무관), 이 방문 동안은 남음. 그동안 모은 것은 그대로 + 무료 스테이지는 계속. 체험을 썼으면 ‘보호자님께 보여 주기’, 안 썼으면 ‘참여코드 넣기’ → 잠금 시트. 출석 카드 쪽지와 같은 등장 한 번(연출 단계별, 동작 줄이기 없음). 학생 피드백(만족도 + 이모지)은 P14-18 에서 이 카드에"
+        note="체험·이용권이 끝난 다음 첫 방문에 한 번, 월드맵 맨 위. 보인 순간 서버에 본 기록(users.settings.pass, 기기와 무관), 이 방문 동안은 남음. 그동안 모은 것은 그대로 + 이용권이 생기면 이어서. 체험을 썼으면 ‘보호자님께 보여 주기’, 안 썼으면 ‘참여코드 넣기’ → 잠금 시트. 출석 카드 쪽지와 같은 등장 한 번(연출 단계별, 동작 줄이기 없음). 학생 피드백(만족도 + 이모지)은 P14-18 에서 이 카드에"
         data-testid="pass-expired-demo-section"
       >
         <PassExpiredDemo />
