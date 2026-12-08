@@ -230,7 +230,7 @@ test('관리자: 메뉴 → 운영 지표, 숫자는 DB 함수와 같음, 기간
       .filter({ hasText: '체험 가정' })
       .locator('.mon-tile-value'),
   ).toHaveText(bs.trial.households.toLocaleString('ko-KR'));
-  await expect(beta.getByText(/권 \d+단계 진입/)).toBeVisible();
+  await expect(beta.getByText('1권 1단계 맛보기 뒤 진행')).toBeVisible();
 
   await page.getByRole('link', { name: '오늘' }).click();
   await expect(page).toHaveURL(/\/admin\?d=1$/);
