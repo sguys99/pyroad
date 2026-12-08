@@ -29,6 +29,7 @@ const stage = {
   completedQuestCount: 5,
   is_final: false,
   is_free: true,
+  free_quests: 0,
   chestOpened: false,
 };
 

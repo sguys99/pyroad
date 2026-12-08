@@ -78,6 +78,7 @@ describe('월드 지도 데이터 (P5-03)', () => {
         description: '',
         is_final: order === 3,
         is_free: true,
+        free_quests: 0,
         created_at: '',
         status:
           order === 1 ? 'completed' : order === 2 ? 'in_progress' : 'locked',

@@ -294,6 +294,23 @@ export const RELEASES = [
       },
     ],
   },
+  {
+    name: 'v1.4.3-free-quests',
+    dir: 'v1.4.3-free-quests',
+    bundles: [
+      {
+        file: '1_먼저실행.sql',
+        stage: 1,
+        head: [
+          '-- pyRoad v1.4.3 무료 범위 줄임 운영 적용: ① 추가형 마이그레이션 (00068 맛보기 퀘스트 stages.free_quests · is_stage_unlocked 에 맛보기 조건) + 콘텐츠 seed (1권 1단계 free_quests 3, 01~03 is_free false)',
+          '-- feat/free-quests 병합(앱 배포) 전에 실행. 실패하면 전체가 되돌려집니다. docs/release/v1.4.3-runbook.md',
+        ],
+        // B132: ALTER TABLE stages 잠금을 10초 안에 못 얻으면 전체를 되돌림. seed 는 00068 뒤 (free_quests 열이 생긴 뒤)
+        setup: ["SET LOCAL lock_timeout = '10s';"],
+        parts: ['00068', 'seed'],
+      },
+    ],
+  },
 ];
 /** 운영에 묶음 없이 이미 적용된 마이그레이션 */
 export const ALREADY_APPLIED = ['00001', '00002'];

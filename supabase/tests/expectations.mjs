@@ -795,7 +795,7 @@ export const EXPECT = {
     expect: 'allow',
     requires: 'public.has_full_access()',
     activateIn: 'P14-13',
-    note: 'is_stage_unlocked = 진도 AND (is_free OR has_full_access): 무료·이용권·만료 각각에서 complete_quest·use_golden_key·퀴즈 답·boss_answer·skill_check_start, 만료 뒤 판정한 퀴즈 복습만 허용(오늘의 퀴즈)',
+    note: 'is_stage_unlocked = 진도 AND (is_free OR has_full_access OR 완료 수 < free_quests, 00068): 맛보기·이용권·만료 각각에서 complete_quest·use_golden_key·퀴즈 답·boss_answer·skill_check_start, 만료 뒤 판정한 퀴즈 복습만 허용(오늘의 퀴즈)',
   },
   'AP-7': {
     expect: 'allow',

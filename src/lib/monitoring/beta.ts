@@ -21,11 +21,13 @@ export interface BetaSummary {
     expired_cohort: number;
     expired_back: number;
   };
-  /** 무료 범위 다음 스테이지. 무료 스테이지가 없으면 null */
+  /** 무료가 아닌 첫 스테이지 (00068: 맛보기 스테이지면 맛보기보다 많이 진행해야 들어섬). 모두 무료면 null */
   paid_stage: {
     world: number;
     stage: number;
     title: string;
+    /** 그 스테이지 맛보기 퀘스트 수 (00068 전 DB 에는 없음) */
+    free_quests?: number;
     entered: number;
   } | null;
   feedback: {

@@ -269,7 +269,7 @@ export function useQuestSession({
   const kind = getQuestKind(quest.prompt_skeleton);
   const questId = quest.id;
   const questTitle = quest.title;
-  const freeFinale = quest.stage.freeFinale === true;
+  const freeFinale = quest.stage.freeFinale ?? 0;
   const topic = quest.prompt_skeleton.topic;
   const introFallback = quest.prompt_skeleton.fallback_text;
   const questValidationType = quest.validation_type;

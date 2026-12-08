@@ -82,11 +82,11 @@ export function guardianPassCopy(
       return {
         title: '무료 범위를 이용하고 있습니다',
         detail:
-          '무료 스테이지는 기간 제한 없이 할 수 있습니다. 이용권이 있으면 그다음 스테이지도 이어서 배울 수 있습니다.',
+          '무료 범위의 퀘스트는 기간 제한 없이 할 수 있습니다. 이용권이 있으면 그다음 퀘스트도 이어서 배울 수 있습니다.',
       };
     return {
       title: `${s.ended.kind === 'trial' ? '참여코드 체험' : '이용권 기간'}이 끝났습니다`,
-      detail: `${lastDayLabel(s.ended.endsAt, now)}까지 이용했습니다. 그동안의 진도와 기록은 그대로 남아 있고, 무료 스테이지는 계속 할 수 있습니다.`,
+      detail: `${lastDayLabel(s.ended.endsAt, now)}까지 이용했습니다. 그동안의 진도와 기록은 그대로 남아 있고, 이용권이 생기면 멈춘 곳부터 이어서 배울 수 있습니다.`,
     };
   }
   const left = `${lastDayLabel(s.endsAt, now)}까지, 오늘을 포함해 ${s.daysLeft ?? 1}일 남았습니다.`;

@@ -16,10 +16,3 @@ export function compareStages(a: OrderedStage, b: OrderedStage): number {
 export function sortStages<T extends OrderedStage>(stages: readonly T[]): T[] {
   return [...stages].sort(compareStages);
 }
-
-/** 무료 범위(`stages.is_free`)의 마지막 스테이지 id — 무료 완주 축하(P14-15, §12-Q104 ②). 무료 스테이지만 넘긴다. 없으면 null */
-export function lastFreeStageId(
-  freeStages: readonly (OrderedStage & { id: string })[],
-): string | null {
-  return sortStages(freeStages).at(-1)?.id ?? null;
-}

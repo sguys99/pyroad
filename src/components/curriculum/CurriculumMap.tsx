@@ -35,7 +35,7 @@ export function CurriculumMap({
             theme={info.theme}
             landmarks={world.stages.map((s) => ({
               theme: s.theme,
-              locked: freeRange && !s.free,
+              locked: freeRange && !s.freeQuests,
               boss: s.isFinal,
             }))}
             route={{ all, todo }}

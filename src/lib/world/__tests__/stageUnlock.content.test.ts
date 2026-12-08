@@ -40,8 +40,8 @@ async function setup(db: PGlite) {
       .map(
         (
           s,
-        ) => `INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final, is_free)
-                VALUES ('${fixtureStageId(s.key)}', '${fixtureWorldId(s.world)}', ${s.order}, '${s.key}', 't', 'd', false, ${s.free});`,
+        ) => `INSERT INTO public.stages (id, world_id, "order", title, theme_name, description, is_final, is_free, free_quests)
+                VALUES ('${fixtureStageId(s.key)}', '${fixtureWorldId(s.world)}', ${s.order}, '${s.key}', 't', 'd', false, ${s.free}, ${s.freeQuests});`,
       )
       .join('\n')}
     ${quests

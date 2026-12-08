@@ -23,7 +23,7 @@ export default async function SettingsPage() {
         supabase
           .from('stages')
           .select(
-            'id, world_id, order, title, theme_name, description, is_final, is_free, created_at, world:worlds(order), quests(id, order, quest_type)',
+            'id, world_id, order, title, theme_name, description, is_final, is_free, free_quests, created_at, world:worlds(order), quests(id, order, quest_type)',
           ),
         supabase
           .from('user_progress')

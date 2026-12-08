@@ -1181,6 +1181,7 @@ export type Database = {
         Row: {
           created_at: string;
           description: string;
+          free_quests: number;
           id: string;
           is_final: boolean;
           is_free: boolean;
@@ -1192,6 +1193,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           description?: string;
+          free_quests?: number;
           id?: string;
           is_final?: boolean;
           is_free?: boolean;
@@ -1203,6 +1205,7 @@ export type Database = {
         Update: {
           created_at?: string;
           description?: string;
+          free_quests?: number;
           id?: string;
           is_final?: boolean;
           is_free?: boolean;

@@ -1,21 +1,21 @@
 // 스테이지 잠금 표 (P14-15): 같은 케이스를 TS 사본(getStageStatuses.test.ts)과 SQL is_stage_unlocked(stageUnlock.content.test.ts,
 // 실제 마이그레이션을 PGlite 로 실행)가 함께 검사한다 — 화면 표시와 서버 판단이 어긋나지 않게.
 //
-// 뜻: open = 들어갈 수 있음(SQL true) · locked = 진도 잠김 · pass_required = 진도는 닿았지만 무료가 아니고 이용권 없음.
+// 뜻: open = 들어갈 수 있음(SQL true) · locked = 진도 잠김 · pass_required = 진도는 닿았지만 무료가 아니고(맛보기 퀘스트도 다 씀) 이용권 없음.
 // SQL 은 boolean 하나라 "이용권을 줘도 false 인가"로 잠긴 이유를 가른다: locked ⇔ (이용권이 있어도) false.
 
-/** 견본 콘텐츠: 1권 = 1·2 무료 + 3 이용권(1에는 보너스 퀴즈), 2권 = 1·2 이용권 */
+/** 견본 콘텐츠: 1권 = 1·2 무료 + 3 이용권(맛보기 퀘스트 1개, 00068)(1에는 보너스 퀴즈), 2권 = 1·2 이용권 */
 export const UNLOCK_FIXTURE = {
   worlds: [
     { order: 1, id: 'c0000000-0000-4000-8000-000000000001' },
     { order: 2, id: 'c0000000-0000-4000-8000-000000000002' },
   ],
   stages: [
-    { key: 'w1s1', world: 1, order: 1, free: true },
-    { key: 'w1s2', world: 1, order: 2, free: true },
-    { key: 'w1s3', world: 1, order: 3, free: false },
-    { key: 'w2s1', world: 2, order: 1, free: false },
-    { key: 'w2s2', world: 2, order: 2, free: false },
+    { key: 'w1s1', world: 1, order: 1, free: true, freeQuests: 0 },
+    { key: 'w1s2', world: 1, order: 2, free: true, freeQuests: 0 },
+    { key: 'w1s3', world: 1, order: 3, free: false, freeQuests: 1 },
+    { key: 'w2s1', world: 2, order: 1, free: false, freeQuests: 0 },
+    { key: 'w2s2', world: 2, order: 2, free: false, freeQuests: 0 },
   ],
   /** 스테이지마다 코드 퀘스트 2개(`<key>-a`·`-b`), w1s1 에만 보너스 퀴즈 `w1s1-quiz` */
   quizStage: 'w1s1',
@@ -62,8 +62,14 @@ export const UNLOCK_CASES: UnlockCase[] = [
     expected: { ...all('locked'), w1s1: 'open' },
   },
   {
-    name: '무료 범위를 다 깸, 이용권 없음: 다음 스테이지는 이용권 잠금, 그 뒤는 진도 잠김',
+    name: '무료 범위를 다 깸, 이용권 없음: 다음 스테이지는 맛보기 퀘스트가 남아 열림, 그 뒤는 진도 잠김',
     completed: ['w1s1-a', 'w1s1-b', 'w1s2-a', 'w1s2-b'],
+    access: false,
+    expected: { ...all('locked'), w1s1: 'open', w1s2: 'open', w1s3: 'open' },
+  },
+  {
+    name: '맛보기 퀘스트를 다 풂, 이용권 없음: 그 스테이지도 이용권 잠금 (00068)',
+    completed: ['w1s1-a', 'w1s1-b', 'w1s2-a', 'w1s2-b', 'w1s3-a'],
     access: false,
     expected: {
       ...all('locked'),

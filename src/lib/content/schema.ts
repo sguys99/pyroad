@@ -648,6 +648,11 @@ export const StageSchema = z.strictObject({
    * 무료 스테이지는 전체 순서(월드 order → 스테이지 order)의 맨 앞에 이어져야 함 (buildRows 가 검사)
    */
   free: z.boolean().optional(),
+  /**
+   * 이용권 없이 이 스테이지에서 끝낼 수 있는 퀘스트 수 (§12-Q109: 1권 01 에 3, P14-27). 없으면 0. stages.free_quests 로 감.
+   * free 스테이지에는 쓰지 않음, 퀘스트 수보다 클 수 없음, free 스테이지들 바로 다음 스테이지에만 (buildRows 가 검사)
+   */
+  free_quests: z.number().int().positive().optional(),
 });
 
 // ------------------------------------------------------------

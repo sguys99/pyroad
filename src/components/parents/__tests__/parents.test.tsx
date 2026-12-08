@@ -224,7 +224,9 @@ describe('이용권 플래그 (B막)', () => {
     expect(PASS_ENABLED).toBe(true);
     expect(html).toContain('href="/pricing?from=parents"');
     expect(text).toContain(copy.ACCESS.link);
-    expect(text).toContain('1권 파이썬 섬 3단계까지는 무료이고');
+    expect(text).toContain(
+      '1권 파이썬 섬 1단계 파이썬 마을 입구의 퀘스트 3개는 무료이고',
+    );
     for (const r of copy.ACCESS.rules) expect(text).toContain(r);
     expect(text).toMatch(/참여코드/);
     // 값·날수·상품 이름은 /pricing 에만

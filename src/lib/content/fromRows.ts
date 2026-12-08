@@ -41,6 +41,9 @@ export function stageFromRow(row: Row): Stage {
     description: row.description,
     is_final: row.is_final,
     ...(row.is_free === true && { free: true }),
+    ...(Number(row.free_quests) > 0 && {
+      free_quests: Number(row.free_quests),
+    }),
   });
   if (!parsed.ok)
     throw new Error(`stage ${row.id}: ${parsed.errors.join('; ')}`);

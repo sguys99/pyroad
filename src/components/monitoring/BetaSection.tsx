@@ -145,12 +145,18 @@ export function BetaSection({ data: s }: { data: BetaSummary | null }) {
             />
             {paid ? (
               <StatTile
-                label={`${paid.world}권 ${paid.stage}단계 진입`}
+                label={
+                  paid.free_quests
+                    ? `${paid.world}권 ${paid.stage}단계 맛보기 뒤 진행`
+                    : `${paid.world}권 ${paid.stage}단계 진입`
+                }
                 value={pct(ratio(paid.entered, t.households))}
                 sub={rateSub(
                   paid.entered,
                   t.households,
-                  `무료 다음 ‘${paid.title}’`,
+                  paid.free_quests
+                    ? `‘${paid.title}’ 퀘스트 ${paid.free_quests}개 넘게`
+                    : `무료 다음 ‘${paid.title}’`,
                 )}
               />
             ) : (

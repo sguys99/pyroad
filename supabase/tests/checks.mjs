@@ -979,7 +979,7 @@ async function groupAccessPass(u) {
     group: 'access_pass',
     id: 'AP-6',
     role: 'postgres',
-    op: '잠금: 무료(1~3) 열림·4단계 잠김(진도 다 해도) → complete_quest·use_golden_key·퀴즈 답·boss_answer stage_locked, 실력 확인 pass_required · 이용권 있으면 열림·완료 · 만료되면 다시 잠김(완료 기록이 있어도), 진도·XP 그대로, 판정한 퀴즈 복습만 받음',
+    op: '잠금: 1단계 맛보기 3개까지 열림·3개 뒤 잠김(00068)·4단계 잠김(진도 다 해도) → complete_quest·use_golden_key·퀴즈 답·boss_answer stage_locked, 실력 확인 pass_required · 이용권 있으면 열림·완료 · 만료되면 다시 잠김(완료 기록이 있어도), 진도·XP 그대로, 판정한 퀴즈 복습만 받음',
     ...OK,
     run: () =>
       sqlCheck(`
@@ -1001,6 +1001,7 @@ async function groupAccessPass(u) {
           v_xp     INTEGER;
           v_done   INTEGER;
           v_fn     TEXT;
+          v_taste  UUID[];
         BEGIN
           SELECT s.id INTO v_s1 FROM public.stages s JOIN public.worlds w ON w.id = s.world_id WHERE w."order" = 1 AND s."order" = 1;
           SELECT s.id INTO v_s3 FROM public.stages s JOIN public.worlds w ON w.id = s.world_id WHERE w."order" = 1 AND s."order" = 3;
@@ -1017,20 +1018,32 @@ async function groupAccessPass(u) {
           IF v_s4 IS NULL OR v_code4b IS NULL OR v_quiz4b IS NULL OR v_boss IS NULL OR v_ans IS NULL OR v_ansb IS NULL THEN
             RAISE EXCEPTION 'seed 에 4단계 코드·퀴즈 2개·보스가 없음';
           END IF;
-          IF (SELECT is_free FROM public.stages WHERE id = v_s3) IS NOT TRUE OR (SELECT is_free FROM public.stages WHERE id = v_s4) THEN
-            RAISE EXCEPTION 'seed 무료 범위가 1~3 이 아님';
+          IF (SELECT free_quests FROM public.stages WHERE id = v_s1) <> 3
+             OR EXISTS (SELECT 1 FROM public.stages WHERE is_free) THEN
+            RAISE EXCEPTION 'seed 무료 범위가 1단계 맛보기 3개가 아님';
           END IF;
+
+          -- 맛보기 (00068): 이용권 없이 1단계 코드 퀘스트 3개까지 완료, 3개를 다 풀면 1단계도 잠김
+          SELECT array_agg(id ORDER BY "order") INTO v_taste
+            FROM (SELECT id, "order" FROM public.quests WHERE stage_id = v_s1 AND quest_type = 'code' ORDER BY "order" LIMIT 4) t;
+          FOR i IN 1..3 LOOP
+            IF NOT public.is_stage_unlocked(v_uid, v_s1) THEN RAISE EXCEPTION '맛보기 %번째 전에 1단계가 잠김', i; END IF;
+            v_r := public.complete_quest(v_uid, v_taste[i], '{"code": "print(1)", "passed": true}'::jsonb);
+          END LOOP;
+          IF public.is_stage_unlocked(v_uid, v_s1) THEN RAISE EXCEPTION '맛보기 3개를 다 풀었는데 1단계가 열림'; END IF;
+          BEGIN
+            PERFORM public.complete_quest(v_uid, v_taste[4], '{"code": "print(1)", "passed": true}'::jsonb);
+            RAISE EXCEPTION '맛보기 뒤 네 번째 퀘스트가 완료됨';
+          EXCEPTION WHEN OTHERS THEN
+            IF SQLERRM <> 'stage_locked' THEN RAISE EXCEPTION '맛보기 뒤 거부 사유: %', SQLERRM; END IF;
+          END;
 
           -- 1~3단계 진도를 다 깸 (퀴즈 아닌 퀘스트 완료)
           INSERT INTO public.user_progress (user_id, quest_id, status, completed_at)
           SELECT v_uid, q.id, 'completed', now()
             FROM public.quests q JOIN public.stages s ON s.id = q.stage_id JOIN public.worlds w ON w.id = s.world_id
-           WHERE w."order" = 1 AND s."order" <= 3 AND q.quest_type <> 'quiz';
-
-          -- 무료: 열림
-          IF NOT public.is_stage_unlocked(v_uid, v_s1) OR NOT public.is_stage_unlocked(v_uid, v_s3) THEN
-            RAISE EXCEPTION '무료 스테이지가 잠김';
-          END IF;
+           WHERE w."order" = 1 AND s."order" <= 3 AND q.quest_type <> 'quiz'
+             AND NOT EXISTS (SELECT 1 FROM public.user_progress up WHERE up.user_id = v_uid AND up.quest_id = q.id);
           -- 이용권 없음: 진도를 다 해도 4단계 잠김, 보상 RPC 모두 거부
           IF public.is_stage_unlocked(v_uid, v_s4) THEN RAISE EXCEPTION '이용권 없이 4단계가 열림'; END IF;
           FOREACH v_fn IN ARRAY ARRAY['complete', 'golden', 'quiz', 'boss'] LOOP
@@ -1070,7 +1083,7 @@ async function groupAccessPass(u) {
           -- 만료: 완료 기록이 있어도 다시 잠김, 무료는 그대로, 진도·XP 그대로
           UPDATE public.entitlements SET starts_at = now() - interval '2 days', ends_at = now() - interval '1 second' WHERE user_id = v_uid;
           IF public.has_full_access(v_uid) OR public.is_stage_unlocked(v_uid, v_s4) THEN RAISE EXCEPTION '만료됐는데 4단계 열림'; END IF;
-          IF NOT public.is_stage_unlocked(v_uid, v_s3) THEN RAISE EXCEPTION '만료 뒤 무료 스테이지 잠김'; END IF;
+          IF public.is_stage_unlocked(v_uid, v_s1) OR public.is_stage_unlocked(v_uid, v_s3) THEN RAISE EXCEPTION '만료 뒤 맛보기를 다 쓴 1단계·이용권 3단계가 열림'; END IF;
           BEGIN
             PERFORM public.complete_quest(v_uid, v_code4b, '{"code": "print(1)", "passed": true}'::jsonb);
             RAISE EXCEPTION '만료 뒤 완료됨';
@@ -10111,7 +10124,7 @@ async function groupBetaSummary(u) {
     group: 'beta',
     id: 'BETA-2',
     role: 'service_role',
-    op: 'beta_summary: 샘플 체험자 3·코드 2·설문 → 코드 합계·14일 활동일 중앙값·만료 뒤 7일 재방문·무료 다음 스테이지 진입·최근 설문만',
+    op: 'beta_summary: 샘플 체험자 3·코드 2·설문 → 코드 합계·14일 활동일 중앙값·만료 뒤 7일 재방문·맛보기 넘어선 진행(00068)·최근 설문만',
     requires: FN,
     ...OK,
     run: async () => {
@@ -10123,7 +10136,7 @@ async function groupBetaSummary(u) {
       return sqlCheck(`DO $$
         DECLARE
           t DATE := public.kst_today();
-          c1 UUID; r JSONB; q4 UUID;
+          c1 UUID; r JSONB; q1s UUID[];
           noon CONSTANT INTERVAL := interval '12 hours';
         BEGIN
           DELETE FROM public.beta_feedback;
@@ -10133,8 +10146,10 @@ async function groupBetaSummary(u) {
           DELETE FROM public.user_progress WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
           DELETE FROM public.quiz_attempts WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
           DELETE FROM public.user_daily_missions WHERE user_id IN ('${A}', '${B}', '${C}', '${D}');
-          SELECT q.id INTO q4 FROM public.quests q JOIN public.stages s ON s.id = q.stage_id JOIN public.worlds w ON w.id = s.world_id
-           WHERE w."order" = 1 AND s."order" = 4 ORDER BY q."order" LIMIT 1;
+          -- 00068: 경계 = 1권 1단계(맛보기 3개) → 진행 기록이 4개 이상이어야 들어섬
+          SELECT array_agg(id ORDER BY "order") INTO q1s FROM (
+            SELECT q.id, q."order" FROM public.quests q JOIN public.stages s ON s.id = q.stage_id JOIN public.worlds w ON w.id = s.world_id
+             WHERE w."order" = 1 AND s."order" = 1 ORDER BY q."order" LIMIT 4) t;
 
           INSERT INTO public.access_codes (code, label, max_redemptions, redeemed_count, redeem_until)
             VALUES ('BETAQRST', 'beta test', 10, 3, now() + interval '7 days') RETURNING id INTO c1;
@@ -10158,10 +10173,14 @@ async function groupBetaSummary(u) {
             ('${C}', t - 3, '{}'),
           -- D: 체험 안 함 — 어디에도 안 셈
             ('${D}', t - 1, '{}');
+          -- B: 맛보기 3개 + 1개 = 들어섬, C: 2개(맛보기 안) = 안 셈, D: 체험 안 함
+          INSERT INTO public.user_progress (user_id, quest_id, status, completed_at)
+          SELECT '${B}', qid, 'completed', (t - 23)::timestamp AT TIME ZONE 'Asia/Seoul' + noon FROM unnest(q1s) AS qid;
           INSERT INTO public.user_progress (user_id, quest_id, status, completed_at) VALUES
-            ('${B}', q4, 'completed', (t - 23)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
-            ('${C}', q4, 'in_progress', NULL),
-            ('${D}', q4, 'completed', now());
+            ('${C}', q1s[1], 'completed', (t - 3)::timestamp AT TIME ZONE 'Asia/Seoul' + noon),
+            ('${C}', q1s[2], 'in_progress', NULL);
+          INSERT INTO public.user_progress (user_id, quest_id, status, completed_at)
+          SELECT '${D}', qid, 'completed', now() FROM unnest(q1s) AS qid;
 
           -- 설문: A 보호자는 어제 none → 오늘 12m(최근 것만), B 3m, C none · 학생 A 5, B 4
           INSERT INTO public.beta_feedback (user_id, role, satisfaction, willingness, created_at) VALUES
@@ -10178,7 +10197,8 @@ async function groupBetaSummary(u) {
           IF r->'trial' <> '{"households": 3, "window_done": 2, "active_days_median": 2.5, "expired_cohort": 2, "expired_back": 1}'::jsonb THEN
             RAISE EXCEPTION 'trial %', r->'trial';
           END IF;
-          IF (r->'paid_stage'->>'world')::int <> 1 OR (r->'paid_stage'->>'stage')::int <> 4 OR (r->'paid_stage'->>'entered')::int <> 2 THEN
+          IF (r->'paid_stage'->>'world')::int <> 1 OR (r->'paid_stage'->>'stage')::int <> 1 OR (r->'paid_stage'->>'free_quests')::int <> 3
+             OR (r->'paid_stage'->>'entered')::int <> 1 THEN
             RAISE EXCEPTION 'paid_stage %', r->'paid_stage';
           END IF;
           IF r->'feedback' <> '{"guardian": {"respondents": 3, "satisfaction_avg": 4.00, "none": 1, "3m": 1, "12m": 1, "other": 0}, "student": {"respondents": 2, "satisfaction_avg": 4.50}}'::jsonb THEN

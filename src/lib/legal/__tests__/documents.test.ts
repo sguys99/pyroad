@@ -250,15 +250,22 @@ describe('v1.4 이용권 개정 (P14-21)', () => {
     }
   });
 
-  it('제11조 무료 범위 = 콘텐츠 free 스테이지 (첫 그림책 1~N단계)', () => {
+  it('제11조 무료 범위 = 콘텐츠 free_quests (첫 그림책 1단계 퀘스트 N개, §12-Q109)', () => {
     const free = CURRICULUM.flatMap((w) =>
-      w.stages.filter((s) => s.free).map((s) => [w.order, s.order, w.title]),
+      w.stages
+        .filter((s) => s.freeQuests > 0)
+        .map((s) => ({ world: w, stage: s })),
     );
-    // 무료는 첫 그림책 맨 앞에 이어짐(content:build 검사)
-    expect(free.every(([w]) => w === 1)).toBe(true);
-    const [, last, title] = free.at(-1)!;
-    expect(article11).toContain(`첫 번째 그림책 "${title}"의 1~${last}단계`);
-    expect(TERMS.summary[0]).toContain(`1권 1~${last}단계는 무료`);
+    // 무료 스테이지는 없고, 맛보기는 첫 그림책 첫 스테이지 하나 (content:build 가 위치 검사)
+    expect(free).toHaveLength(1);
+    const [{ world, stage }] = free;
+    expect([world.order, stage.order, stage.free]).toEqual([1, 1, false]);
+    expect(article11).toContain(
+      `첫 번째 그림책 "${world.title}" 1단계의 퀘스트 ${stage.freeQuests}개`,
+    );
+    expect(TERMS.summary[0]).toContain(
+      `1권 1단계의 퀘스트 ${stage.freeQuests}개는 무료`,
+    );
   });
 
   it.each([

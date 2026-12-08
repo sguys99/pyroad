@@ -82,7 +82,7 @@ layouts:
 
 ### stage.yaml → `stages`
 
-`id`(UUID, 바꾸지 않음), `order`, `title`, `theme_name`(월드맵 일러스트 키, 예: `python_village`), `description`, `is_final`, `free`(선택, `true`면 로그인만 하면 무료 → `stages.is_free`, 공개 커리큘럼·이용 안내도 이 값을 씀. 지금 1권 01~03, §12-Q96). 무료 스테이지는 전체 순서의 맨 앞에 이어져야 하고 아니면 빌드가 실패합니다
+`id`(UUID, 바꾸지 않음), `order`, `title`, `theme_name`(월드맵 일러스트 키, 예: `python_village`), `description`, `is_final`, `free`(선택, `true`면 로그인만 하면 무료 → `stages.is_free`, 공개 커리큘럼·이용 안내도 이 값을 씀. 지금은 없음, §12-Q96→Q109), `free_quests`(선택, 이용권 없이 그 스테이지에서 끝낼 수 있는 퀘스트 수 → `stages.free_quests`. 지금 1권 01 에 `3`, §12-Q109). 무료 스테이지는 전체 순서의 맨 앞에 이어져야 하고, `free_quests`는 무료 스테이지들 바로 다음 스테이지(없으면 맨 앞)에만, 그 스테이지 퀘스트 수 이하로 씁니다. 아니면 빌드가 실패합니다
 
 ### 퀘스트 파일 → `quests` + `quest_answer_keys`
 

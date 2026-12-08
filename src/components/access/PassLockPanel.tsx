@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   useState,
+  useTransition,
   type FormEvent,
   type ReactNode,
 } from 'react';
@@ -38,6 +39,8 @@ export const PRICING_QR_SRC = '/pricing/qr.svg';
 
 /** 성공 문구를 읽을 시간을 두고 화면을 새로 받음 (동작 줄이기·minimal 은 짧게) */
 const REFRESH_AFTER_MS = 1600;
+/** 새로 고침이 이 시간 안에 그려지지 않으면 페이지를 다시 읽음 (P14-27) */
+const REFRESH_FALLBACK_MS = 4000;
 
 const GUARDIAN_TEXT =
   'pyRoad에서 파이썬 모험을 이어 가고 싶어요! 이용 안내를 봐 주세요.';
@@ -49,7 +52,7 @@ type Tone = 'good' | 'warn';
  * 잠금 시트(`PassLockSheet`)와 잠금 안내 화면(`PassLockScreen`)이 같이 쓴다. **가격·결제 버튼은 없다**(§2.6 아이 화면에는 결제 없음).
  *
  * - 코드: 입력하면서 `XXXX-XXXX`(대문자, 하이픈 자동). 형식이 틀리면 요청하지 않고 안내. 결과 문구는 API 가 준 아이용 말
- *   (`REDEEM_MESSAGES`). 성공하면 짧은 컨페티(연출 단계·동작 줄이기를 따름) + 끝나는 날 → 잠시 뒤 `router.refresh()`로 화면이 열림
+ *   (`REDEEM_MESSAGES`). 성공하면 짧은 컨페티(연출 단계·동작 줄이기를 따름) + 끝나는 날 → 잠시 뒤 `router.refresh()`로 화면이 열리고, 새 화면이 그려진 뒤 `onUnlocked`(시트 닫기)
  * - 보호자: `/pricing` 절대 주소. 카카오톡은 자랑 카드와 같은 SDK(키가 없거나 실패하면 주소 복사), 기기 공유(`navigator.share`), 주소 복사.
  *   QR 은 서버가 만든 그림이라 이 컴포넌트가 QR 코드를 싣지 않음
  */
@@ -87,7 +90,25 @@ export function PassLockPanel({
   const [done, setDone] = useState(false);
   const [msg, setMsg] = useState<{ text: string; tone: Tone } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const fallback = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      clearTimeout(fallback.current);
+    },
+    [],
+  );
+  // 새로 받은 화면이 커밋된 뒤에 시트를 닫음(isPending 이 끝남 = 새 RSC 가 그려짐). router.refresh() 의 응답 스트림이
+  // 가끔 끝나지 않아(CI·로컬에서 몇 번에 한 번, ERR_ABORTED 로만 보임) 지도가 잠긴 채 남던 문제 → 정해진 시간 안에 안 끝나면
+  // 페이지를 다시 읽음 (P14-27). 코드 입력은 학생마다 한 번뿐이라 다시 읽기의 깜빡임은 둠
+  const [refreshing, startRefresh] = useTransition();
+  const closeAfterRefresh = useRef(false);
+  useEffect(() => {
+    if (refreshing || !closeAfterRefresh.current) return;
+    closeAfterRefresh.current = false;
+    clearTimeout(fallback.current);
+    onUnlocked?.();
+  }, [refreshing, onUnlocked]);
   // 시트·화면이 열릴 때마다 새로 그려지므로 마운트에 한 번
   const viewed = useRef(view);
   useEffect(() => {
@@ -143,8 +164,12 @@ export function PassLockPanel({
       }
       timer.current = setTimeout(
         () => {
-          onUnlocked?.();
-          router.refresh();
+          closeAfterRefresh.current = true;
+          fallback.current = setTimeout(
+            () => window.location.reload(),
+            REFRESH_FALLBACK_MS,
+          );
+          startRefresh(() => router.refresh());
         },
         budget.springs ? REFRESH_AFTER_MS : REFRESH_AFTER_MS / 2,
       );

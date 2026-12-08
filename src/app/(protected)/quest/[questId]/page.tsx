@@ -13,7 +13,6 @@ import { checkStageUnlocked } from '@/lib/world/checkStageUnlocked';
 import { STAGE_LOCKED_REDIRECT } from '@/lib/world/stageLock';
 import { serverWorlds } from '@/lib/world/serverWorlds';
 import { worldPath } from '@/lib/world/worldBook';
-import { lastFreeStageId } from '@/lib/world/stageOrder';
 import { getPassStatus } from '@/lib/access/status';
 import { PassLockScreenLazy as PassLockScreen } from '@/components/access/PassLockScreenLazy';
 import type { QuestWithStage, UserProgress } from '@/lib/types/database';
@@ -32,7 +31,7 @@ export default async function QuestPage({ params }: Props) {
     supabase
       .from('quests')
       .select(
-        'id, stage_id, order, title, concept, quest_type, quiz_kind, prompt_skeleton, validation_type, xp_reward, created_at, stage:stages(id, title, order, theme_name, is_free, world:worlds(slug), quests(id, order, title, quest_type))',
+        'id, stage_id, order, title, concept, quest_type, quiz_kind, prompt_skeleton, validation_type, xp_reward, created_at, stage:stages(id, title, order, theme_name, is_free, free_quests, world:worlds(slug), quests(id, order, title, quest_type))',
       )
       .eq('id', questId)
       .single(),
@@ -45,9 +44,10 @@ export default async function QuestPage({ params }: Props) {
   const stageRow = questResult.data?.stage as {
     quests?: { id: string }[];
     is_free?: boolean;
+    free_quests?: number;
   } | null;
   const stageQuestIds = stageRow?.quests?.map((q) => q.id) ?? [questId];
-  const [progressResult, profileResult, stageUnlocked, pass, lastFree] =
+  const [progressResult, profileResult, stageUnlocked, pass] =
     await Promise.all([
       supabase
         .from('user_progress')
@@ -67,15 +67,8 @@ export default async function QuestPage({ params }: Props) {
             'quest_page',
           )
         : Promise.resolve(true),
-      // 이용권 (P14-15): 잠긴 이유(이용권 잠금 안내 화면)와 무료 완주 축하(§12-Q104 ②) 판단. 못 읽으면 null
+      // 이용권 (P14-15): 잠긴 이유(이용권 잠금 안내 화면)와 맛보기 완주 축하(§12-Q104 ②) 판단. 못 읽으면 null
       getPassStatus(supabase, user.id),
-      // 무료 스테이지면 무료 범위의 마지막 스테이지인지 ((월드, 스테이지) 순서의 맨 뒤 is_free)
-      stageRow?.is_free
-        ? supabase
-            .from('stages')
-            .select('id, order, world:worlds(order)')
-            .eq('is_free', true)
-        : Promise.resolve(null),
     ]);
 
   if (!questResult.data) notFound();
@@ -131,10 +124,17 @@ export default async function QuestPage({ params }: Props) {
     completed: done.has(q.id),
   }));
   quest.stage.unlocked = stageUnlocked;
-  // 무료 범위 마지막 스테이지 + 이용권 없음 → 이 스테이지를 깨는 순간 "무료 모험을 다 깼어요" 축하 (§12-Q104 ②)
+  // 맛보기 퀘스트(stages.free_quests)의 마지막 하나 + 이용권 없음 → 이 퀘스트를 처음 끝내는 순간 "맛보기 모험을 다 깼어요" 축하
+  // (§12-Q104 ②·Q109). 완료 수는 is_stage_unlocked(00068)처럼 이 스테이지의 완료 퀘스트 전부(퀴즈 포함)
+  const freeQuests = stageRow?.free_quests ?? 0;
   quest.stage.freeFinale =
     pass?.kind === 'free' &&
-    lastFreeStageId(lastFree?.data ?? []) === quest.stage.id;
+    !stageRow?.is_free &&
+    freeQuests > 0 &&
+    !done.has(questId) &&
+    done.size === freeQuests - 1
+      ? freeQuests
+      : 0;
   const profile = profileResult.data;
 
   // 퀘스트 시작 기록 (P1-17). 응답 뒤 기록되고, DB dedupe로 사용자·퀘스트마다 한 번만 남는다

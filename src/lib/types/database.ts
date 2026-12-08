@@ -48,7 +48,7 @@ export type World = Omit<Tables<'worlds'>, 'unlock_rule'> & {
   unlock_rule: WorldUnlockRule;
 };
 
-// is_free(00063, P14-12): 무료 스테이지. 월드맵 잠금 표시(getStageStatuses, P14-15)가 읽음
+// is_free(00063, P14-12): 무료 스테이지, free_quests(00068, P14-27): 맛보기 퀘스트 수. 월드맵 잠금 표시(getStageStatuses, P14-15)가 읽음
 export type Stage = Tables<'stages'>;
 
 // expected_output 컬럼은 00005 이후 항상 '' (v0.4 운영 적용 뒤 다음 배포에서 삭제, docs/release/v0.4-runbook.md "적용 뒤 정리"). 정답은 quest_answer_keys에서
@@ -213,8 +213,8 @@ export type QuestWithStage = QuestClientSafe & {
     quests?: StageQuestDot[];
     /** 스테이지가 열려 있는지 (false = 잠긴 스테이지의 완료 퀘스트 복습, B38) */
     unlocked?: boolean;
-    /** 무료 범위의 마지막 스테이지이고 이용권이 없음 → 깨면 무료 완주 축하 (P14-15, §12-Q104 ②). 서버가 붙임 */
-    freeFinale?: boolean;
+    /** 이 퀘스트를 처음 끝내면 맛보기 퀘스트(stages.free_quests)를 다 쓰고 이용권이 없음 → 그 수, 아니면 0 (P14-27, §12-Q104 ②). 서버가 붙임 */
+    freeFinale?: number;
   };
 };
 

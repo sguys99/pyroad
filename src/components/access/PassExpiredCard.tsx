@@ -91,8 +91,7 @@ export function PassExpiredCard({
             {passEndedTitle(shown.kind)}
           </h2>
           <p className="pl-p">
-            {PASS_LOCK_KEEP} 무료 스테이지는 계속 갈 수 있고, 이용권이 생기면
-            멈춘 곳에서 이어서 가요.
+            {PASS_LOCK_KEEP} 이용권이 생기면 멈춘 곳에서 이어서 가요.
           </p>
         </div>
       </div>
