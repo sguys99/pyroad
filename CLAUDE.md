@@ -4,10 +4,10 @@ pyRoad - AI 동물 마스코트 튜터와 함께 퀘스트를 깨며 파이썬�
 
 ## 문서 읽기 규칙 (토큰 절약, 반드시 지킴)
 
-- **계획서는 통째로 Read 금지.** `docs/4.upgrade-plan.md`(약 160KB: 상태표·§2 공통 기준·§12 결정·진행 중 Phase·Phase 0~13 남은 일·§13)와 `docs/4.upgrade-plan-archive.md`(약 770KB: 완료된 Phase 0~13 상세, 고치지 않음). `grep -n`으로 줄 번호를 찾고 `Read`의 `offset`·`limit`(40~80줄)로 그 부분만 읽는다. 긴 줄이 많으니 grep 결과는 `| cut -c1-200`.
-  - 작업 항목·결정·버그(`P14-03`, `§12-Q80`, `B32`): `grep -n 'Q80' docs/4.upgrade-plan*.md` — 보관 문서는 지난 작업의 배경이 필요할 때만
-  - 섹션 목차: `grep -n '^#\{2,3\} ' docs/4.upgrade-plan.md` (상태표 8~33줄, §2 80~262줄 — 줄 번호는 바뀔 수 있으니 grep이 기준)
-  - §13에 한 줄 추가할 때는 `tail -3`으로 마지막 줄만 보고 Edit
+- **계획서는 통째로 Read 금지.** `docs/4.upgrade-plan.md`(약 93KB: 상태표·§2 공통 기준·§9 남은 일(Phase 0~13 남은 것, Phase 14 C·D막)·§10 마일스톤·§11 리스크·§12 결정 Q91~·§13 최근 기록)와 `docs/4.upgrade-plan-archive.md`(약 900KB: 완료 체크리스트·§0·§1·§3~§8 제안·§12 Q1~Q90·지난 §13, 고치지 않고 정리 때 맨 아래에 덧붙이기만). `grep -n`으로 줄 번호를 찾고 `Read`의 `offset`·`limit`(40~80줄)로 그 부분만 읽는다. 긴 줄이 많으니 grep 결과는 `| cut -c1-200`.
+  - 작업 항목·결정·버그(`P14-30`, `§12-Q80`, `B32`)는 두 파일을 함께: `grep -n 'Q80' docs/4.upgrade-plan*.md` — 보관 문서는 지난 작업의 배경이 필요할 때만
+  - 섹션 목차: `grep -n '^#\{2,4\} ' docs/4.upgrade-plan.md` (상태표 7~16줄 — 줄 번호는 바뀌니 grep이 기준)
+  - §13에 한 줄 추가할 때는 `tail -3`으로 마지막 줄만 보고 Edit. 계획서가 다시 커지면(150KB 넘게) 끝난 항목·지난 §13을 보관 문서 맨 아래로 옮긴다
 - `docs/design/*.md`(특히 `components.md` 110KB)·`docs/2.PRD-v2.md`도 같은 방식: 먼저 `grep -n '^#' 파일`로 목차, 필요한 절만 읽는다.
 - 아래 링크 문서는 **그 영역을 건드릴 때만** 연다. 이 파일의 규칙으로 충분하면 열지 않는다.
 - 검색에서 제외: `node_modules/`, `.claude/worktrees/`, `public/pyodide/`, `design/`(시안 프로토타입), `spikes/`, `.next/` — 해당 작업일 때만 본다.
@@ -63,7 +63,7 @@ npm run tokens:check | fonts:check | assets:check    # 디자인 검사 (CI)
 - 관리자 판별은 `isAdminUser`(`src/lib/admin.ts`, `app_metadata.role`, B37). 이메일·`user_metadata` 비교 금지
 - **정답·힌트·`solution_code`는 `quest_answer_keys`(service_role 전용)에만**, 읽기는 `src/lib/quest/answerKeys.ts`(서버 전용). 클라이언트로 내려보내지 않음
 - **보상·채점·힌트 기록은 service_role RPC만**(`complete_quest`·`use_golden_key`·`reset_progress`는 `rewardRpc.ts`, `record_hint`). 완료 API는 서버에서 재채점. 클라이언트 쓰기 경로·클라이언트용 채점 RPC 금지 (§2.3)
-- **이용권 판단은 SQL `is_stage_unlocked`·`has_full_access`만**(B막 P14-13에서 만듦: `has_full_access` 새로, `is_stage_unlocked`에 이용권 조건 추가). TS `getStageStatuses`의 `pass_required`는 화면 표시용 사본, API·보상에서 따로 판단 금지. 아이 화면에는 결제·가격 없음 (§2.6, §12-Q91)
+- **이용권 판단은 SQL `is_stage_unlocked`·`has_full_access`만**(무료 범위는 `stages.free_quests`, §12-Q109). TS `getStageStatuses`의 `pass_required`는 화면 표시용 사본, API·보상에서 따로 판단 금지. 아이 화면에는 결제·가격 없음 (§2.6, §12-Q91)
 - **운영 DB는 읽기 전용**(Supabase MCP). 적용은 사용자가 Phase 끝에 런북(`docs/release/`)대로. `supabase db push`·`link` 금지
 
 ### 마이그레이션 (세부: `supabase/README.md`)
@@ -107,8 +107,8 @@ npm run tokens:check | fonts:check | assets:check    # 디자인 검사 (CI)
 
 - 형식 `<이모지> <타입>: <한글 요약> (<작업 ID>)` — 예: `✨ feat: 닉네임 설정 화면 추가 (P3-05)`. 이모지 맵은 `.claude/commands/git/commit.md`
 - **작업 항목 1개 = 커밋 1개**, 항목마다 즉시 `git push`
-- 같은 커밋에서 계획서의 해당 체크박스·상단 상태표(8~33줄)·§13 진행 기록 한 줄을 갱신 — **위 "문서 읽기 규칙"대로 grep + 부분 Read로만**
-- 계획서 충돌 시 양쪽 변경을 모두 살리고, 상태표 수치는 체크박스를 다시 세어 재계산(`grep -c '\- \[x\] \*\*P14-'`)
+- 같은 커밋에서 계획서의 해당 체크박스·상단 상태표·§13 진행 기록 한 줄을 갱신 — **위 "문서 읽기 규칙"대로 grep + 부분 Read로만**
+- 계획서 충돌 시 양쪽 변경을 모두 살리고, 상태표 수치는 체크박스를 다시 세어 재계산(두 파일 합계: `grep -c '\- \[x\] \*\*P14-' docs/4.upgrade-plan*.md`)
 
 ### PR & 릴리즈
 
