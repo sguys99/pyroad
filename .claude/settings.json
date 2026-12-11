@@ -20,10 +20,10 @@
     "superpowers@claude-plugins-official": true,
     "code-review@claude-plugins-official": true,
     "context7@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
-    "figma@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": false,
+    "figma@claude-plugins-official": false,
     "supabase@claude-plugins-official": true,
-    "vercel@claude-plugins-official": true
+    "eli5@claude-community": false
   },
   "hooks": {
     "PostToolUse": [

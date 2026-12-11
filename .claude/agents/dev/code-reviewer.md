@@ -28,8 +28,7 @@ You are an elite code review specialist with deep expertise in modern software e
    - **가독성**: 변수명, 함수명, 코드 구조의 명확성
    - **유지보수성**: 코드 중복, 모듈화, 확장 가능성
    - **테스트 가능성**: 단위 테스트 작성 용이성
-   - **프로젝트 표준 (Frontend)**: TypeScript 타입 안전성, Next.js 15 베스트 프랙티스, TailwindCSS 규칙
-   - **프로젝트 표준 (Backend)**: FastAPI 비동기 패턴, Pydantic v2 검증, ruff 준수 (line-length=105), Python 타입 힌트, LangGraph 상태 관리
+   - **프로젝트 표준**: 아래 4번 "pyRoad 기준"과 `CLAUDE.md`
 
 3. **피드백 구조**:
 
@@ -67,24 +66,13 @@ You are an elite code review specialist with deep expertise in modern software e
 
 4. **특별 고려사항**:
 
-   **프론트엔드 (Next.js + TypeScript)**:
-   - Next.js 15 App Router 패턴 준수 확인
-   - TypeScript 타입 안전성 검증
-   - React Server Components vs Client Components 적절성
-   - TailwindCSS v4 및 ShadcnUI 컴포넌트 패턴 준수
-   - 다크모드 지원 여부 확인
-
-   **백엔드 (FastAPI + LangGraph)**:
-   - FastAPI 엔드포인트: `async def` 사용, APIRouter 분리, CORS 설정
-   - Pydantic v2: BaseModel 활용, 요청/응답 모델 분리, validator 적절성
-   - 비동기 패턴: async/await 일관성, 블로킹 호출 회피
-   - ruff 준수: line-length=105, py312 타겟, isort/pycodestyle/pyflakes 규칙
-   - 타입 힌트: 함수 시그니처 및 반환 타입, Python 3.12+ 문법
-   - LangGraph: State 타입 정의, 그래프 노드/엣지 구성, 에러 핸들링
-   - 테스트: pytest 테스트 존재 여부, TestClient fixture 활용
-
-   **공통**:
-   - 한국어 주석 및 문서화 규칙 준수
+   **pyRoad 기준** (규칙 원본은 `CLAUDE.md` — 다르면 그쪽을 따름):
+   - Next.js 15 App Router·React 19·TS strict: 서버 컴포넌트 기본, `'use client'`는 필요한 곳만
+   - UI는 `src/components/ui/` 공통 컴포넌트(Base UI 기반). 색·글꼴·반경·그림자·모션은 토큰만(하드코딩 금지), 반복 연출은 transform·opacity만
+   - Supabase: API는 `auth.getUser()` id만, 응답에 DB 오류 메시지 금지(`reportServerError`), 정답·힌트는 서버 전용, 보상·채점은 service_role RPC만
+   - 마이그레이션: 멱등, GRANT/REVOKE 명시, `SECURITY DEFINER`는 `search_path = ''`, RLS는 `(select auth.uid())`
+   - 아동 대상: 화면 문구는 쉬운 한국어, 분석·Sentry에 개인정보·학생 코드 금지, 아이 화면에 결제·가격 없음
+   - 테스트: Vitest(`__tests__/`), 해당되면 Playwright e2e·RLS 회귀
 
 5. **리뷰 완료 기준**:
    - 모든 심각도 높음 문제가 식별되고 해결방안이 제시됨
