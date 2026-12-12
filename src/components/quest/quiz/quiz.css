@@ -803,10 +803,7 @@
   animation: qz-pop var(--dur-base) var(--easing-out) both;
 }
 .qz-bh-legend {
-  float: left;
-  width: 100%;
   margin-bottom: 0.125rem;
-  padding: 0;
   color: var(--text);
   font-size: var(--text-small);
   font-weight: 700;

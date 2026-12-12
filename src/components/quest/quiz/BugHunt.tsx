@@ -231,11 +231,13 @@ export function BugHunt({
                 <fieldset
                   id={sheetId}
                   className="qz-bh-sheet"
+                  aria-labelledby={`${sheetId}-q`}
                   data-testid="bughunt-fixes"
                 >
-                  <legend className="qz-bh-legend">
+                  {/* legend 대신 div: Safari(WebKit)는 float 한 legend 도 테두리 위에 얹어 글자와 선이 겹침 */}
+                  <div id={`${sheetId}-q`} className="qz-bh-legend">
                     {i + 1}번 줄을 어떻게 고칠까요?
-                  </legend>
+                  </div>
                   {quiz.fixes.map((f) => {
                     const miss = misses.some(
                       (m) => m.line === l.id && m.fix === f.id,
