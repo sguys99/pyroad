@@ -129,10 +129,38 @@ rounds:
           - { id: ln-l3oy, code: 'print(book["제목"])' }
           - { id: ln-g8ue, code: 'print(book["작가"])' }
         fixes:
-          - { id: fx-d2nq, code: 'print(book.get("작가", "몰라요"))' }
-          - { id: fx-r6jt, code: 'print(book[작가])' }
-          - { id: fx-x9az, code: 'print(book.get["작가"])' }
-          - { id: fx-m4ip, code: 'print(book("작가"))' }
+          - {
+              id: fx-j8wc,
+              line: ln-w7fc,
+              code: 'book = {"제목": "등대 이야기", "쪽수": 20',
+            }
+          - {
+              id: fx-s4ol,
+              line: ln-w7fc,
+              code: 'book = {"제목" "등대 이야기", "쪽수": 20}',
+            }
+          - {
+              id: fx-f7bv,
+              line: ln-w7fc,
+              code: 'book = ["제목": "등대 이야기", "쪽수": 20]',
+            }
+          - {
+              id: fx-o2hm,
+              line: ln-w7fc,
+              code: 'book = {"제목": 등대 이야기, "쪽수": 20}',
+            }
+          - { id: fx-c5tz, line: ln-l3oy, code: 'print(book[제목])' }
+          - { id: fx-e9rk, line: ln-l3oy, code: 'print(book["제목")' }
+          - { id: fx-n3ux, line: ln-l3oy, code: 'print(book("제목"))' }
+          - { id: fx-v6gd, line: ln-l3oy, code: 'Print(book["제목"])' }
+          - {
+              id: fx-d2nq,
+              line: ln-g8ue,
+              code: 'print(book.get("작가", "몰라요"))',
+            }
+          - { id: fx-r6jt, line: ln-g8ue, code: 'print(book[작가])' }
+          - { id: fx-x9az, line: ln-g8ue, code: 'print(book.get["작가"])' }
+          - { id: fx-m4ip, line: ln-g8ue, code: 'print(book("작가"))' }
     answer:
       quiz_answer:
         accepted:

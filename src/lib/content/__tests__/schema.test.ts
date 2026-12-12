@@ -282,6 +282,19 @@ describe('QuizQuestSchema (P7-01)', () => {
       ]);
     });
 
+    it('bug_hunt: 수정안은 그 줄 것, 줄마다 같은 개수, 원래 줄과 달라야 (B153)', () => {
+      const q = bugHuntQuiz();
+      q.answer.quiz_answer.accepted = [{ line: 'ln-h7jq', fix: 'fx-b7nd' }];
+      q.prompt.quiz.fixes[3].line = 'ln-zz9q';
+      q.prompt.quiz.fixes[2].code = '    print(i)';
+      expect(errorsOf(q)).toEqual([
+        "answer.quiz_answer.accepted[0].fix: 수정안 'fx-b7nd'는 'ln-h7jq' 줄의 수정안이 아니에요",
+        'prompt.quiz.fixes[2].code: 원래 줄과 똑같은 수정안이에요',
+        "prompt.quiz.fixes[3].line: 'ln-zz9q'는 없는 줄 id 예요",
+        'prompt.quiz.fixes: 줄마다 수정안을 같은 개수(2~4개)로 써요 (지금: 2·1)',
+      ]);
+    });
+
     it('같은 정답 두 번 (키 순서만 달라도)', () => {
       const q = fillBlankQuiz();
       q.answer.quiz_answer.accepted.push({

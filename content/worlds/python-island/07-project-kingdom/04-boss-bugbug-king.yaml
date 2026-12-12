@@ -87,12 +87,60 @@ rounds:
           - id: ln-e5kh
             code: '    print("땡!")'
         fixes:
+          - id: fx-nyc2
+            line: ln-c8pw
+            code: answer = "7
+          - id: fx-8c8o
+            line: ln-c8pw
+            code: answer == "7"
+          - id: fx-5tih
+            line: ln-c8pw
+            code: Answer = "7"
+          - id: fx-gz68
+            line: ln-j4ri
+            code: secret == 7
+          - id: fx-irz4
+            line: ln-j4ri
+            code: Secret = 7
+          - id: fx-em72
+            line: ln-j4ri
+            code: secret = 8
           - id: fx-l7da
+            line: ln-o6ty
             code: 'if int(answer) == secret:'
           - id: fx-x3ng
+            line: ln-o6ty
             code: 'if str(answer) == secret:'
           - id: fx-p8vs
+            line: ln-o6ty
             code: 'if answer = secret:'
+          - id: fx-8oyb
+            line: ln-g2ub
+            code: '    print("정답!)'
+          - id: fx-s1f0
+            line: ln-g2ub
+            code: 'print("정답!")'
+          - id: fx-0whj
+            line: ln-g2ub
+            code: '    print(정답!)'
+          - id: fx-8lwt
+            line: ln-w9mf
+            code: 'else'
+          - id: fx-ad98
+            line: ln-w9mf
+            code: 'Else:'
+          - id: fx-dgt4
+            line: ln-w9mf
+            code: '    else:'
+          - id: fx-ng70
+            line: ln-e5kh
+            code: '    print("땡!)'
+          - id: fx-19kb
+            line: ln-e5kh
+            code: '    Print("땡!")'
+          - id: fx-3jpj
+            line: ln-e5kh
+            code: 'print("땡!")'
     answer:
       quiz_answer:
         accepted:
@@ -167,11 +215,32 @@ rounds:
           - id: ln-s9ev
             code: start
         fixes:
+          - id: fx-g7r0
+            line: ln-h5wz
+            code: 'def start()'
+          - id: fx-4nbi
+            line: ln-h5wz
+            code: 'def start:'
+          - id: fx-b6e5
+            line: ln-h5wz
+            code: 'def Start():'
+          - id: fx-dr5x
+            line: ln-d2qc
+            code: '    print("게임 시작!)'
+          - id: fx-e9rx
+            line: ln-d2qc
+            code: 'print("게임 시작!")'
+          - id: fx-s4yk
+            line: ln-d2qc
+            code: '    print(게임 시작!)'
           - id: fx-k6ub
+            line: ln-s9ev
             code: start()
           - id: fx-o3ji
+            line: ln-s9ev
             code: print(start)
           - id: fx-f7ry
+            line: ln-s9ev
             code: def start()
     answer:
       quiz_answer:

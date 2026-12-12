@@ -159,10 +159,102 @@ rounds:
           - { id: ln-w9tb, code: '            break' }
           - { id: ln-j3sn, code: 'print(f"하트 {hearts}개")' }
         fixes:
-          - { id: fx-co6v, code: '        hearts = hearts - 1' }
-          - { id: fx-2sf6, code: '        hearts = hearts' }
-          - { id: fx-br5q, code: '        hearts = 0 + 1' }
-          - { id: fx-22lx, code: '        hearts = hearts * 1' }
+          - id: fx-zos6
+            line: ln-2oms
+            code: hearts == 2
+          - id: fx-wcb4
+            line: ln-2oms
+            code: 'hearts = "2"'
+          - id: fx-9bcm
+            line: ln-2oms
+            code: Hearts = 2
+          - id: fx-32dk
+            line: ln-2oms
+            code: hearts = 3
+          - id: fx-nrt1
+            line: ln-4xol
+            code: 'for a in ["몰라", "몰라", "고래"]'
+          - id: fx-fh0u
+            line: ln-4xol
+            code: 'for a in ["몰라", "몰라", "고래"):'
+          - id: fx-nyc2
+            line: ln-4xol
+            code: 'for a in ["몰라", "몰라", 고래]:'
+          - id: fx-8c8o
+            line: ln-4xol
+            code: 'for a = ["몰라", "몰라", "고래"]:'
+          - id: fx-5tih
+            line: ln-8wq2
+            code: '    if a = "고래":'
+          - id: fx-gz68
+            line: ln-8wq2
+            code: '    if a != "고래"'
+          - id: fx-irz4
+            line: ln-8wq2
+            code: '    if a != 고래:'
+          - id: fx-em72
+            line: ln-8wq2
+            code: '    if a == "고래":'
+          - id: fx-co6v
+            line: ln-k2pa
+            code: '        hearts = hearts - 1'
+          - id: fx-2sf6
+            line: ln-k2pa
+            code: '        hearts = hearts'
+          - id: fx-br5q
+            line: ln-k2pa
+            code: '        hearts = 0 + 1'
+          - id: fx-22lx
+            line: ln-k2pa
+            code: '        hearts = hearts * 1'
+          - id: fx-8oyb
+            line: ln-m7rd
+            code: '        if hearts = 0:'
+          - id: fx-s1f0
+            line: ln-m7rd
+            code: '        if hearts == 0'
+          - id: fx-0whj
+            line: ln-m7rd
+            code: '        if hearts == 4:'
+          - id: fx-8lwt
+            line: ln-m7rd
+            code: '        if hearts == "0":'
+          - id: fx-ad98
+            line: ln-c4ye
+            code: '            print("게임 오버!)'
+          - id: fx-dgt4
+            line: ln-c4ye
+            code: '            print(게임 오버!)'
+          - id: fx-ng70
+            line: ln-c4ye
+            code: '            Print("게임 오버!")'
+          - id: fx-19kb
+            line: ln-c4ye
+            code: '        print("게임 오버!")'
+          - id: fx-3jpj
+            line: ln-w9tb
+            code: '            brake'
+          - id: fx-g7r0
+            line: ln-w9tb
+            code: '            break()'
+          - id: fx-4nbi
+            line: ln-w9tb
+            code: '        break'
+          - id: fx-b6e5
+            line: ln-w9tb
+            code: '            Break'
+          - id: fx-dr5x
+            line: ln-j3sn
+            code: 'print("하트 {hearts}개")'
+          - id: fx-e9rx
+            line: ln-j3sn
+            code: 'print(f"하트 {hearts}개)'
+          - id: fx-s4yk
+            line: ln-j3sn
+            code: 'print(f"하트 {heart}개")'
+          - id: fx-5nlj
+            line: ln-j3sn
+            code: '    print(f"하트 {hearts}개")'
     answer:
       quiz_answer:
         accepted:

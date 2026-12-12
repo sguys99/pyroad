@@ -126,10 +126,58 @@ rounds:
           - { id: ln-y7mc, code: 'for name in ["파이뱀", "버그버그"]:' }
           - { id: ln-g5wb, code: '    print(name, crew[name])' }
         fixes:
-          - { id: fx-r8dn, code: '    print(name, crew.get(name, 0))' }
-          - { id: fx-v2hp, code: '    print(name, crew.get[name])' }
-          - { id: fx-l6qs, code: '    print(name, crew(name))' }
-          - { id: fx-c9yz, code: '    print(name, crew[0])' }
+          - {
+              id: fx-p6eu,
+              line: ln-t3ka,
+              code: 'crew = {"파이뱀": 3, "별똥이": 2',
+            }
+          - {
+              id: fx-b2kw,
+              line: ln-t3ka,
+              code: 'crew = ["파이뱀": 3, "별똥이": 2]',
+            }
+          - {
+              id: fx-x7jg,
+              line: ln-t3ka,
+              code: 'crew = {"파이뱀" 3, "별똥이": 2}',
+            }
+          - {
+              id: fx-f5ni,
+              line: ln-t3ka,
+              code: 'crew = {파이뱀: 3, 별똥이: 2}',
+            }
+          - {
+              id: fx-s3oa,
+              line: ln-y7mc,
+              code: 'for name in ["파이뱀", "버그버그"]',
+            }
+          - {
+              id: fx-m9ht,
+              line: ln-y7mc,
+              code: 'for name in ["파이뱀", 버그버그]:',
+            }
+          - {
+              id: fx-d6yb,
+              line: ln-y7mc,
+              code: 'for name in ("파이뱀", "버그버그"]:',
+            }
+          - {
+              id: fx-u2qe,
+              line: ln-y7mc,
+              code: 'For name in ["파이뱀", "버그버그"]:',
+            }
+          - {
+              id: fx-r8dn,
+              line: ln-g5wb,
+              code: '    print(name, crew.get(name, 0))',
+            }
+          - {
+              id: fx-v2hp,
+              line: ln-g5wb,
+              code: '    print(name, crew.get[name])',
+            }
+          - { id: fx-l6qs, line: ln-g5wb, code: '    print(name, crew(name))' }
+          - { id: fx-c9yz, line: ln-g5wb, code: '    print(name, crew[0])' }
     answer:
       quiz_answer:
         accepted:
@@ -179,10 +227,54 @@ rounds:
           - { id: ln-q9ha, code: '    total = total + r' }
           - { id: ln-x5bc, code: 'print(f"모두 {total}원")' }
         fixes:
-          - { id: fx-o7wm, code: '    total = total + r["금액"]' }
-          - { id: fx-h3ce, code: '    total = total + records["금액"]' }
-          - { id: fx-z6ug, code: '    total = total + r["내용"]' }
-          - { id: fx-a4kx, code: '    total = r["금액"]' }
+          - {
+              id: fx-g2rc,
+              line: ln-s8pv,
+              code: 'records = [{"내용": "간식", "금액": 1500}, {"내용": "선물", "금액": 3000}',
+            }
+          - {
+              id: fx-l7ws,
+              line: ln-s8pv,
+              code: 'records = [{"내용": "간식", "금액": "1500"}, {"내용": "선물", "금액": 3000}]',
+            }
+          - {
+              id: fx-q4dm,
+              line: ln-s8pv,
+              code: 'records = [{"내용": "간식", "금액": 1500} {"내용": "선물", "금액": 3000}]',
+            }
+          - {
+              id: fx-y8ob,
+              line: ln-s8pv,
+              code: 'records = ({"내용": "간식", "금액": 1500}, {"내용": "선물", "금액": 3000}]',
+            }
+          - { id: fx-k5ef, line: ln-e4tk, code: 'total == 0' }
+          - { id: fx-c8ux, line: ln-e4tk, code: 'total = "0"' }
+          - { id: fx-o2zt, line: ln-e4tk, code: 'Total = 0' }
+          - { id: fx-w9ap, line: ln-e4tk, code: 'total = 1' }
+          - { id: fx-j3ni, line: ln-m2zd, code: 'for r in records' }
+          - { id: fx-r7lh, line: ln-m2zd, code: 'for r in record:' }
+          - { id: fx-e5by, line: ln-m2zd, code: 'for r in range(records):' }
+          - { id: fx-t2vk, line: ln-m2zd, code: 'for records in r:' }
+          - {
+              id: fx-o7wm,
+              line: ln-q9ha,
+              code: '    total = total + r["금액"]',
+            }
+          - {
+              id: fx-h3ce,
+              line: ln-q9ha,
+              code: '    total = total + records["금액"]',
+            }
+          - {
+              id: fx-z6ug,
+              line: ln-q9ha,
+              code: '    total = total + r["내용"]',
+            }
+          - { id: fx-a4kx, line: ln-q9ha, code: '    total = r["금액"]' }
+          - { id: fx-n8ig, line: ln-x5bc, code: 'print("모두 {total}원")' }
+          - { id: fx-a6pq, line: ln-x5bc, code: 'print(f"모두 {total}원)' }
+          - { id: fx-h2xs, line: ln-x5bc, code: 'print(f"모두 {Total}원")' }
+          - { id: fx-z3md, line: ln-x5bc, code: '    print(f"모두 {total}원")' }
     answer:
       quiz_answer:
         accepted:

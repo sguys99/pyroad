@@ -5,7 +5,8 @@
 //                    코드가 에러로 끝나면(에러 예측형, world2.md 제안 E) 정답 보기 = 실제 에러 이름
 //   fill_blank       정답으로 채운 코드는 오류 없이 끝나고, 다른 토큰으로 채운 결과는 정답과 다름
 //   parsons          정답 순서(들여쓰기 포함)는 모두 오류 없이 끝나고 출력이 서로 같음
-//   bug_hunt         원래 코드와 오답 수정안은 정답 수정안과 결과(출력·오류·시간 초과)가 다름, 정답 수정안은 오류 없이 끝남
+//   bug_hunt         원래 코드와 오답 수정안(모든 줄의 수정안을 제 줄에 넣어 봄, B153)은 정답 수정안과 결과(출력·오류·시간 초과)가 다름,
+//                    정답 수정안은 오류 없이 끝남
 // 퀴즈 코드에는 input()·random 을 쓰지 않는다 (입력·시드 없이 한 번만 돌림)
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -219,11 +220,11 @@ for (const { stage, quest } of [...quizzes, ...bossRounds, ...skillChecks])
           for (const f of fixes) {
             if (
               quest.answer.quiz_answer.accepted.some(
-                (a) => a.line === first.line && a.fix === f.id,
+                (a) => a.line === f.line && a.fix === f.id,
               )
             )
               continue;
-            const wrong = await run(withFix(first.line, f.id));
+            const wrong = await run(withFix(f.line, f.id));
             expect(
               wrong.result,
               `오답 수정안 ${f.code} 도 결과가 같아요`,

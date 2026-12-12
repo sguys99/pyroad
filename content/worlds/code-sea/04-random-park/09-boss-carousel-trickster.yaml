@@ -140,10 +140,38 @@ rounds:
           - { id: ln-c6vn, code: 'boats = math.floor(kids / 2)' }
           - { id: ln-w2tx, code: 'print(f"보트 {boats}척이 필요해요")' }
         fixes:
-          - { id: fx-h5ad, code: 'boats = math.ceil(kids / 2)' }
-          - { id: fx-n9qu, code: 'boats = kids // 2' }
-          - { id: fx-p4mf, code: 'boats = kids / 2' }
-          - { id: fx-z7ki, code: 'boats = math.sqrt(kids)' }
+          - { id: fx-k3vs, line: ln-y3gq, code: 'import Math' }
+          - { id: fx-d8ob, line: ln-y3gq, code: 'import maths' }
+          - { id: fx-t6ah, line: ln-y3gq, code: 'Import math' }
+          - { id: fx-m1wy, line: ln-y3gq, code: 'from math import floor' }
+          - { id: fx-b7eq, line: ln-l8re, code: 'kids = "7"' }
+          - { id: fx-x2gn, line: ln-l8re, code: 'kids == 7' }
+          - { id: fx-r4ul, line: ln-l8re, code: 'kids = 6' }
+          - { id: fx-e8zc, line: ln-l8re, code: 'Kids = 7' }
+          - { id: fx-h5ad, line: ln-c6vn, code: 'boats = math.ceil(kids / 2)' }
+          - { id: fx-n9qu, line: ln-c6vn, code: 'boats = kids // 2' }
+          - { id: fx-p4mf, line: ln-c6vn, code: 'boats = kids / 2' }
+          - { id: fx-z7ki, line: ln-c6vn, code: 'boats = math.sqrt(kids)' }
+          - {
+              id: fx-g5ip,
+              line: ln-w2tx,
+              code: 'print("보트 {boats}척이 필요해요")',
+            }
+          - {
+              id: fx-o9md,
+              line: ln-w2tx,
+              code: 'print(f"보트 {boats}척이 필요해요)',
+            }
+          - {
+              id: fx-y4rt,
+              line: ln-w2tx,
+              code: 'print(f"보트 boats척이 필요해요")',
+            }
+          - {
+              id: fx-a2jf,
+              line: ln-w2tx,
+              code: 'print(f"보트 {boat}척이 필요해요")',
+            }
     answer:
       quiz_answer:
         accepted:

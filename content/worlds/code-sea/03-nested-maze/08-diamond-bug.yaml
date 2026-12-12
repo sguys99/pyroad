@@ -23,10 +23,30 @@ prompt:
       - { id: ln-c5ge, code: '        row = row + "*"' }
       - { id: ln-y2nf, code: '    print(row)' }
     fixes:
-      - { id: fx-h6rb, code: '    for j in range(1, 2 * i):' }
-      - { id: fx-o4zm, code: '    for j in range(1, 2 * i + 1):' }
-      - { id: fx-t8wq, code: '    for j in range(1, i):' }
-      - { id: fx-d1vc, code: '    for j in range(2 * i, 1):' }
+      - { id: fx-q2fe, line: ln-a7kd, code: 'for i in range(1, 4)' }
+      - { id: fx-b5yi, line: ln-a7kd, code: 'for i in range(1, 3):' }
+      - { id: fx-m8cn, line: ln-a7kd, code: 'for i in range(0, 4):' }
+      - { id: fx-g3ru, line: ln-a7kd, code: 'for i in range[1, 4]:' }
+      - { id: fx-z7ol, line: ln-s3pm, code: '    row = " " * 3 - i' }
+      - { id: fx-k2wa, line: ln-s3pm, code: '    row = " " * (4 - i)' }
+      - { id: fx-e5tp, line: ln-s3pm, code: 'row = " " * (3 - i)' }
+      - { id: fx-x9hb, line: ln-s3pm, code: '    row = " " + (3 - i)' }
+      - { id: fx-h6rb, line: ln-w9tx, code: '    for j in range(1, 2 * i):' }
+      - {
+          id: fx-o4zm,
+          line: ln-w9tx,
+          code: '    for j in range(1, 2 * i + 1):',
+        }
+      - { id: fx-t8wq, line: ln-w9tx, code: '    for j in range(1, i):' }
+      - { id: fx-d1vc, line: ln-w9tx, code: '    for j in range(2 * i, 1):' }
+      - { id: fx-u4dj, line: ln-c5ge, code: '        row = row + *' }
+      - { id: fx-n6sq, line: ln-c5ge, code: '        row = row + "**"' }
+      - { id: fx-y1cv, line: ln-c5ge, code: '    row = row + "*"' }
+      - { id: fx-p7mk, line: ln-c5ge, code: '        row = row + "*' }
+      - { id: fx-l3gz, line: ln-y2nf, code: 'print(row)' }
+      - { id: fx-a8wx, line: ln-y2nf, code: '    print("row")' }
+      - { id: fx-r5ef, line: ln-y2nf, code: '    print(row' }
+      - { id: fx-j9io, line: ln-y2nf, code: '    Print(row)' }
 answer:
   quiz_answer:
     accepted:

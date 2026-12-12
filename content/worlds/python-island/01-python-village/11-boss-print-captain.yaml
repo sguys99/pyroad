@@ -56,12 +56,33 @@ rounds:
           - id: ln-g3vb
             code: print("버그버그 물러가라!")
         fixes:
+          - id: fx-m5c0
+            line: ln-a4kd
+            code: 시계탑 안내판
+          - id: fx-w1bh
+            line: ln-a4kd
+            code: '// 시계탑 안내판'
+          - id: fx-93ac
+            line: ln-a4kd
+            code: '"시계탑 안내판'
           - id: fx-r3hm
+            line: ln-p7ws
             code: print("파이뱀 만세!")
           - id: fx-j8tc
+            line: ln-p7ws
             code: print(파이뱀 만세!)
           - id: fx-n5qe
+            line: ln-p7ws
             code: print"파이뱀 만세!"
+          - id: fx-lb79
+            line: ln-g3vb
+            code: print("버그버그 물러가라!)
+          - id: fx-7qun
+            line: ln-g3vb
+            code: 'print(''버그버그 물러가라!")'
+          - id: fx-qu8i
+            line: ln-g3vb
+            code: Print("버그버그 물러가라!")
     answer:
       quiz_answer:
         accepted:

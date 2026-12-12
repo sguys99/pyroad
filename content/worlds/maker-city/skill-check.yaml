@@ -160,9 +160,32 @@ sets:
               - { id: ln-d4ze, code: 'except ZeroDivisionError:' }
               - { id: ln-u9pa, code: '    print("숫자로 써 줘요")' }
             fixes:
-              - { id: fx-a7vl, code: 'except ValueError:' }
-              - { id: fx-j3kk, code: 'except KeyError:' }
-              - { id: fx-q5nm, code: 'except NameError:' }
+              - { id: fx-2zj8, line: ln-p3tx, code: 'text = "다섯' }
+              - { id: fx-h9g4, line: ln-p3tx, code: 'text = 다섯' }
+              - { id: fx-u87m, line: ln-p3tx, code: 'text == "다섯"' }
+              - { id: fx-u2x3, line: ln-k8ry, code: 'try' }
+              - { id: fx-9r4p, line: ln-k8ry, code: 'Try:' }
+              - { id: fx-r2t7, line: ln-k8ry, code: '    try:' }
+              - { id: fx-5pxv, line: ln-w2nu, code: '    n = int("text")' }
+              - { id: fx-57pr, line: ln-w2nu, code: '    n = int(text' }
+              - { id: fx-67t5, line: ln-w2nu, code: 'n = int(text)' }
+              - { id: fx-5r54, line: ln-g6cs, code: '    print(n x 2)' }
+              - { id: fx-5bpz, line: ln-g6cs, code: '    print(n * 2' }
+              - { id: fx-69ap, line: ln-g6cs, code: '    Print(n * 2)' }
+              - { id: fx-a7vl, line: ln-d4ze, code: 'except ValueError:' }
+              - { id: fx-j3kk, line: ln-d4ze, code: 'except KeyError:' }
+              - { id: fx-q5nm, line: ln-d4ze, code: 'except NameError:' }
+              - {
+                  id: fx-fc74,
+                  line: ln-u9pa,
+                  code: '    print("숫자로 써 줘요)',
+                }
+              - {
+                  id: fx-hrt9,
+                  line: ln-u9pa,
+                  code: '    print(숫자로 써 줘요)',
+                }
+              - { id: fx-8pr7, line: ln-u9pa, code: 'print("숫자로 써 줘요")' }
         answer:
           quiz_answer:
             accepted:
@@ -225,9 +248,15 @@ sets:
               - { id: ln-u2pw, code: 'sign.upper()' }
               - { id: ln-z7pr, code: 'print(sign)' }
             fixes:
-              - { id: fx-b5kz, code: 'sign = sign.upper()' }
-              - { id: fx-n3wq, code: 'sign = sign.lower()' }
-              - { id: fx-e8vt, code: 'sign.upper' }
+              - { id: fx-4ymm, line: ln-s4gn, code: 'sign = "fish shop' }
+              - { id: fx-24qz, line: ln-s4gn, code: 'sign = fish shop' }
+              - { id: fx-vt8h, line: ln-s4gn, code: 'sign == "fish shop"' }
+              - { id: fx-b5kz, line: ln-u2pw, code: 'sign = sign.upper()' }
+              - { id: fx-n3wq, line: ln-u2pw, code: 'sign = sign.lower()' }
+              - { id: fx-e8vt, line: ln-u2pw, code: 'sign.upper' }
+              - { id: fx-c8qm, line: ln-z7pr, code: 'print("sign")' }
+              - { id: fx-d38a, line: ln-z7pr, code: 'print(sign' }
+              - { id: fx-6hx3, line: ln-z7pr, code: 'print(sign.lower())' }
         answer:
           quiz_answer:
             accepted:
@@ -389,9 +418,25 @@ sets:
               - { id: ln-f7jd, code: '    total = total + p' }
               - { id: ln-w4sb, code: 'print(total / 2)' }
             fixes:
-              - { id: fx-d6lp, code: 'print(total / len(pearls))' }
-              - { id: fx-m9cq, code: 'print(total / 4)' }
-              - { id: fx-s2wt, code: 'print(total // 2)' }
+              - { id: fx-bk9z, line: ln-c5aq, code: 'pearls = [4, 6, 8' }
+              - { id: fx-25cb, line: ln-c5aq, code: 'pearls = [4 6 8]' }
+              - { id: fx-w2g9, line: ln-c5aq, code: 'pearls = (4, 6, 8)' }
+              - { id: fx-yaz4, line: ln-r8vo, code: 'total == 0' }
+              - { id: fx-6ftw, line: ln-r8vo, code: 'total = "0"' }
+              - { id: fx-xt7a, line: ln-r8vo, code: 'total = 1' }
+              - { id: fx-5wi7, line: ln-y2hm, code: 'for p in pearls' }
+              - { id: fx-p488, line: ln-y2hm, code: 'for p in pearl:' }
+              - { id: fx-84t7, line: ln-y2hm, code: 'for p in range(pearls):' }
+              - { id: fx-dn9n, line: ln-f7jd, code: '    total = p' }
+              - { id: fx-8eem, line: ln-f7jd, code: '    total + p' }
+              - { id: fx-m34b, line: ln-f7jd, code: '    total = total + 1' }
+              - {
+                  id: fx-d6lp,
+                  line: ln-w4sb,
+                  code: 'print(total / len(pearls))',
+                }
+              - { id: fx-m9cq, line: ln-w4sb, code: 'print(total / 4)' }
+              - { id: fx-s2wt, line: ln-w4sb, code: 'print(total // 2)' }
         answer:
           quiz_answer:
             accepted:

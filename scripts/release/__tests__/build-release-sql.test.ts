@@ -94,6 +94,7 @@ describe('운영 SQL Editor 붙여넣기 묶음 (B39)', () => {
       join('v1.0-phase12', '1_먼저실행.sql'),
       join('v1.4-phase14', '1_먼저실행.sql'),
       join('v1.4.3-free-quests', '1_먼저실행.sql'),
+      join('v1.4.4-bughunt', '1_먼저실행.sql'),
     ]);
     const phase2 = readFileSync(
       join(out, 'v0.5-phase2', '1_먼저실행.sql'),
@@ -162,10 +163,12 @@ describe('운영 SQL Editor 붙여넣기 묶음 (B39)', () => {
       join(out, 'v1.4.3-free-quests', '1_먼저실행.sql'),
       'utf8',
     );
-    expect(taste.indexOf(seedMark)).toBeGreaterThan(
-      taste.indexOf('-- ===== 00068 ====='),
-    );
+    // v1.4.3 도 이미 운영에 적용됨 → 지금 seed(버그 찾기 줄마다 수정안)는 v1.4.4 묶음에만 (B153)
+    expect(taste).not.toContain(seedMark);
     expect(taste.indexOf('-- ===== 00068 =====')).toBeGreaterThan(-1);
+    expect(
+      readFileSync(join(out, 'v1.4.4-bughunt', '1_먼저실행.sql'), 'utf8'),
+    ).toContain(seedMark);
     // P14-22: 기존 회원 legacy 이용권은 같은 트랜잭션의 맨 끝(00064 entitlements 뒤), 날짜는 meta.ts 시행일 + 30일 0시 KST
     const legacyAt = phase14.indexOf('-- ===== legacy 이용권: 약관 시행일');
     expect(legacyAt).toBeGreaterThan(phase14.indexOf('-- ===== 00064 ====='));

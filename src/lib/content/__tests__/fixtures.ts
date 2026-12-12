@@ -205,8 +205,10 @@ export const bugHuntQuiz = () => ({
         { id: 'ln-h7jq', code: '    print(i)' },
       ],
       fixes: [
-        { id: 'fx-b7nd', code: 'for i in range(3):' },
-        { id: 'fx-e4kr', code: 'for i in range[3]' },
+        { id: 'fx-b7nd', line: 'ln-x5pc', code: 'for i in range(3):' },
+        { id: 'fx-e4kr', line: 'ln-x5pc', code: 'for i in range[3]' },
+        { id: 'fx-p2wq', line: 'ln-h7jq', code: '    print[i]' },
+        { id: 'fx-r8mz', line: 'ln-h7jq', code: '    prnt(i)' },
       ],
     },
   },

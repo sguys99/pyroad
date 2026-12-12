@@ -200,9 +200,39 @@ rounds:
           - { id: ln-1pgy, code: '        x = 200' }
           - { id: ln-x4co, code: 'print(x)' }
         fixes:
-          - { id: fx-a9kr, code: '    if x > 200:' }
-          - { id: fx-5wnd, code: '    if x == 200:' }
-          - { id: fx-q2eh, code: '    if x < 100:' }
+          - { id: fx-aw3h, line: ln-6dqf, code: 'x = "190"' }
+          - { id: fx-rr5s, line: ln-6dqf, code: 'x == 190' }
+          - { id: fx-9eud, line: ln-6dqf, code: 'x = 200' }
+          - {
+              id: fx-2jbw,
+              line: ln-h2zw,
+              code: 'for key in ["Right", "Right", "Right"]',
+            }
+          - {
+              id: fx-g9rr,
+              line: ln-h2zw,
+              code: 'for key in [Right, Right, Right]:',
+            }
+          - {
+              id: fx-jn9k,
+              line: ln-h2zw,
+              code: 'for key in ["Right", "Right"]:',
+            }
+          - { id: fx-7c3g, line: ln-5vbr, code: '    if key = "Right":' }
+          - { id: fx-9m4j, line: ln-5vbr, code: '    if key == Right:' }
+          - { id: fx-df7d, line: ln-5vbr, code: '    if key == "Right"' }
+          - { id: fx-d33u, line: ln-m8ue, code: '        x = x + 1' }
+          - { id: fx-sfi8, line: ln-m8ue, code: '        x = x + "10"' }
+          - { id: fx-3kvk, line: ln-m8ue, code: '    x = x + 10' }
+          - { id: fx-a9kr, line: ln-t3ka, code: '    if x > 200:' }
+          - { id: fx-5wnd, line: ln-t3ka, code: '    if x == 200:' }
+          - { id: fx-q2eh, line: ln-t3ka, code: '    if x < 100:' }
+          - { id: fx-mx62, line: ln-1pgy, code: '        x == 200' }
+          - { id: fx-hkk3, line: ln-1pgy, code: '        x = 20' }
+          - { id: fx-556a, line: ln-1pgy, code: '    x = 200' }
+          - { id: fx-7kfn, line: ln-x4co, code: 'print("x")' }
+          - { id: fx-6ymg, line: ln-x4co, code: 'print(x' }
+          - { id: fx-m4th, line: ln-x4co, code: 'Print(x)' }
     answer:
       quiz_answer:
         accepted:

@@ -21,10 +21,18 @@ prompt:
       - { id: ln-t8ox, code: 'age = 10' }
       - { id: ln-g5mj, code: 'print("{name}는 {age}살")' }
     fixes:
-      - { id: fx-n2ry, code: 'print(f"{name}는 {age}살")' }
-      - { id: fx-a6vk, code: 'print("f{name}는 {age}살")' }
-      - { id: fx-q9ul, code: 'print(name + "는 " + age + "살")' }
-      - { id: fx-e4hs, code: 'print("name는 age살")' }
+      - { id: fx-k7pd, line: ln-d3wq, code: 'name = "바다' }
+      - { id: fx-w3zb, line: ln-d3wq, code: 'name = 바다' }
+      - { id: fx-u8cm, line: ln-d3wq, code: 'name == "바다"' }
+      - { id: fx-h1tj, line: ln-d3wq, code: 'Name = "바다"' }
+      - { id: fx-y5ro, line: ln-t8ox, code: 'age = "10"' }
+      - { id: fx-b9lx, line: ln-t8ox, code: 'age == 10' }
+      - { id: fx-m2gw, line: ln-t8ox, code: 'age = 11' }
+      - { id: fx-c6sv, line: ln-t8ox, code: 'Age = 10' }
+      - { id: fx-n2ry, line: ln-g5mj, code: 'print(f"{name}는 {age}살")' }
+      - { id: fx-a6vk, line: ln-g5mj, code: 'print("f{name}는 {age}살")' }
+      - { id: fx-q9ul, line: ln-g5mj, code: 'print(name + "는 " + age + "살")' }
+      - { id: fx-e4hs, line: ln-g5mj, code: 'print("name는 age살")' }
 answer:
   quiz_answer:
     accepted:

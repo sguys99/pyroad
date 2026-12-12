@@ -31,13 +31,15 @@ const QUIZ = {
     { id: 'ln-h7jq', code: '    print(i)' },
   ],
   fixes: [
-    { id: 'fx-e4kr', code: 'for i in range[3]' },
-    { id: 'fx-b7nd', code: 'for i in range(3):' },
+    { id: 'fx-e4kr', line: 'ln-x5pc', code: 'for i in range[3]' },
+    { id: 'fx-b7nd', line: 'ln-x5pc', code: 'for i in range(3):' },
+    { id: 'fx-p2wq', line: 'ln-h7jq', code: '    print[i]' },
+    { id: 'fx-r8mz', line: 'ln-h7jq', code: '    prnt(i)' },
   ],
 } satisfies QuizPrompt;
 
 const RIGHT = { line: 'ln-x5pc', fix: 'fx-b7nd' };
-const WRONG = { line: 'ln-h7jq', fix: 'fx-e4kr' };
+const WRONG = { line: 'ln-h7jq', fix: 'fx-p2wq' };
 
 function reply(over: Partial<QuizAnswerResponse>): QuizAnswerResponse {
   return {
@@ -130,6 +132,24 @@ describe('BugHunt', () => {
     expect(screen.getByTestId('quiz-submit')).toBeDisabled();
     fireEvent.click(within(sheet).getByText('for i in range(3):'));
     expect(p.onChange).toHaveBeenCalledWith(RIGHT);
+  });
+
+  it('수정안 쪽지에는 고른 줄의 수정안만 (B153)', () => {
+    panel({ value: { line: 'ln-h7jq', fix: '' } });
+    const sheet = screen.getByTestId('bughunt-fixes');
+    expect(
+      within(sheet)
+        .getAllByTestId('bughunt-fix')
+        .map((f) => f.textContent?.trim()),
+    ).toEqual(['print[i]', 'prnt(i)']);
+    cleanup();
+    // line 없는 옛 seed 는 전부 보여 줌 (운영 seed 적용 전 배포 틈)
+    const legacy = {
+      ...QUIZ,
+      fixes: QUIZ.fixes.slice(0, 2).map(({ id, code }) => ({ id, code })),
+    } as unknown as QuizPrompt;
+    panel({ quiz: legacy, value: { line: 'ln-h7jq', fix: '' } });
+    expect(screen.getAllByTestId('bughunt-fix')).toHaveLength(2);
   });
 
   it('다른 줄을 고르면 수정안은 비운다', () => {

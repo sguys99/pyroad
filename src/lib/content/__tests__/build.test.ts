@@ -647,7 +647,12 @@ describe('퀴즈 빌드 (P7-01)', () => {
     expect(bh.quiz).toMatchObject({
       kind: 'bug_hunt',
       lines: [{ id: 'ln-x5pc' }, { id: 'ln-h7jq' }],
-      fixes: [{ id: 'fx-b7nd' }, { id: 'fx-e4kr' }],
+      fixes: [
+        { id: 'fx-b7nd', line: 'ln-x5pc' },
+        { id: 'fx-e4kr', line: 'ln-x5pc' },
+        { id: 'fx-p2wq', line: 'ln-h7jq' },
+        { id: 'fx-r8mz', line: 'ln-h7jq' },
+      ],
     });
     for (const q of quizRows) {
       expect(findAnswerKeysInPublic(q.prompt_skeleton)).toEqual([]);

@@ -97,10 +97,38 @@ rounds:
           - { id: ln-v9dq, code: 'n = abc.index(ch)' }
           - { id: ln-k4ze, code: 'print(abc[n + 1])' }
         fixes:
-          - { id: fx-w5ma, code: 'print(abc[(n + 1) % 26])' }
-          - { id: fx-b8te, code: 'print(abc[n + 1 % 26])' }
-          - { id: fx-j3oc, code: 'print(abc[n - 1])' }
-          - { id: fx-s7yl, code: 'print(abc[(n + 1) % 25])' }
+          - {
+              id: fx-p2ne,
+              line: ln-f6sb,
+              code: 'abc = "abcdefghijklmnopqrstuvwxyz',
+            }
+          - {
+              id: fx-d7hq,
+              line: ln-f6sb,
+              code: 'abc = abcdefghijklmnopqrstuvwxyz',
+            }
+          - {
+              id: fx-x4ug,
+              line: ln-f6sb,
+              code: 'abc = "abcdefghijklmnopqrstuvwxy"',
+            }
+          - {
+              id: fx-r9ka,
+              line: ln-f6sb,
+              code: 'abc = ["abcdefghijklmnopqrstuvwxyz"]',
+            }
+          - { id: fx-t3cy, line: ln-n2jx, code: 'ch = z' }
+          - { id: fx-g8mo, line: ln-n2jx, code: 'ch = "Z"' }
+          - { id: fx-l5vi, line: ln-n2jx, code: 'ch == "z"' }
+          - { id: fx-e2wz, line: ln-n2jx, code: 'ch = "y"' }
+          - { id: fx-k6db, line: ln-v9dq, code: 'n = abc.index("ch")' }
+          - { id: fx-y9fs, line: ln-v9dq, code: 'n = abc.Index(ch)' }
+          - { id: fx-a3rh, line: ln-v9dq, code: 'n = abc[ch]' }
+          - { id: fx-u7np, line: ln-v9dq, code: 'n = abc.index(ch' }
+          - { id: fx-w5ma, line: ln-k4ze, code: 'print(abc[(n + 1) % 26])' }
+          - { id: fx-b8te, line: ln-k4ze, code: 'print(abc[n + 1 % 26])' }
+          - { id: fx-j3oc, line: ln-k4ze, code: 'print(abc[n - 1])' }
+          - { id: fx-s7yl, line: ln-k4ze, code: 'print(abc[(n + 1) % 25])' }
     answer:
       quiz_answer:
         accepted:

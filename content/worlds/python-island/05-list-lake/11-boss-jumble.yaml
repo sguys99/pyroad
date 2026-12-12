@@ -79,11 +79,32 @@ rounds:
           - id: ln-l3tm
             code: '    print(colors)'
         fixes:
+          - id: fx-78fx
+            line: ln-w4fs
+            code: colors = ("빨강", "파랑", "노랑")
+          - id: fx-xyq0
+            line: ln-w4fs
+            code: colors = ["빨강", "파랑", "노랑"
+          - id: fx-l9nv
+            line: ln-w4fs
+            code: colors = [빨강, 파랑, 노랑]
+          - id: fx-ol6k
+            line: ln-o8ck
+            code: 'for c in colors'
+          - id: fx-umv5
+            line: ln-o8ck
+            code: 'for c in color:'
+          - id: fx-g16n
+            line: ln-o8ck
+            code: 'for c in "colors":'
           - id: fx-s7ve
+            line: ln-l3tm
             code: '    print(c)'
           - id: fx-g5zi
+            line: ln-l3tm
             code: '    print(colors[c])'
           - id: fx-b2qu
+            line: ln-l3tm
             code: '    print("c")'
     answer:
       quiz_answer:
@@ -160,12 +181,33 @@ rounds:
           - id: ln-u5cs
             code: print(len(friends))
         fixes:
+          - id: fx-v2w1
+            line: ln-f6pv
+            code: friends = ("토끼", "곰")
+          - id: fx-8b4x
+            line: ln-f6pv
+            code: friends = ["토끼" "곰"]
+          - id: fx-y5ob
+            line: ln-f6pv
+            code: friends = [토끼, 곰]
           - id: fx-j3ol
+            line: ln-n2he
             code: friends.append("여우")
           - id: fx-r8yk
+            line: ln-n2he
             code: friends.append(여우)
           - id: fx-c6wd
+            line: ln-n2he
             code: friends + "여우"
+          - id: fx-48ax
+            line: ln-u5cs
+            code: print(len(friends)
+          - id: fx-5ao3
+            line: ln-u5cs
+            code: print(len[friends])
+          - id: fx-h7qo
+            line: ln-u5cs
+            code: print(len("friends"))
     answer:
       quiz_answer:
         accepted:

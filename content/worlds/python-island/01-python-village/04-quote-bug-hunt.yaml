@@ -22,11 +22,23 @@ prompt:
       - id: ln-k8ep
         code: print('I'm happy!')
     fixes:
+      - id: fx-5ecq
+        line: ln-r4tw
+        code: print("어서 오세요!')
+      - id: fx-09u1
+        line: ln-r4tw
+        code: print(어서 오세요!)
+      - id: fx-p66u
+        line: ln-r4tw
+        code: Print("어서 오세요!")
       - id: fx-m2va
+        line: ln-k8ep
         code: print("I'm happy!")
       - id: fx-c7jn
+        line: ln-k8ep
         code: print(I'm happy!)
       - id: fx-w5dq
+        line: ln-k8ep
         code: print("I'm happy!)
 answer:
   quiz_answer:

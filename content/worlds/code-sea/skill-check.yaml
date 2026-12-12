@@ -55,9 +55,27 @@ sets:
               - { id: ln-u7ma, code: 'age = 10' }
               - { id: ln-f2yc, code: 'print(name + "의 나이: " + age)' }
             fixes:
-              - { id: fx-q8lo, code: 'print(name + "의 나이: " + str(age))' }
-              - { id: fx-g3tb, code: 'print(name + "의 나이: " + int(age))' }
-              - { id: fx-v6wr, code: 'print(name + "의 나이: " + "age")' }
+              - { id: fx-k4zp, line: ln-d4sk, code: 'name = "돌고래' }
+              - { id: fx-e9wn, line: ln-d4sk, code: 'name = 돌고래' }
+              - { id: fx-u3fa, line: ln-d4sk, code: 'Name = "돌고래"' }
+              - { id: fx-b6rm, line: ln-u7ma, code: 'age == 10' }
+              - { id: fx-y2tq, line: ln-u7ma, code: 'Age = 10' }
+              - { id: fx-h8jd, line: ln-u7ma, code: 'age = 11' }
+              - {
+                  id: fx-q8lo,
+                  line: ln-f2yc,
+                  code: 'print(name + "의 나이: " + str(age))',
+                }
+              - {
+                  id: fx-g3tb,
+                  line: ln-f2yc,
+                  code: 'print(name + "의 나이: " + int(age))',
+                }
+              - {
+                  id: fx-v6wr,
+                  line: ln-f2yc,
+                  code: 'print(name + "의 나이: " + "age")',
+                }
         answer:
           quiz_answer:
             accepted:
@@ -209,9 +227,56 @@ sets:
               - { id: ln-s8fo, code: '    total / len(nums)' }
               - { id: ln-x6dl, code: 'print(average([80, 90, 100]))' }
             fixes:
-              - { id: fx-j5nv, code: '    return total / len(nums)' }
-              - { id: fx-o8qa, code: '    print(total / len(nums))' }
-              - { id: fx-w3ke, code: 'return total / len(nums)' }
+              - { id: fx-c5gi, line: ln-h3pe, code: 'def average(nums)' }
+              - { id: fx-r3vx, line: ln-h3pe, code: 'def average():' }
+              - { id: fx-m7ol, line: ln-h3pe, code: 'def Average(nums):' }
+              - { id: fx-t4ke, line: ln-z7ck, code: 'total = 0' }
+              - { id: fx-a9dy, line: ln-z7ck, code: '    total == 0' }
+              - { id: fx-p2sw, line: ln-z7ck, code: '    total = "0"' }
+              - { id: fx-g6qb, line: ln-r2wy, code: '    for n in nums' }
+              - { id: fx-x3hu, line: ln-r2wy, code: '    for n in num:' }
+              - {
+                  id: fx-l9nc,
+                  line: ln-r2wy,
+                  code: '    for n in range(nums):',
+                }
+              - { id: fx-d8vt, line: ln-m5ia, code: '    total = total + n' }
+              - {
+                  id: fx-o4ar,
+                  line: ln-m5ia,
+                  code: '        total = total + nums',
+                }
+              - {
+                  id: fx-i6zm,
+                  line: ln-m5ia,
+                  code: '        total = total + "n"',
+                }
+              - {
+                  id: fx-j5nv,
+                  line: ln-s8fo,
+                  code: '    return total / len(nums)',
+                }
+              - {
+                  id: fx-o8qa,
+                  line: ln-s8fo,
+                  code: '    print(total / len(nums))',
+                }
+              - { id: fx-w3ke, line: ln-s8fo, code: 'return total / len(nums)' }
+              - {
+                  id: fx-w7ej,
+                  line: ln-x6dl,
+                  code: 'print(average(80, 90, 100))',
+                }
+              - {
+                  id: fx-s2lu,
+                  line: ln-x6dl,
+                  code: 'print(average([80, 90, 100])',
+                }
+              - {
+                  id: fx-f9ky,
+                  line: ln-x6dl,
+                  code: 'print(Average([80, 90, 100]))',
+                }
         answer:
           quiz_answer:
             accepted:
@@ -249,9 +314,12 @@ sets:
               - { id: ln-k8ra, code: 'print("갈매기가 날아요")' }
               - { id: ln-p3zu, code: 'print("파도가 쳐요'')' }
             fixes:
-              - { id: fx-e6yn, code: 'print("파도가 쳐요")' }
-              - { id: fx-c4lm, code: 'print(''파도가 쳐요")' }
-              - { id: fx-u9dg, code: 'print(파도가 쳐요)' }
+              - { id: fx-j7ub, line: ln-k8ra, code: 'print("갈매기가 날아요)' }
+              - { id: fx-q5ox, line: ln-k8ra, code: 'print(갈매기가 날아요)' }
+              - { id: fx-v2ic, line: ln-k8ra, code: 'Print("갈매기가 날아요")' }
+              - { id: fx-e6yn, line: ln-p3zu, code: 'print("파도가 쳐요")' }
+              - { id: fx-c4lm, line: ln-p3zu, code: 'print(''파도가 쳐요")' }
+              - { id: fx-u9dg, line: ln-p3zu, code: 'print(파도가 쳐요)' }
         answer:
           quiz_answer:
             accepted:
@@ -329,9 +397,21 @@ sets:
               - { id: ln-r5ce, code: 'else:' }
               - { id: ln-i2gx, code: '    print("다음에 타요")' }
             fixes:
-              - { id: fx-b8wq, code: 'if height >= 120:' }
-              - { id: fx-m4ul, code: 'if height < 120:' }
-              - { id: fx-d6zr, code: 'if height == 130:' }
+              - { id: fx-n3wd, line: ln-f6md, code: 'height == 120' }
+              - { id: fx-e8ph, line: ln-f6md, code: 'height = "120"' }
+              - { id: fx-b4ys, line: ln-f6md, code: 'Height = 120' }
+              - { id: fx-b8wq, line: ln-o4tw, code: 'if height >= 120:' }
+              - { id: fx-m4ul, line: ln-o4tw, code: 'if height < 120:' }
+              - { id: fx-d6zr, line: ln-o4tw, code: 'if height == 130:' }
+              - { id: fx-k7cl, line: ln-j8yb, code: 'print("탈 수 있어요")' }
+              - { id: fx-u6mg, line: ln-j8yb, code: '    print("탈 수 있어요)' }
+              - { id: fx-z2rn, line: ln-j8yb, code: '    print(탈 수 있어요)' }
+              - { id: fx-h5tx, line: ln-r5ce, code: 'else' }
+              - { id: fx-o9qv, line: ln-r5ce, code: '    else:' }
+              - { id: fx-a3fe, line: ln-r5ce, code: 'else height:' }
+              - { id: fx-y6kw, line: ln-i2gx, code: '    print("다음에 타요)' }
+              - { id: fx-r9bi, line: ln-i2gx, code: '    Print("다음에 타요")' }
+              - { id: fx-c2so, line: ln-i2gx, code: 'print("다음에 타요")' }
         answer:
           quiz_answer:
             accepted:

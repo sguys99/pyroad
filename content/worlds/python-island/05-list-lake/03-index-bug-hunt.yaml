@@ -24,11 +24,32 @@ prompt:
       - id: ln-x3nd
         code: print(fruits[3])
     fixes:
+      - id: fx-3qfa
+        line: ln-q4zs
+        code: fruits = ("사과", "바나나", "포도")
+      - id: fx-nm4b
+        line: ln-q4zs
+        code: fruits = ["사과", "바나나", "포도"
+      - id: fx-k4a3
+        line: ln-q4zs
+        code: fruits = [사과, 바나나, 포도]
+      - id: fx-3lgg
+        line: ln-b8ju
+        code: print(fruits[1])
+      - id: fx-69ou
+        line: ln-b8ju
+        code: print(fruits(0))
+      - id: fx-7zkm
+        line: ln-b8ju
+        code: print(fruit[0])
       - id: fx-k5oy
+        line: ln-x3nd
         code: print(fruits[2])
       - id: fx-g2mt
+        line: ln-x3nd
         code: print(fruits[4])
       - id: fx-i9wl
+        line: ln-x3nd
         code: print(fruits(3))
 answer:
   quiz_answer:

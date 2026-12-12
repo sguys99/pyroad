@@ -22,10 +22,30 @@ prompt:
       - { id: ln-g8rs, code: '    pills = pills + 1' }
       - { id: ln-u3hm, code: 'print(f"{day}일 동안 {pills}알")' }
     fixes:
-      - { id: fx-n9wb, code: 'for day in range(1, 8):' }
-      - { id: fx-145j, code: 'for day in range(0, 7):' }
-      - { id: fx-z5zg, code: 'for day in range(2, 8):' }
-      - { id: fx-gw9k, code: 'for day in range(1, 6):' }
+      - { id: fx-h7tc, line: ln-wb05, code: 'pills = 1' }
+      - { id: fx-q4ya, line: ln-wb05, code: 'pills == 0' }
+      - { id: fx-s2fm, line: ln-wb05, code: 'pills = "0"' }
+      - { id: fx-v8ld, line: ln-wb05, code: 'Pills = 0' }
+      - { id: fx-n9wb, line: ln-k2qn, code: 'for day in range(1, 8):' }
+      - { id: fx-145j, line: ln-k2qn, code: 'for day in range(0, 7):' }
+      - { id: fx-z5zg, line: ln-k2qn, code: 'for day in range(2, 8):' }
+      - { id: fx-gw9k, line: ln-k2qn, code: 'for day in range(1, 6):' }
+      - { id: fx-c3oj, line: ln-g8rs, code: 'pills = pills + 1' }
+      - { id: fx-w6kn, line: ln-g8rs, code: '    pills = pills + 2' }
+      - { id: fx-i9ez, line: ln-g8rs, code: '    pills == pills + 1' }
+      - { id: fx-p5ug, line: ln-g8rs, code: '    pills = pill + 1' }
+      - { id: fx-d4rb, line: ln-u3hm, code: 'print("{day}일 동안 {pills}알")' }
+      - { id: fx-t9xw, line: ln-u3hm, code: 'print(f"{day}일 동안 {pills}알)' }
+      - {
+          id: fx-f2qs,
+          line: ln-u3hm,
+          code: '    print(f"{day}일 동안 {pills}알")',
+        }
+      - {
+          id: fx-m6hv,
+          line: ln-u3hm,
+          code: 'print(f"{days}일 동안 {pills}알")',
+        }
 answer:
   quiz_answer:
     accepted:

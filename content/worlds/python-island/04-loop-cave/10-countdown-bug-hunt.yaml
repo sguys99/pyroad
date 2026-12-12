@@ -28,12 +28,51 @@ prompt:
       - id: ln-j3wa
         code: print("탈출!")
     fixes:
+      - id: fx-k02c
+        line: ln-e5gc
+        code: n == 3
+      - id: fx-utw9
+        line: ln-e5gc
+        code: n = "3"
+      - id: fx-fp29
+        line: ln-e5gc
+        code: N = 3
+      - id: fx-44pw
+        line: ln-p9ri
+        code: 'while n > 0'
+      - id: fx-qy77
+        line: ln-p9ri
+        code: 'while n => 0:'
+      - id: fx-0h40
+        line: ln-p9ri
+        code: '    while n > 0:'
+      - id: fx-7pzv
+        line: ln-t2xm
+        code: 'print(n)'
+      - id: fx-h528
+        line: ln-t2xm
+        code: '    print("n")'
+      - id: fx-p6er
+        line: ln-t2xm
+        code: '    Print(n)'
       - id: fx-u7ky
+        line: ln-o6fu
         code: '    n = n - 1'
       - id: fx-d3hv
+        line: ln-o6fu
         code: '    n = n + 1'
       - id: fx-r6pq
+        line: ln-o6fu
         code: n = n - 2
+      - id: fx-hb3f
+        line: ln-j3wa
+        code: print("탈출!)
+      - id: fx-8mpd
+        line: ln-j3wa
+        code: print(탈출!)
+      - id: fx-3igh
+        line: ln-j3wa
+        code: '    print("탈출!")'
 answer:
   quiz_answer:
     accepted:

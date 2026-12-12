@@ -42,11 +42,9 @@ describe('StageNode (P5-04)', () => {
       container.querySelector('.wn-prog-bar')?.getAttribute('stroke-dasharray'),
     ).toBe('0.25 1');
     expect(container.querySelector('.wn-ring')).not.toBeNull();
-    // 이름표 아래는 별 합계 (SHOW_STARS, P8-05). 퀘스트 수는 링·이름에
-    expect(container.querySelector('.wn-meta')?.textContent).toContain('5/24');
-    expect(container.querySelector('.wn-meta')?.textContent).not.toContain(
-      '2/8',
-    );
+    // 이름표 아래는 통과한 퀘스트 수가 먼저, 그 옆에 별 합계 (B154)
+    expect(container.querySelector('.wn-quests')?.textContent).toBe('2/8');
+    expect(container.querySelector('.wn-stars')?.textContent).toContain('5/24');
   });
 
   it('통과: 도장, 링 없음 / 열림: 퀘스트 0개', () => {
@@ -57,8 +55,8 @@ describe('StageNode (P5-04)', () => {
       />,
     );
     expect(container.querySelector('.wn-stamp')?.textContent).toBe('통과');
-    // 별이 켜지면 이름표 아래 체크 대신 별 합계 (통과는 도장으로 보임)
-    expect(container.querySelector('.wn-check')).toBeNull();
+    // 통과해도 퀘스트 수(체크 + 8/8)는 남음 (B154)
+    expect(container.querySelector('.wn-quests')?.textContent).toBe('8/8');
     expect(container.querySelector('.wn-prog')).toBeNull();
     expect(
       stageNodeLabel({ ...base, completedQuestCount: 0 }).split(', ')[1],

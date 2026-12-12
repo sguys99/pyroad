@@ -155,16 +155,34 @@ rounds:
           - { id: ln-t2mo, code: '    line = " " * (3 - i) + "*" * (2 * i)' }
           - { id: ln-n8gk, code: '    print(line)' }
         fixes:
+          - { id: fx-h4mu, line: ln-d5vy, code: 'for i in range(1, 4)' }
+          - { id: fx-w8ra, line: ln-d5vy, code: 'for i in range(1, 5):' }
+          - { id: fx-c2xk, line: ln-d5vy, code: 'for i in Range(1, 4):' }
+          - { id: fx-o6ty, line: ln-d5vy, code: 'for i in range(1 4):' }
           - {
               id: fx-q3wb,
+              line: ln-t2mo,
               code: '    line = " " * (3 - i) + "*" * (2 * i - 1)',
             }
           - {
               id: fx-e7lx,
+              line: ln-t2mo,
               code: '    line = " " * (3 - i) + "*" * (2 * i + 1)',
             }
-          - { id: fx-v4hc, code: '    line = " " * (3 - i) + "*" * i' }
-          - { id: fx-j9sa, code: '    line = " " * (4 - i) + "*" * (2 * i)' }
+          - {
+              id: fx-v4hc,
+              line: ln-t2mo,
+              code: '    line = " " * (3 - i) + "*" * i',
+            }
+          - {
+              id: fx-j9sa,
+              line: ln-t2mo,
+              code: '    line = " " * (4 - i) + "*" * (2 * i)',
+            }
+          - { id: fx-s9bd, line: ln-n8gk, code: 'print(line)' }
+          - { id: fx-f3lw, line: ln-n8gk, code: '    print("line")' }
+          - { id: fx-i7nz, line: ln-n8gk, code: '    print(line' }
+          - { id: fx-u5pe, line: ln-n8gk, code: '    print(Line)' }
     answer:
       quiz_answer:
         accepted:

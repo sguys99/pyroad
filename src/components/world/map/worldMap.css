@@ -835,7 +835,18 @@
   }
 }
 
-/* 통과 노드의 완료 체크 (별 대신 퀘스트 수, Q51) */
+/* 통과한 퀘스트 수 (B154): 체크 + 완료/전체, 그 옆에 얇은 선으로 나눈 별 합계 */
 .wn-check {
   color: var(--success);
+}
+.wn-quests,
+.wn-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.wn-stars {
+  margin-left: 3px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
 }
