@@ -112,9 +112,87 @@ rounds:
           - { id: ln-1q20, code: t.begin_fill() }
           - { id: ln-2wto, code: print(t.filling()) }
         fixes:
-          - { id: fx-qo8o, code: t.end_fill() }
-          - { id: fx-u67i, code: 't.fillcolor("yellow")' }
-          - { id: fx-2zzp, code: t.right(144) }
+          - id: fx-5ecq
+            line: ln-2lf1
+            code: import Turtle
+          - id: fx-09u1
+            line: ln-2lf1
+            code: import turtles
+          - id: fx-p66u
+            line: ln-2lf1
+            code: imprt turtle
+          - id: fx-npo0
+            line: ln-3w5l
+            code: t = turtle.turtle()
+          - id: fx-sdw0
+            line: ln-3w5l
+            code: t = turtle.Turtle
+          - id: fx-5kck
+            line: ln-3w5l
+            code: t = Turtle()
+          - id: fx-k02c
+            line: ln-546q
+            code: t.fillcolor(yellow)
+          - id: fx-utw9
+            line: ln-546q
+            code: 't.fillcolor("yellow"'
+          - id: fx-fp29
+            line: ln-546q
+            code: 't.fillcolour("yellow")'
+          - id: fx-44pw
+            line: ln-e7ty
+            code: t.begin_fill
+          - id: fx-qy77
+            line: ln-e7ty
+            code: t.beginfill()
+          - id: fx-0h40
+            line: ln-e7ty
+            code: t.end_fill()
+          - id: fx-7pzv
+            line: ln-6bxo
+            code: for i in range(5)
+          - id: fx-h528
+            line: ln-6bxo
+            code: 'for i in range[5]:'
+          - id: fx-p6er
+            line: ln-6bxo
+            code: 'for i in range(4):'
+          - id: fx-hb3f
+            line: ln-iw72
+            code: t.forward(100)
+          - id: fx-8mpd
+            line: ln-iw72
+            code: '    t.forword(100)'
+          - id: fx-3igh
+            line: ln-iw72
+            code: '    t.forward(10)'
+          - id: fx-3qfa
+            line: ln-zvn5
+            code: '    t.right(144'
+          - id: fx-nm4b
+            line: ln-zvn5
+            code: '    t.Right(144)'
+          - id: fx-k4a3
+            line: ln-zvn5
+            code: '    t.right(72)'
+          - id: fx-qo8o
+            line: ln-1q20
+            code: t.end_fill()
+          - id: fx-u67i
+            line: ln-1q20
+            code: 't.fillcolor("yellow")'
+          - id: fx-2zzp
+            line: ln-1q20
+            code: t.right(144)
+          - id: fx-3lgg
+            line: ln-2wto
+            code: print(t.filling)
+          - id: fx-69ou
+            line: ln-2wto
+            code: print(t.filling()
+          - id: fx-7zkm
+            line: ln-2wto
+            code: Print(t.filling())
     answer:
       quiz_answer:
         accepted:

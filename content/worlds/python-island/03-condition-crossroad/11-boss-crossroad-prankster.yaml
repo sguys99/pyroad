@@ -61,12 +61,33 @@ rounds:
           - id: ln-f5ts
             code: '    print("탈 수 있어요")'
         fixes:
+          - id: fx-23ea
+            line: ln-n3rd
+            code: height == 130
+          - id: fx-02t5
+            line: ln-n3rd
+            code: height = "130"
+          - id: fx-lqp7
+            line: ln-n3rd
+            code: Height = 130
           - id: fx-k4mw
+            line: ln-v8ap
             code: 'if height >= 120:'
           - id: fx-c9hy
+            line: ln-v8ap
             code: 'if height =< 120:'
           - id: fx-o2xg
+            line: ln-v8ap
             code: 'if height <= 120:'
+          - id: fx-p2j8
+            line: ln-f5ts
+            code: 'print("탈 수 있어요")'
+          - id: fx-yl93
+            line: ln-f5ts
+            code: '    print(탈 수 있어요)'
+          - id: fx-uv4i
+            line: ln-f5ts
+            code: '    print("탈 수 있어요"'
     answer:
       quiz_answer:
         accepted:

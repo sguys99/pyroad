@@ -734,7 +734,7 @@ export function QuizSection() {
   );
 }
 
-/** 버그 찾기 (P7-06): 줄은 코드 순서, 수정안은 서버가 섞은 순서 */
+/** 버그 찾기 (P7-06): 줄은 코드 순서, 수정안은 줄마다 3개씩(B153) 서버가 섞은 순서 */
 const QUIZ_BUG: QuizPrompt = {
   kind: 'bug_hunt',
   question: '버그버그가 숨은 줄을 찾아 고쳐 볼까?',
@@ -744,9 +744,15 @@ const QUIZ_BUG: QuizPrompt = {
     { id: 'ln-q2vw', code: '    print(name, i)' },
   ],
   fixes: [
-    { id: 'fx-e4kr', code: 'for i in range[3]' },
-    { id: 'fx-b7nd', code: 'for i in range(3):' },
-    { id: 'fx-m9ts', code: 'for i in range(3);' },
+    { id: 'fx-k2va', line: 'ln-x5pc', code: 'name = 파이' },
+    { id: 'fx-e4kr', line: 'ln-h7jq', code: 'for i in range[3]' },
+    { id: 'fx-w6nd', line: 'ln-x5pc', code: 'name == "파이"' },
+    { id: 'fx-b7nd', line: 'ln-h7jq', code: 'for i in range(3):' },
+    { id: 'fx-p3gu', line: 'ln-q2vw', code: '    print(name i)' },
+    { id: 'fx-m9ts', line: 'ln-h7jq', code: 'for i in range(3);' },
+    { id: 'fx-c5yo', line: 'ln-x5pc', code: 'name = "파이' },
+    { id: 'fx-t8ha', line: 'ln-q2vw', code: '    print(name, i' },
+    { id: 'fx-j4ze', line: 'ln-q2vw', code: '    print("name", i)' },
   ],
 };
 const BUG_ANSWER = { line: 'ln-h7jq', fix: 'fx-b7nd' };

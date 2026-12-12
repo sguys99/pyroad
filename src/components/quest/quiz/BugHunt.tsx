@@ -107,7 +107,7 @@ function MarkIcon({ mark }: { mark: OptionMark }) {
 
 /**
  * 버그 찾기 (P7-06). ① 코드 줄(코드 순서 그대로)에서 버그가 숨은 줄을 탭 → 그 줄 바로 아래 쪽지가 펼쳐지고
- * ② 서버가 섞은 수정안 카드 중 하나를 고르면 그 줄이 "원래 줄(취소선) → 고친 줄" 미리보기로 바뀐다.
+ * ② 서버가 섞은 그 줄의 수정안 카드(B153) 중 하나를 고르면 그 줄이 "원래 줄(취소선) → 고친 줄" 미리보기로 바뀐다.
  * 줄·수정안 모두 진짜 라디오 그룹(Tab → 방향키). 다른 줄을 고르면 수정안 선택은 비움. 값은 `{line, fix}`(고르는 중엔 fix '')
  */
 export function BugHunt({
@@ -238,41 +238,48 @@ export function BugHunt({
                   <div id={`${sheetId}-q`} className="qz-bh-legend">
                     {i + 1}번 줄을 어떻게 고칠까요?
                   </div>
-                  {quiz.fixes.map((f) => {
-                    const miss = misses.some(
-                      (m) => m.line === l.id && m.fix === f.id,
-                    );
-                    const fm: OptionMark =
-                      value.fix === f.id ? 'selected' : miss ? 'miss' : 'none';
-                    return (
-                      <label
-                        key={f.id}
-                        className="qz-opt"
-                        data-mark={fm}
-                        data-code
-                        data-testid="bughunt-fix"
-                      >
-                        <input
-                          type="radio"
-                          name={fixName}
-                          value={f.id}
-                          checked={value.fix === f.id}
-                          disabled={miss}
-                          onChange={() => onChange({ line: l.id, fix: f.id })}
-                          className="qz-opt-input"
-                        />
-                        <span className="qz-opt-mark" aria-hidden>
-                          <MarkIcon mark={fm === 'miss' ? 'miss' : 'none'} />
-                        </span>
-                        <span className="qz-opt-body">
-                          <QuizCode code={f.code} inline />
-                        </span>
-                        {FIX_TAG[fm] && (
-                          <span className="qz-opt-tag">{FIX_TAG[fm]}</span>
-                        )}
-                      </label>
-                    );
-                  })}
+                  {/* 고른 줄의 수정안만 (B153). line 없는 옛 seed 는 전부: 운영 seed 적용 전 배포 틈에도 풀 수 있게 */}
+                  {quiz.fixes
+                    .filter((f) => !f.line || f.line === l.id)
+                    .map((f) => {
+                      const miss = misses.some(
+                        (m) => m.line === l.id && m.fix === f.id,
+                      );
+                      const fm: OptionMark =
+                        value.fix === f.id
+                          ? 'selected'
+                          : miss
+                            ? 'miss'
+                            : 'none';
+                      return (
+                        <label
+                          key={f.id}
+                          className="qz-opt"
+                          data-mark={fm}
+                          data-code
+                          data-testid="bughunt-fix"
+                        >
+                          <input
+                            type="radio"
+                            name={fixName}
+                            value={f.id}
+                            checked={value.fix === f.id}
+                            disabled={miss}
+                            onChange={() => onChange({ line: l.id, fix: f.id })}
+                            className="qz-opt-input"
+                          />
+                          <span className="qz-opt-mark" aria-hidden>
+                            <MarkIcon mark={fm === 'miss' ? 'miss' : 'none'} />
+                          </span>
+                          <span className="qz-opt-body">
+                            <QuizCode code={f.code} inline />
+                          </span>
+                          {FIX_TAG[fm] && (
+                            <span className="qz-opt-tag">{FIX_TAG[fm]}</span>
+                          )}
+                        </label>
+                      );
+                    })}
                 </fieldset>
               )}
             </Fragment>

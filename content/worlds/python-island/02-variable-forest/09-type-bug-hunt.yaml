@@ -22,11 +22,23 @@ prompt:
       - id: ln-u8fk
         code: print("나는 " + age + "살이에요")
     fixes:
+      - id: fx-npo0
+        line: ln-d4yb
+        code: age == 10
+      - id: fx-sdw0
+        line: ln-d4yb
+        code: Age = 10
+      - id: fx-5kck
+        line: ln-d4yb
+        code: age = 11
       - id: fx-h2wc
+        line: ln-u8fk
         code: print("나는 " + str(age) + "살이에요")
       - id: fx-n6ze
+        line: ln-u8fk
         code: print("나는 " + int(age) + "살이에요")
       - id: fx-q9rt
+        line: ln-u8fk
         code: print("나는 + age + 살이에요")
 answer:
   quiz_answer:

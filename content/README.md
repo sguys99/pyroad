@@ -281,15 +281,19 @@ prompt:
     lines:                  # 코드 순서 그대로, 들여쓰기 포함
       - { id: ln-x5pc, code: "for i in range(3)" }
       - { id: ln-h7jq, code: "    print(i)" }
-    fixes:                  # 고친 줄 후보 2~6개
-      - { id: fx-b7nd, code: "for i in range(3):" }
-      - { id: fx-e4kr, code: "for i in range[3]" }
+    fixes:                  # 줄마다 그 줄을 고칠 후보 (모든 줄에 같은 개수 2~4개, B153)
+      - { id: fx-b7nd, line: ln-x5pc, code: "for i in range(3):" }
+      - { id: fx-e4kr, line: ln-x5pc, code: "for i in range[3]" }
+      - { id: fx-p2wq, line: ln-h7jq, code: "    print[i]" }
+      - { id: fx-r8mz, line: ln-h7jq, code: "    prnt(i)" }
 answer:
   quiz_answer:
     accepted:               # 틀린 줄 id + 고친 줄 id
       - { line: ln-x5pc, fix: fx-b7nd }
     explanation: for 줄 끝에는 쌍점(:)이 있어야 해요.
 ```
+
+학생은 고른 줄의 수정안만 봐요. 모든 줄에 수정안을 같은 개수로 써서 "수정안이 그럴듯한 줄 = 버그 줄"이 드러나지 않게 해요. 버그 없는 줄의 수정안도 아이가 실제로 할 만한 실수(쌍점·따옴표·괄호·대소문자·들여쓰기·`=`와 `==`)로 쓰고, 원래 줄과 같으면 빌드가 실패해요. 오답 수정안에는 해설을 따로 달지 않아도 됩니다(해설은 수정안 id → 줄 id 순으로 찾음). `test:content`가 모든 수정안을 제 줄에 넣어 돌려, 우연히 정답과 같은 결과가 나오는 수정안이 없는지 확인해요.
 
 **`accepted` 정규형** (채점 RPC가 학생 제출값과 `jsonb =`로 그대로 비교, P7-02. `@>` 금지)
 

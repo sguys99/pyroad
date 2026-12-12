@@ -19,9 +19,9 @@ const bug: QuizPrompt = {
     { id: 'ln-a1b2', code: 'b' },
   ],
   fixes: [
-    { id: 'fx-a1b1', code: 'x' },
-    { id: 'fx-a1b2', code: 'y' },
-    { id: 'fx-a1b3', code: 'z' },
+    { id: 'fx-a1b1', line: 'ln-a1b1', code: 'x' },
+    { id: 'fx-a1b2', line: 'ln-a1b1', code: 'y' },
+    { id: 'fx-a1b3', line: 'ln-a1b2', code: 'z' },
   ],
 };
 

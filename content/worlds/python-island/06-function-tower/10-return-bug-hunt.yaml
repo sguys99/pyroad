@@ -24,12 +24,33 @@ prompt:
       - id: ln-z7he
         code: print(double(4) + 1)
     fixes:
+      - id: fx-u7a2
+        line: ln-s6ob
+        code: 'def double(n)'
+      - id: fx-4g3l
+        line: ln-s6ob
+        code: 'def double():'
+      - id: fx-yr3f
+        line: ln-s6ob
+        code: 'def Double(n):'
       - id: fx-o3ga
+        line: ln-v2kc
         code: '    return n * 2'
       - id: fx-x8ld
+        line: ln-v2kc
         code: '    print(n * 2)'
       - id: fx-m6tu
+        line: ln-v2kc
         code: '    return n + 2'
+      - id: fx-kb6h
+        line: ln-z7he
+        code: print(double(4) + "1")
+      - id: fx-dpi6
+        line: ln-z7he
+        code: print(double(4 + 1))
+      - id: fx-s0uj
+        line: ln-z7he
+        code: print(double[4] + 1)
 answer:
   quiz_answer:
     accepted:

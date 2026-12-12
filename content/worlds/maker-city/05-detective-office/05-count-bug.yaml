@@ -24,10 +24,34 @@ prompt:
       - { id: ln-h4ms, code: '    count[fruit] = count[fruit] + 1' }
       - { id: ln-c9ty, code: 'print(count)' }
     fixes:
-      - { id: fx-q3vn, code: '    count[fruit] = count.get(fruit, 0) + 1' }
-      - { id: fx-6zba, code: '    count[fruit] = count.get(fruit) + 1' }
-      - { id: fx-m1xw, code: '    count[fruit] = 1' }
-      - { id: fx-d8kj, code: '    count.get(fruit, 0) + 1' }
+      - { id: fx-mc8u, line: ln-r7dc, code: 'votes = ["딸기", "사과", "딸기"' }
+      - { id: fx-cu5i, line: ln-r7dc, code: 'votes = ("딸기", "사과", "딸기")' }
+      - { id: fx-jrj7, line: ln-r7dc, code: 'votes = ["딸기", "사과" "딸기"]' }
+      - { id: fx-77fg, line: ln-r7dc, code: 'votes = [딸기, 사과, 딸기]' }
+      - { id: fx-652m, line: ln-2kpv, code: 'count = []' }
+      - { id: fx-wb58, line: ln-2kpv, code: 'count = {' }
+      - { id: fx-s9bv, line: ln-2kpv, code: 'count = {0}' }
+      - { id: fx-sya7, line: ln-2kpv, code: 'count == {}' }
+      - { id: fx-m2h6, line: ln-w8qn, code: 'for fruit in votes' }
+      - { id: fx-3njx, line: ln-w8qn, code: 'for fruit in vote:' }
+      - { id: fx-mm74, line: ln-w8qn, code: 'for fruit in range(votes):' }
+      - { id: fx-mg8a, line: ln-w8qn, code: 'For fruit in votes:' }
+      - {
+          id: fx-q3vn,
+          line: ln-h4ms,
+          code: '    count[fruit] = count.get(fruit, 0) + 1',
+        }
+      - {
+          id: fx-6zba,
+          line: ln-h4ms,
+          code: '    count[fruit] = count.get(fruit) + 1',
+        }
+      - { id: fx-m1xw, line: ln-h4ms, code: '    count[fruit] = 1' }
+      - { id: fx-d8kj, line: ln-h4ms, code: '    count.get(fruit, 0) + 1' }
+      - { id: fx-z2mx, line: ln-c9ty, code: 'print("count")' }
+      - { id: fx-sw79, line: ln-c9ty, code: 'print(count' }
+      - { id: fx-7i2u, line: ln-c9ty, code: 'Print(count)' }
+      - { id: fx-cif6, line: ln-c9ty, code: 'print[count]' }
 answer:
   quiz_answer:
     accepted:

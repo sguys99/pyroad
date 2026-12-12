@@ -77,11 +77,32 @@ rounds:
           - id: ln-x5dr
             code: shout("야호")
         fixes:
+          - id: fx-zos6
+            line: ln-b7ks
+            code: 'def shout(word, times)'
+          - id: fx-wcb4
+            line: ln-b7ks
+            code: 'def shout(word times):'
+          - id: fx-9bcm
+            line: ln-b7ks
+            code: 'def shout(word):'
+          - id: fx-32dk
+            line: ln-q2ln
+            code: '    print(word + times)'
+          - id: fx-nrt1
+            line: ln-q2ln
+            code: 'print(word * times)'
+          - id: fx-fh0u
+            line: ln-q2ln
+            code: '    print("word" * times)'
           - id: fx-a4hm
+            line: ln-x5dr
             code: shout("야호", 2)
           - id: fx-t8pe
+            line: ln-x5dr
             code: shout("야호" 2)
           - id: fx-z3cu
+            line: ln-x5dr
             code: shout("야호", "2")
     answer:
       quiz_answer:

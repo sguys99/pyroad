@@ -59,9 +59,27 @@ rounds:
           - { id: ln-6vqa, code: 'candy = answer * 2' }
           - { id: ln-m2hz, code: 'print(f"사탕 {candy}개!")' }
         fixes:
-          - { id: fx-a3pw, code: 'candy = answer + answer' }
-          - { id: fx-k7nc, code: 'candy = int(answer) * 2' }
-          - { id: fx-9tyd, code: 'candy = "answer" * 2' }
+          - {
+              id: fx-3ayy,
+              line: ln-b5ke,
+              code: 'answer = "3  # 3을 입력했다고 해요',
+            }
+          - {
+              id: fx-qa6h,
+              line: ln-b5ke,
+              code: 'answer == "3"  # 3을 입력했다고 해요',
+            }
+          - {
+              id: fx-c78e,
+              line: ln-b5ke,
+              code: 'Answer = "3"  # 3을 입력했다고 해요',
+            }
+          - { id: fx-a3pw, line: ln-6vqa, code: 'candy = answer + answer' }
+          - { id: fx-k7nc, line: ln-6vqa, code: 'candy = int(answer) * 2' }
+          - { id: fx-9tyd, line: ln-6vqa, code: 'candy = "answer" * 2' }
+          - { id: fx-a8z2, line: ln-m2hz, code: 'print(f"사탕 candy개!")' }
+          - { id: fx-5efy, line: ln-m2hz, code: 'print("사탕 {candy}개!")' }
+          - { id: fx-6kkc, line: ln-m2hz, code: 'print(f"사탕 {candy}개!"' }
     answer:
       quiz_answer:
         accepted:
@@ -191,9 +209,88 @@ rounds:
           - { id: ln-t0vk, code: 'else:' }
           - { id: ln-l7fs, code: '    print(f"{pet.name}: 기분 {pet.mood}")' }
         fixes:
-          - { id: fx-b2qr, code: 'for i in answer:' }
-          - { id: fx-n6xe, code: 'for i in range(int(answer)):' }
-          - { id: fx-h4wd, code: 'for i in range("answer"):' }
+          - { id: fx-55t7, line: ln-a7sm, code: 'class Pet' }
+          - { id: fx-dup3, line: ln-a7sm, code: 'class pet:' }
+          - { id: fx-h96h, line: ln-a7sm, code: 'Class Pet:' }
+          - { id: fx-2rew, line: ln-4hqe, code: '    def __init__(self, name)' }
+          - { id: fx-ba92, line: ln-4hqe, code: '    def _init_(self, name):' }
+          - { id: fx-vwm9, line: ln-4hqe, code: '    def __init__(name):' }
+          - { id: fx-8mrf, line: ln-w8nb, code: '        self.name = "name"' }
+          - { id: fx-m2gj, line: ln-w8nb, code: '        name = name' }
+          - { id: fx-igq4, line: ln-w8nb, code: '        self.name == name' }
+          - { id: fx-vip4, line: ln-j2dv, code: '        self.mood = "50"' }
+          - { id: fx-7mzt, line: ln-j2dv, code: '        self.mood = 5' }
+          - { id: fx-tj9f, line: ln-j2dv, code: '        mood = 50' }
+          - { id: fx-zd5r, line: ln-f5kx, code: '    def play():' }
+          - { id: fx-pq96, line: ln-f5kx, code: '    def play(self)' }
+          - { id: fx-r8vn, line: ln-f5kx, code: '    def Play(self):' }
+          - { id: fx-s6f9, line: ln-0rcz, code: '        self.mood = 30' }
+          - {
+              id: fx-p6vq,
+              line: ln-0rcz,
+              code: '        mood = self.mood + 30',
+            }
+          - { id: fx-m4st, line: ln-0rcz, code: '        self.mood + 30' }
+          - {
+              id: fx-fuw4,
+              line: ln-u9ty,
+              code: 'answer = "2  # 2를 입력했다고 해요',
+            }
+          - {
+              id: fx-863n,
+              line: ln-u9ty,
+              code: 'answer == "2"  # 2를 입력했다고 해요',
+            }
+          - {
+              id: fx-4scm,
+              line: ln-u9ty,
+              code: 'answer = "3"  # 2를 입력했다고 해요',
+            }
+          - { id: fx-2c6x, line: ln-g3pl, code: 'pet = Pet(별이)' }
+          - { id: fx-55i2, line: ln-g3pl, code: 'pet = Pet()' }
+          - { id: fx-29wj, line: ln-g3pl, code: 'pet = pet("별이")' }
+          - { id: fx-b2qr, line: ln-6mwa, code: 'for i in answer:' }
+          - { id: fx-n6xe, line: ln-6mwa, code: 'for i in range(int(answer)):' }
+          - { id: fx-h4wd, line: ln-6mwa, code: 'for i in range("answer"):' }
+          - { id: fx-z8sj, line: ln-y1eo, code: '    pet.play' }
+          - { id: fx-zh6f, line: ln-y1eo, code: '    pet.play(self)' }
+          - { id: fx-322s, line: ln-y1eo, code: 'pet.play()' }
+          - { id: fx-s5sv, line: ln-q5bj, code: 'if pet.mood >= 100' }
+          - { id: fx-p7s9, line: ln-q5bj, code: 'if pet.mood => 100:' }
+          - { id: fx-h7vg, line: ln-q5bj, code: 'if pet.mood <= 100:' }
+          - {
+              id: fx-wfj2,
+              line: ln-c8hn,
+              code: '    print("{pet.name}: 최고로 신나요!")',
+            }
+          - {
+              id: fx-3z3u,
+              line: ln-c8hn,
+              code: '    print(f"{pet.name}: 최고로 신나요!)',
+            }
+          - {
+              id: fx-b9g2,
+              line: ln-c8hn,
+              code: '    print(f"{pet}: 최고로 신나요!")',
+            }
+          - { id: fx-dz56, line: ln-t0vk, code: 'else' }
+          - { id: fx-2ngv, line: ln-t0vk, code: '    else:' }
+          - { id: fx-gq62, line: ln-t0vk, code: 'else if:' }
+          - {
+              id: fx-63qu,
+              line: ln-l7fs,
+              code: '    print(f"{pet.name}: 기분 pet.mood")',
+            }
+          - {
+              id: fx-eg6j,
+              line: ln-l7fs,
+              code: '    print(f"{pet.name}: 기분 {mood}")',
+            }
+          - {
+              id: fx-xy6b,
+              line: ln-l7fs,
+              code: '    print(f"{pet.name}: 기분 {pet.mood}"',
+            }
     answer:
       quiz_answer:
         accepted:

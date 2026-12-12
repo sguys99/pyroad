@@ -312,7 +312,7 @@ export const ProjectQuestSchema = z.strictObject({
 //   fill_blank       {"bk-r2fa": "tok-m4xe", …}                  빈칸 id → 토큰 id (모든 빈칸. jsonb 객체라 키 순서 무관)
 //   parsons          ["ln-q8wd", "ln-a3ke", …]                   정답 줄 순서 (모든 줄을 한 번씩)
 //                    [{"id": "ln-q8wd", "indent": 0}, …]         indent: true 일 때 (들여쓰기 단계 0~4)
-//   bug_hunt         {"line": "ln-x5pc", "fix": "fx-b7nd"}       틀린 줄 id + 고친 줄(수정안) id
+//   bug_hunt         {"line": "ln-x5pc", "fix": "fx-b7nd"}       틀린 줄 id + 고친 줄(수정안) id (수정안은 그 줄 것, B153)
 // 정답이 여럿이면(바꿔도 되는 줄, 둘 다 맞는 보기) accepted 에 모두 나열. 배열 순서는 의미가 있음(@> 금지, P0-08)
 // (00004 의 quiz_answer 주석 예시와 fill_blank 모양이 다름: 배열이 아니라 객체로 확정. 그 주석은 초안)
 // ------------------------------------------------------------
@@ -334,6 +334,8 @@ const quizId = z
 const quizItem = z.strictObject({ id: quizId, text });
 /** 줄·수정안: 코드 한 줄 */
 const quizLine = z.strictObject({ id: quizId, code: text });
+/** 버그 찾기 수정안: 어느 줄을 고친 것인지(line) + 고친 줄 코드 (B153) */
+const quizFix = z.strictObject({ id: quizId, line: quizId, code: text });
 
 const MultipleChoiceBody = z.strictObject({
   question: text,
@@ -361,8 +363,8 @@ const BugHuntBody = z.strictObject({
   question: text,
   /** 코드 순서 그대로의 줄 (들여쓰기 포함) */
   lines: z.array(quizLine).min(2).max(20),
-  /** 틀린 줄을 고칠 후보 줄 */
-  fixes: z.array(quizLine).min(2).max(6),
+  /** 줄마다 그 줄을 고칠 후보 (모든 줄에 같은 개수 2~4개, B153). 고른 줄의 후보만 보임 */
+  fixes: z.array(quizFix).min(4).max(80),
 });
 
 /** 퀴즈 공개 부분 → quests.prompt_skeleton (quiz 말고는 코드 퀘스트와 같은 뜻) */
@@ -1041,12 +1043,36 @@ function checkQuiz(quest: QuizQuest, report: Report): void {
       const { accepted } = quest.answer.quiz_answer;
       const lines = idsOf('lines');
       const fixes = idsOf('fixes');
+      const quiz = quest.prompt.quiz;
+      const lineOf = new Map(quiz.fixes.map((f) => [f.id, f.line]));
       accepted.forEach((a, i) => {
         if (!lines.has(a.line))
           missing([...A, 'accepted', i, 'line'], a.line, '줄');
         if (!fixes.has(a.fix))
           missing([...A, 'accepted', i, 'fix'], a.fix, '수정안');
+        else if (lineOf.get(a.fix) !== a.line)
+          report(
+            [...A, 'accepted', i, 'fix'],
+            `수정안 '${a.fix}'는 '${a.line}' 줄의 수정안이 아니에요`,
+          );
       });
+      // 줄마다 수정안 개수가 같아야 개수로 정답 줄이 드러나지 않음 (B153)
+      const code = new Map(quiz.lines.map((l) => [l.id, l.code]));
+      const count = new Map(quiz.lines.map((l) => [l.id, 0]));
+      quiz.fixes.forEach((f, i) => {
+        if (!count.has(f.line))
+          return missing([...Q, 'fixes', i, 'line'], f.line, '줄');
+        count.set(f.line, count.get(f.line)! + 1);
+        if (f.code === code.get(f.line))
+          report([...Q, 'fixes', i, 'code'], '원래 줄과 똑같은 수정안이에요');
+      });
+      const counts = new Set(count.values());
+      const [n] = counts;
+      if (counts.size !== 1 || n < 2 || n > 4)
+        report(
+          [...Q, 'fixes'],
+          `줄마다 수정안을 같은 개수(2~4개)로 써요 (지금: ${[...count.values()].join('·')})`,
+        );
       const fixIds = new Set(accepted.map((a) => a.fix));
       correct = [...fixIds].map((id) => textOf.get(id) ?? '');
       wrong = quest.prompt.quiz.fixes

@@ -183,16 +183,114 @@ rounds:
           - { id: ln-t4m2, code: 'kong.feed()' }
           - { id: ln-h7b5, code: 'print(kong.hunger)' }
         fixes:
-          - {
-              id: fx-s6e2,
-              code: '        self.hunger = max(0, self.hunger - 30)',
-            }
-          - { id: fx-n3k7, code: '        self.hunger = max(0, hunger - 30)' }
-          - {
-              id: fx-d9w4,
-              code: '        self.hunger = min(0, self.hunger - 30)',
-            }
-          - { id: fx-f1q8, code: '        kong = max(0, self.hunger - 30)' }
+          - id: fx-mvh3
+            line: ln-u3n8
+            code: class Pet
+          - id: fx-jsl9
+            line: ln-u3n8
+            code: 'Class Pet:'
+          - id: fx-d44w
+            line: ln-u3n8
+            code: 'class pet:'
+          - id: fx-lac8
+            line: ln-u3n8
+            code: 'def Pet:'
+          - id: fx-qix4
+            line: ln-k6d1
+            code: '    def _init_(self, name):'
+          - id: fx-t13j
+            line: ln-k6d1
+            code: '    def __init__(name):'
+          - id: fx-y6m0
+            line: ln-k6d1
+            code: '    def __init__(self, name)'
+          - id: fx-7cwj
+            line: ln-k6d1
+            code: '    def __init__(self):'
+          - id: fx-7ent
+            line: ln-p9s4
+            code: '        self.name == name'
+          - id: fx-x7x3
+            line: ln-p9s4
+            code: '        self.name = "name"'
+          - id: fx-6ul6
+            line: ln-p9s4
+            code: '        self.name = Name'
+          - id: fx-3mcf
+            line: ln-p9s4
+            code: '        self.name = name()'
+          - id: fx-qad0
+            line: ln-w2f7
+            code: '        self.hunger == 80'
+          - id: fx-rm9i
+            line: ln-w2f7
+            code: '        self.hunger = "80"'
+          - id: fx-1fle
+            line: ln-w2f7
+            code: '        hunger = 80'
+          - id: fx-rnj7
+            line: ln-w2f7
+            code: '        self.hunger = 8'
+          - id: fx-c1ss
+            line: ln-g5v3
+            code: '    def feed():'
+          - id: fx-le1l
+            line: ln-g5v3
+            code: '    def feed(self)'
+          - id: fx-it9p
+            line: ln-g5v3
+            code: '    def Feed(self):'
+          - id: fx-4clv
+            line: ln-g5v3
+            code: 'def feed(self):'
+          - id: fx-s6e2
+            line: ln-r8j6
+            code: '        self.hunger = max(0, self.hunger - 30)'
+          - id: fx-n3k7
+            line: ln-r8j6
+            code: '        self.hunger = max(0, hunger - 30)'
+          - id: fx-d9w4
+            line: ln-r8j6
+            code: '        self.hunger = min(0, self.hunger - 30)'
+          - id: fx-f1q8
+            line: ln-r8j6
+            code: '        kong = max(0, self.hunger - 30)'
+          - id: fx-4c32
+            line: ln-y1c9
+            code: 'kong = Pet(콩이)'
+          - id: fx-w2u4
+            line: ln-y1c9
+            code: 'kong = pet("콩이")'
+          - id: fx-115n
+            line: ln-y1c9
+            code: 'kong = Pet("콩이"'
+          - id: fx-fc9u
+            line: ln-y1c9
+            code: kong = Pet()
+          - id: fx-3mjt
+            line: ln-t4m2
+            code: kong.feed
+          - id: fx-8gma
+            line: ln-t4m2
+            code: kong.Feed()
+          - id: fx-fc1o
+            line: ln-t4m2
+            code: kong.feed(
+          - id: fx-g7is
+            line: ln-t4m2
+            code: feed()
+          - id: fx-vqn2
+            line: ln-h7b5
+            code: print(kong.Hunger)
+          - id: fx-je8y
+            line: ln-h7b5
+            code: print(kong.hunger
+          - id: fx-sl6r
+            line: ln-h7b5
+            code: print(hunger)
+          - id: fx-l3ll
+            line: ln-h7b5
+            code: 'print("kong.hunger")'
     answer:
       quiz_answer:
         accepted:

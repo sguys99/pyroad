@@ -68,8 +68,8 @@ describe('quizRunCode (P7-07): 정답 제출값으로 돌려 볼 코드 조립',
         { id: 'ln-h7jq', code: '    print(i' },
       ],
       fixes: [
-        { id: 'fx-b7nd', code: 'print(i)' },
-        { id: 'fx-e4kr', code: '    print[i]' },
+        { id: 'fx-b7nd', line: 'ln-h7jq', code: 'print(i)' },
+        { id: 'fx-e4kr', line: 'ln-h7jq', code: '    print[i]' },
       ],
     };
     expect(quizRunCode(quiz, { line: 'ln-h7jq', fix: 'fx-b7nd' })).toBe(

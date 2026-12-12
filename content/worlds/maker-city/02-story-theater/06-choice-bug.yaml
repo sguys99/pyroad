@@ -23,10 +23,54 @@ prompt:
       - { id: ln-5ath, code: 'if choice == 1:' }
       - { id: ln-81zz, code: '    print("동굴로 출발!")' }
     fixes:
-      - { id: fx-4e0g, code: 'if choice == "1":' }
-      - { id: fx-x6e0, code: 'if int(choice) == 1:' }
-      - { id: fx-y5wv, code: 'if choice = "1":' }
-      - { id: fx-v2m2, code: 'if choice == "one":' }
+      - id: fx-u7a2
+        line: ln-23q0
+        code: 'choice == "1"  # 1을 입력했다고 해요'
+      - id: fx-4g3l
+        line: ln-23q0
+        code: 'choice = "1  # 1을 입력했다고 해요'
+      - id: fx-yr3f
+        line: ln-23q0
+        code: 'Choice = "1"  # 1을 입력했다고 해요'
+      - id: fx-kb6h
+        line: ln-23q0
+        code: 'choice = "11"  # 1을 입력했다고 해요'
+      - id: fx-dpi6
+        line: ln-3dqi
+        code: 'print("동굴 탐험을 시작할까요?)'
+      - id: fx-s0uj
+        line: ln-3dqi
+        code: 'print(동굴 탐험을 시작할까요?)'
+      - id: fx-m5c0
+        line: ln-3dqi
+        code: 'Print("동굴 탐험을 시작할까요?")'
+      - id: fx-w1bh
+        line: ln-3dqi
+        code: '    print("동굴 탐험을 시작할까요?")'
+      - id: fx-4e0g
+        line: ln-5ath
+        code: 'if choice == "1":'
+      - id: fx-x6e0
+        line: ln-5ath
+        code: 'if int(choice) == 1:'
+      - id: fx-y5wv
+        line: ln-5ath
+        code: 'if choice = "1":'
+      - id: fx-v2m2
+        line: ln-5ath
+        code: 'if choice == "one":'
+      - id: fx-93ac
+        line: ln-81zz
+        code: 'print("동굴로 출발!")'
+      - id: fx-lb79
+        line: ln-81zz
+        code: '    print("동굴로 출발!"'
+      - id: fx-7qun
+        line: ln-81zz
+        code: '    print(동굴로 출발!)'
+      - id: fx-qu8i
+        line: ln-81zz
+        code: '    prnt("동굴로 출발!")'
 answer:
   quiz_answer:
     accepted:

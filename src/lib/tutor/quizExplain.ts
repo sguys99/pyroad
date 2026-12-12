@@ -65,7 +65,15 @@ function quizBody(quiz: QuizPrompt): string {
     case 'parsons':
       return `- 섞인 줄: ${quiz.lines.map((l) => `「${l.code}」`).join(' ')}${quiz.indent ? '\n- 들여쓰기도 학생이 정해요' : ''}`;
     case 'bug_hunt':
-      return `- 코드:\n\`\`\`python\n${quiz.lines.map((l, i) => `${i + 1}: ${l.code}`).join('\n')}\n\`\`\`\n- 고칠 후보: ${quiz.fixes.map((f) => `「${f.code}」`).join(' ')}`;
+      return `- 코드:\n\`\`\`python\n${quiz.lines.map((l, i) => `${i + 1}: ${l.code}`).join('\n')}\n\`\`\`\n- 줄마다 고칠 후보:\n${quiz.lines
+        .map(
+          (l, i) =>
+            `  ${i + 1}번 줄: ${quiz.fixes
+              .filter((f) => !f.line || f.line === l.id)
+              .map((f) => `「${f.code}」`)
+              .join(' ')}`,
+        )
+        .join('\n')}`;
   }
 }
 

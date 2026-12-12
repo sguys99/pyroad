@@ -75,11 +75,23 @@ rounds:
           - id: ln-t9ek
             code: print("안녕, " + "name")
         fixes:
+          - id: fx-hn0o
+            line: ln-h4cz
+            code: name = 파이뱀
+          - id: fx-lv0z
+            line: ln-h4cz
+            code: name == "파이뱀"
+          - id: fx-lrw1
+            line: ln-h4cz
+            code: name = "파이뱀
           - id: fx-p2dy
+            line: ln-t9ek
             code: print("안녕, " + name)
           - id: fx-e6lw
+            line: ln-t9ek
             code: print("안녕, " + 'name')
           - id: fx-y5ar
+            line: ln-t9ek
             code: print("안녕, " name)
     answer:
       quiz_answer:

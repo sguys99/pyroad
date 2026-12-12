@@ -63,8 +63,10 @@ const BUG: QuizPrompt = {
     { id: 'ln-h7jq', code: 'for i in range(3)' },
   ],
   fixes: [
-    { id: 'fx-b7nd', code: 'for i in range(3):' },
-    { id: 'fx-m9ts', code: 'for i in range(3);' },
+    { id: 'fx-k2va', line: 'ln-x5pc', code: 'name = 파이' },
+    { id: 'fx-w6nd', line: 'ln-x5pc', code: 'name == "파이"' },
+    { id: 'fx-b7nd', line: 'ln-h7jq', code: 'for i in range(3):' },
+    { id: 'fx-m9ts', line: 'ln-h7jq', code: 'for i in range(3);' },
   ],
 };
 const BUG_KEY: QuizAnswer = {

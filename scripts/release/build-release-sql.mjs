@@ -311,6 +311,21 @@ export const RELEASES = [
       },
     ],
   },
+  {
+    name: 'v1.4.4-bughunt',
+    dir: 'v1.4.4-bughunt',
+    bundles: [
+      {
+        file: '1_먼저실행.sql',
+        stage: 1,
+        head: [
+          '-- pyRoad v1.4.4 버그 찾기 줄마다 수정안 운영 적용: 콘텐츠 seed 만 (마이그레이션 없음, B153)',
+          '-- hotfix/game-bugs 병합 → Vercel 배포가 끝난 뒤 바로 실행. 실패하면 전체가 되돌려집니다. docs/release/v1.4.4-runbook.md',
+        ],
+        parts: ['seed'],
+      },
+    ],
+  },
 ];
 /** 운영에 묶음 없이 이미 적용된 마이그레이션 */
 export const ALREADY_APPLIED = ['00001', '00002'];

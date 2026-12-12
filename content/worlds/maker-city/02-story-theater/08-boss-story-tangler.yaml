@@ -145,10 +145,90 @@ rounds:
           - { id: ln-4t61, code: 'else:' }
           - { id: ln-n9ju, code: '    print("모험 끝")' }
         fixes:
-          - { id: fx-nz5h, code: 'elif choice == "2":' }
-          - { id: fx-w4qh, code: 'elif int(choice) == 2:' }
-          - { id: fx-h92o, code: 'elif choice = "2":' }
-          - { id: fx-qhw6, code: 'elif choice == "1":' }
+          - id: fx-hn0o
+            line: ln-pl03
+            code: 'choice == "2"  # 2를 입력했다고 해요'
+          - id: fx-lv0z
+            line: ln-pl03
+            code: 'choice = "2  # 2를 입력했다고 해요'
+          - id: fx-lrw1
+            line: ln-pl03
+            code: 'Choice = "2"  # 2를 입력했다고 해요'
+          - id: fx-23ea
+            line: ln-pl03
+            code: 'choice = "22"  # 2를 입력했다고 해요'
+          - id: fx-02t5
+            line: ln-30oc
+            code: 'if choice = "1":'
+          - id: fx-lqp7
+            line: ln-30oc
+            code: 'if choice == "1"'
+          - id: fx-p2j8
+            line: ln-30oc
+            code: 'if choice == 1:'
+          - id: fx-yl93
+            line: ln-30oc
+            code: 'if Choice == "1":'
+          - id: fx-uv4i
+            line: ln-5zts
+            code: '    print("노래를 불러 줘요"'
+          - id: fx-v87r
+            line: ln-5zts
+            code: 'print("노래를 불러 줘요")'
+          - id: fx-672o
+            line: ln-5zts
+            code: '    print(노래를 불러 줘요)'
+          - id: fx-13xb
+            line: ln-5zts
+            code: '    Print("노래를 불러 줘요")'
+          - id: fx-nz5h
+            line: ln-p6fj
+            code: 'elif choice == "2":'
+          - id: fx-w4qh
+            line: ln-p6fj
+            code: 'elif int(choice) == 2:'
+          - id: fx-h92o
+            line: ln-p6fj
+            code: 'elif choice = "2":'
+          - id: fx-qhw6
+            line: ln-p6fj
+            code: 'elif choice == "1":'
+          - id: fx-78fx
+            line: ln-1ciw
+            code: '    print("선물을 줘요)'
+          - id: fx-xyq0
+            line: ln-1ciw
+            code: 'print("선물을 줘요")'
+          - id: fx-l9nv
+            line: ln-1ciw
+            code: '    print(선물을 줘요)'
+          - id: fx-ol6k
+            line: ln-1ciw
+            code: '    print["선물을 줘요"]'
+          - id: fx-umv5
+            line: ln-4t61
+            code: else
+          - id: fx-g16n
+            line: ln-4t61
+            code: '    else:'
+          - id: fx-v2w1
+            line: ln-4t61
+            code: 'else choice:'
+          - id: fx-8b4x
+            line: ln-4t61
+            code: 'elif:'
+          - id: fx-y5ob
+            line: ln-n9ju
+            code: '    print("모험 끝)'
+          - id: fx-48ax
+            line: ln-n9ju
+            code: 'print("모험 끝")'
+          - id: fx-5ao3
+            line: ln-n9ju
+            code: '    print(모험 끝)'
+          - id: fx-h7qo
+            line: ln-n9ju
+            code: '    Print("모험 끝")'
     answer:
       quiz_answer:
         accepted:

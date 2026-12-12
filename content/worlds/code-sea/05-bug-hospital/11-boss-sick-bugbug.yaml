@@ -75,10 +75,30 @@ rounds:
           - { id: ln-h8de, code: 'count = 3' }
           - { id: ln-x2pn, code: 'print(f"{medicin} {count}개")' }
         fixes:
-          - { id: fx-b6ks, code: 'print(f"{medicine} {count}개")' }
-          - { id: fx-u3yc, code: 'print("{medicine} {count}개")' }
-          - { id: fx-g9ma, code: 'print(f"{medicine} {count}")' }
-          - { id: fx-o4tr, code: 'print(f"{medicin} {Count}개")' }
+          - { id: fx-e2lb, line: ln-q5wa, code: 'medicine = "감기약' }
+          - { id: fx-n7xo, line: ln-q5wa, code: 'medicine = 감기약' }
+          - { id: fx-z4gk, line: ln-q5wa, code: 'Medicine = "감기약"' }
+          - { id: fx-r8vu, line: ln-q5wa, code: 'medicine == "감기약"' }
+          - { id: fx-j6wm, line: ln-h8de, code: 'count = "3"' }
+          - { id: fx-a5cq, line: ln-h8de, code: 'count == 3' }
+          - { id: fx-y3hn, line: ln-h8de, code: 'Count = 3' }
+          - { id: fx-k9tf, line: ln-h8de, code: 'count = 4' }
+          - {
+              id: fx-b6ks,
+              line: ln-x2pn,
+              code: 'print(f"{medicine} {count}개")',
+            }
+          - {
+              id: fx-u3yc,
+              line: ln-x2pn,
+              code: 'print("{medicine} {count}개")',
+            }
+          - { id: fx-g9ma, line: ln-x2pn, code: 'print(f"{medicine} {count}")' }
+          - {
+              id: fx-o4tr,
+              line: ln-x2pn,
+              code: 'print(f"{medicin} {Count}개")',
+            }
     answer:
       quiz_answer:
         accepted:
@@ -126,9 +146,32 @@ rounds:
           - { id: ln-z3re, code: '    except TypeError:' }
           - { id: ln-m6lu, code: '        print("숫자가 아니에요")' }
         fixes:
-          - { id: fx-c4wn, code: '    except ValueError:' }
-          - { id: fx-t8dj, code: '    except KeyError:' }
-          - { id: fx-y2bo, code: '    except NameError:' }
+          - { id: fx-g7ra, line: ln-p7yt, code: 'items = ["3", abc]' }
+          - { id: fx-u2xe, line: ln-p7yt, code: 'items = ["3" "abc"]' }
+          - { id: fx-o5km, line: ln-p7yt, code: 'items = ("3", "abc"]' }
+          - { id: fx-b3nw, line: ln-f2hc, code: 'for x in items' }
+          - { id: fx-l8sd, line: ln-f2hc, code: 'for x in item:' }
+          - { id: fx-w4iy, line: ln-f2hc, code: 'for x in range(items):' }
+          - { id: fx-h9qc, line: ln-s8vn, code: '    try' }
+          - { id: fx-x6pt, line: ln-s8vn, code: 'try:' }
+          - { id: fx-d2jo, line: ln-s8vn, code: '    Try:' }
+          - { id: fx-e7vg, line: ln-k5qa, code: '        print(int(x) + "1")' }
+          - { id: fx-s5bu, line: ln-k5qa, code: '        print(x + 1)' }
+          - { id: fx-n4ra, line: ln-k5qa, code: '        print(int(x) + 1' }
+          - { id: fx-c4wn, line: ln-z3re, code: '    except ValueError:' }
+          - { id: fx-t8dj, line: ln-z3re, code: '    except KeyError:' }
+          - { id: fx-y2bo, line: ln-z3re, code: '    except NameError:' }
+          - {
+              id: fx-q9ez,
+              line: ln-m6lu,
+              code: '        print("숫자가 아니에요)',
+            }
+          - { id: fx-k2hy, line: ln-m6lu, code: '    print("숫자가 아니에요")' }
+          - {
+              id: fx-f6mx,
+              line: ln-m6lu,
+              code: '        print(숫자가 아니에요)',
+            }
     answer:
       quiz_answer:
         accepted:
@@ -154,9 +197,33 @@ rounds:
           - { id: ln-d5yf, code: '    total = total + scores[i]' }
           - { id: ln-r2na, code: 'print(total // len(scores))' }
         fixes:
-          - { id: fx-e6qh, code: 'for i in range(len(scores)):' }
-          - { id: fx-s3mk, code: 'for i in range(1, len(scores) + 1):' }
-          - { id: fx-a9uv, code: 'for i in range(0, len(scores) - 1):' }
+          - { id: fx-m3tw, line: ln-b9xe, code: 'scores = [80, 90, 100' }
+          - { id: fx-z8fa, line: ln-b9xe, code: 'scores = {80, 90, 100}' }
+          - { id: fx-c7ok, line: ln-b9xe, code: 'Scores = [80, 90, 100]' }
+          - { id: fx-r2yd, line: ln-g4kp, code: 'total == 0' }
+          - { id: fx-j4bx, line: ln-g4kp, code: 'total = "0"' }
+          - { id: fx-v9le, line: ln-g4kp, code: 'total = 1' }
+          - { id: fx-e6qh, line: ln-w7sm, code: 'for i in range(len(scores)):' }
+          - {
+              id: fx-s3mk,
+              line: ln-w7sm,
+              code: 'for i in range(1, len(scores) + 1):',
+            }
+          - {
+              id: fx-a9uv,
+              line: ln-w7sm,
+              code: 'for i in range(0, len(scores) - 1):',
+            }
+          - {
+              id: fx-t5gu,
+              line: ln-d5yf,
+              code: '    total = total + scores(i)',
+            }
+          - { id: fx-i3mq, line: ln-d5yf, code: '    total = total + scores[i' }
+          - { id: fx-p8zn, line: ln-d5yf, code: '    total = total + i' }
+          - { id: fx-w2hv, line: ln-r2na, code: 'print(total / len(scores))' }
+          - { id: fx-o3ck, line: ln-r2na, code: 'print(total // len(score))' }
+          - { id: fx-y7js, line: ln-r2na, code: 'print(total // len(scores)' }
     answer:
       quiz_answer:
         accepted:

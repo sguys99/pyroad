@@ -127,10 +127,82 @@ rounds:
           - { id: ln-t5ub, code: '        best_n = n' }
           - { id: ln-g8no, code: 'print(f"가장 인기: {fruit} ({best_n}표)")' }
         fixes:
-          - { id: fx-w3hd, code: 'print(f"가장 인기: {best} ({best_n}표)")' }
-          - { id: fx-5rjc, code: 'print(f"가장 인기: {n} ({best_n}표)")' }
-          - { id: fx-q8yv, code: 'print(f"가장 인기: {fruit} ({n}표)")' }
-          - { id: fx-0ebs, code: 'print(f"가장 인기: best ({best_n}표)")' }
+          - {
+              id: fx-w797,
+              line: ln-p6dk,
+              code: 'count = {"딸기": 7, "사과": 5, "포도": 4',
+            }
+          - {
+              id: fx-7rfu,
+              line: ln-p6dk,
+              code: 'count = ["딸기": 7, "사과": 5, "포도": 4]',
+            }
+          - {
+              id: fx-f8up,
+              line: ln-p6dk,
+              code: 'count = {"딸기" 7, "사과" 5, "포도" 4}',
+            }
+          - {
+              id: fx-qkv5,
+              line: ln-p6dk,
+              code: 'count = {딸기: 7, 사과: 5, 포도: 4}',
+            }
+          - { id: fx-3v65, line: ln-7hwa, code: 'best = "' }
+          - { id: fx-2g6k, line: ln-7hwa, code: 'best == ""' }
+          - { id: fx-skr8, line: ln-7hwa, code: 'best = 0' }
+          - { id: fx-5hra, line: ln-7hwa, code: 'Best = ""' }
+          - { id: fx-4k7d, line: ln-y2gc, code: 'best_n = 10' }
+          - { id: fx-g9gx, line: ln-y2gc, code: 'best_n == 0' }
+          - { id: fx-e4qb, line: ln-y2gc, code: 'best_n = "0"' }
+          - { id: fx-zb82, line: ln-y2gc, code: 'best = 0' }
+          - {
+              id: fx-h453,
+              line: ln-3mfx,
+              code: 'for fruit, n in count.items()',
+            }
+          - { id: fx-vg6i, line: ln-3mfx, code: 'for fruit, n in count:' }
+          - {
+              id: fx-jy96,
+              line: ln-3mfx,
+              code: 'for fruit, n in count.item():',
+            }
+          - {
+              id: fx-5bub,
+              line: ln-3mfx,
+              code: 'for fruit n in count.items():',
+            }
+          - { id: fx-m36m, line: ln-v9re, code: '    if n < best_n:' }
+          - { id: fx-z3gd, line: ln-v9re, code: '    if n > best_n' }
+          - { id: fx-p2dd, line: ln-v9re, code: '    if n = best_n:' }
+          - { id: fx-7ai7, line: ln-v9re, code: 'if n > best_n:' }
+          - { id: fx-5er2, line: ln-1kzq, code: '        best = "fruit"' }
+          - { id: fx-i3se, line: ln-1kzq, code: '        best == fruit' }
+          - { id: fx-4b4q, line: ln-1kzq, code: '        best = n' }
+          - { id: fx-62ts, line: ln-1kzq, code: '    best = fruit' }
+          - { id: fx-z4un, line: ln-t5ub, code: '        best_n = fruit' }
+          - { id: fx-8vq9, line: ln-t5ub, code: '        best_n = best_n + 1' }
+          - { id: fx-2bm6, line: ln-t5ub, code: '        best_n == n' }
+          - { id: fx-4sjc, line: ln-t5ub, code: '        best_n = n + 1' }
+          - {
+              id: fx-w3hd,
+              line: ln-g8no,
+              code: 'print(f"가장 인기: {best} ({best_n}표)")',
+            }
+          - {
+              id: fx-5rjc,
+              line: ln-g8no,
+              code: 'print(f"가장 인기: {n} ({best_n}표)")',
+            }
+          - {
+              id: fx-q8yv,
+              line: ln-g8no,
+              code: 'print(f"가장 인기: {fruit} ({n}표)")',
+            }
+          - {
+              id: fx-0ebs,
+              line: ln-g8no,
+              code: 'print(f"가장 인기: best ({best_n}표)")',
+            }
     answer:
       quiz_answer:
         accepted:
@@ -153,10 +225,30 @@ rounds:
           - { id: ln-e7sd, code: 'avg = total / 3' }
           - { id: ln-z4ha, code: 'print(f"평균 {avg}")' }
         fixes:
-          - { id: fx-n6tq, code: 'avg = total / len(jumps)' }
-          - { id: fx-2xkl, code: 'avg = len(jumps) / total' }
-          - { id: fx-7jmc, code: 'avg = total // 3' }
-          - { id: fx-c1ug, code: 'avg = total / len(total)' }
+          - { id: fx-mju7, line: ln-8cwp, code: 'jumps = [30, 40, 50, 20' }
+          - { id: fx-i5hz, line: ln-8cwp, code: 'jumps = [30, 40, 50]' }
+          - { id: fx-i7is, line: ln-8cwp, code: 'jumps = (30, 40, 50, 20)' }
+          - { id: fx-z9fa, line: ln-8cwp, code: 'jumps = [30 40 50 20]' }
+          - { id: fx-mzd2, line: ln-j2ty, code: 'total = 1' }
+          - { id: fx-wz2f, line: ln-j2ty, code: 'total == 0' }
+          - { id: fx-4psk, line: ln-j2ty, code: 'total = []' }
+          - { id: fx-2mh7, line: ln-j2ty, code: 'Total = 0' }
+          - { id: fx-dp9w, line: ln-5fvn, code: 'for j in jumps' }
+          - { id: fx-r6fr, line: ln-5fvn, code: 'for j in jump:' }
+          - { id: fx-dc74, line: ln-5fvn, code: 'for j in range(jumps):' }
+          - { id: fx-g6cv, line: ln-5fvn, code: 'for jumps in j:' }
+          - { id: fx-z7gy, line: ln-r0mk, code: '    total = j' }
+          - { id: fx-86vx, line: ln-r0mk, code: '    total = total + 1' }
+          - { id: fx-9dau, line: ln-r0mk, code: '    total + j' }
+          - { id: fx-nb5v, line: ln-r0mk, code: 'total = total + j' }
+          - { id: fx-n6tq, line: ln-e7sd, code: 'avg = total / len(jumps)' }
+          - { id: fx-2xkl, line: ln-e7sd, code: 'avg = len(jumps) / total' }
+          - { id: fx-7jmc, line: ln-e7sd, code: 'avg = total // 3' }
+          - { id: fx-c1ug, line: ln-e7sd, code: 'avg = total / len(total)' }
+          - { id: fx-m6mx, line: ln-z4ha, code: 'print(f"평균 avg")' }
+          - { id: fx-64yy, line: ln-z4ha, code: 'print("평균 {avg}")' }
+          - { id: fx-b7tv, line: ln-z4ha, code: 'print(f"평균 {avg}"' }
+          - { id: fx-8tp7, line: ln-z4ha, code: 'print(f"평균 {total}")' }
     answer:
       quiz_answer:
         accepted:
