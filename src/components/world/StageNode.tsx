@@ -14,7 +14,7 @@ import { PASS_REQUIRED_LABEL } from '@/components/access/copy';
 
 /**
  * 스테이지 노드 (P5-04, 시안 `design/prototypes/src/final/World.tsx` StageNode).
- * 랜드마크 그림은 지도(MapArt 길 레이어)가 한 번만 그리고, 노드는 그 위의 투명한 버튼 + 이름표 + 별 합계(별 전에는 완료 퀘스트 수, Q51) + 도장이다.
+ * 랜드마크 그림은 지도(MapArt 길 레이어)가 한 번만 그리고, 노드는 그 위의 투명한 버튼 + 이름표 + 통과한 퀘스트 수·별 합계(B154) + 도장이다.
  * 크기는 지도 단위(`--u` = 지도 폭 1단위, `--ns` = 랜드마크 배율, worldMap.css)로 잡아 랜드마크와 같이 커지고 작아진다.
  *
  * - 노드 전체가 버튼 하나(랜드마크 + 이름표 + 별). 잠긴 노드도 포커스·탭이 되고(`aria-disabled`) 누르면 안내를 띄운다
@@ -144,26 +144,27 @@ export function StageNode({ stage, onOpen }: StageNodeProps) {
             <>
               <Lock className="size-3.5" strokeWidth={2.6} /> 잠김
             </>
-          ) : SHOW_STARS ? (
-            <>
-              <Stars n={1} max={1} size={16} label={false} /> {stage.stars}/
-              {stage.maxStars}
-              {/* 별 100% (§12-Q65 (d)): 이름표가 금색 테두리 + 작은 왕관, 움직임 없음(모든 연출 단계 같음) */}
-              {isPerfectStage(stage) && (
-                <Crown className="wn-perfect" strokeWidth={2.6} />
-              )}
-              {/* 열 수 있는 보물상자 (P8-06): 이름표 옆 작은 상자 하나만 — 여는 것은 시트에서 */}
-              {SHOW_CHEST && chestState(stage) === 'ready' && (
-                <RewardIcon kind="chest" size={18} className="wn-chest" />
-              )}
-            </>
           ) : (
-            // 별이 기록되기 전(Q51): 완료 체크 + 퀘스트 수
+            // 통과한 퀘스트 수가 먼저, 별은 그 옆 (B154). 별만 있으면 몇 개 통과했는지 지도에서 안 보였음
             <>
-              {state === 'clear' && (
+              <span className="wn-quests">
                 <Check className="wn-check size-3.5" strokeWidth={3} />
+                {stage.completedQuestCount}/{stage.totalQuestCount}
+              </span>
+              {SHOW_STARS && (
+                <span className="wn-stars">
+                  <Stars n={1} max={1} size={16} label={false} /> {stage.stars}/
+                  {stage.maxStars}
+                  {/* 별 100% (§12-Q65 (d)): 이름표가 금색 테두리 + 작은 왕관, 움직임 없음(모든 연출 단계 같음) */}
+                  {isPerfectStage(stage) && (
+                    <Crown className="wn-perfect" strokeWidth={2.6} />
+                  )}
+                  {/* 열 수 있는 보물상자 (P8-06): 이름표 옆 작은 상자 하나만 — 여는 것은 시트에서 */}
+                  {SHOW_CHEST && chestState(stage) === 'ready' && (
+                    <RewardIcon kind="chest" size={18} className="wn-chest" />
+                  )}
+                </span>
               )}
-              {stage.completedQuestCount}/{stage.totalQuestCount}
             </>
           )}
         </span>
